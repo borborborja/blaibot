@@ -152,7 +152,7 @@ try{
   await click('#exitLive')
   await run('legacy',false,true)
   await done()
-  assert.match(await p.innerText('#liveState'),/v4\.1/)
+  assert.match(await p.innerText('#liveState'),/v4\.2/)
   assert.deepEqual(await lines(),['LIVE4P'])
   await click('#exitLive')
   await run('legacy')

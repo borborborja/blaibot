@@ -2,7 +2,9 @@
 
 [Obre l’assistent de connexió](https://borborborja.github.io/blaibot/#vincula) · [El meu robot](taller.md#primera-installació-i-prova-amb-el-robot) · [iPad](ipad.md)
 
-Si ja has copiat **BlaiBot.hex v4.1** a la micro:bit V2, conserva’l. La vinculació Bluetooth permet que el dispositiu i la placa es reconeguin. Després, en mode normal, el receptor obre el canal UART per intercanviar ordres i respostes. La placa pot aparèixer a la llista mentre encara està fent el primer pas.
+Si vols passar els blocs per cable sense fer aquests passos, obre [USB](https://borborborja.github.io/blaibot/#usb) i segueix la [guia del cable](usb.md). Els nous fitxers incorporen el receptor v4.2.
+
+Per Bluetooth, si ja has copiat **BlaiBot.hex v4.1** a la micro:bit V2, pots conservar-lo. La vinculació Bluetooth permet que el dispositiu i la placa es reconeguin. Després, en mode normal, el receptor obre el canal UART per intercanviar ordres i respostes. La placa pot aparèixer a la llista mentre encara està fent el primer pas.
 
 ## Què veus als LED?
 

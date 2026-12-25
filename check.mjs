@@ -7,6 +7,8 @@ import {transformSync} from 'esbuild'
 import assert from 'node:assert/strict'
 import {compile,upload,service,validNumber,limits,specs,isSensor} from './core.mjs'
 import vm from 'node:vm'
+import MemoryMap from 'nrf-intel-hex'
+import {programHex} from './receiver.mjs'
 const errors=[]
 if(!process.env.ONLY_VM){
 const browser=await chromium.launch({executablePath:process.env.CHROME})
@@ -197,8 +199,21 @@ for(const [key,[min,max]] of Object.entries(limits)){
  for(const raw of [min-1,max+1,min+.05,'','NaN','1e1'])assert.equal(validNumber(key,raw),null)
 }
 const js=transformSync(readFileSync('firmware/main.ts','utf8'),{loader:'ts'}).code
+// Feed the exact bytes from a generated image back into the firmware at boot.
+const image=readFileSync('web/BlaiBot.hex')
+const slot='BLAIBOT42['+'.'.repeat(297)+']END42'
+assert.ok(js.includes(slot))
+async function installed(code){
+ const memory=MemoryMap.fromHex(await programHex(image,code))
+ const data=Buffer.from(memory.slicePad(0,512*1024))
+ const offset=data.indexOf('BLAIBOT42[')
+ assert.ok(offset>0)
+ return js.replace(slot,data.subarray(offset,offset+slot.length).toString('ascii'))
+}
+const heartImage=await installed('E01'),walkImage=await installed('F35W10S00')
 for(const version of [1,2]){
  let bits=0,old=false,clock=0,commands=[],buttons={},onLine,onClose,line,echo=0,bad=false,cancel=false
+ let onUsb,cableLine,cableOut
  const tx=new EventTarget()
  tx.properties={indicate:true}
  tx.startNotifications=async()=>{}
@@ -214,12 +229,43 @@ for(const version of [1,2]){
    input:{onGesture(){},calibrateCompass(){calibrations++},compassHeading:()=>90,logoIsPressed:()=>true,isGesture:()=>true,
      soundLevel:()=>140,temperature:()=>25,rotation:()=>-24,lightLevel:()=>160,acceleration:()=>1010,runningTime:()=>clock,buttonIsPressed:()=>cancel&&clock>=100,onButtonPressed:(id,fn)=>buttons[id]=fn},
    basic:{forever:fn=>watchdog=fn,pause:ms=>clock+=ms},
+   serial:{setRxBufferSize(n){assert.ok(n>=64)},onDataReceived(d,fn){assert.equal(d,'\n');onUsb=fn},
+     readUntil:()=>cableLine,writeString(s){cableOut=s}},
    bluetooth:{startUartService(){},onBluetoothDisconnected:fn=>onClose=fn,onUartDataReceived:(d,fn)=>onLine=fn,
      uartReadUntil:()=>line,uartWriteString(s){
        tx.value=new TextEncoder().encode(bad&&s.startsWith('+')?'ERR\n':s)
        tx.dispatchEvent(new Event('characteristicvaluechanged'))
      }}
  }
+ for(const [firmware,attached] of [[heartImage,false],[walkImage,false],[walkImage,true]]){
+   const card={...ctx,pins:{...ctx.pins,i2cWriteBuffer:(addr,b)=>{
+     ctx.pins.i2cWriteBuffer(addr,b)
+     return attached?0:-1
+   }}}
+   const idle=version===1?[153,9,3,0,0,0,136]:[255,249,16,4,2,0,0,0]
+   vm.runInNewContext(firmware,card)
+   assert.equal(vm.runInNewContext('program',card),firmware===heartImage?'E01':'F35W10S00')
+   assert.equal(commands.length,2)
+   assert.deepEqual(commands.at(-1),idle)
+   assert.deepEqual([...pixels],[12])
+   commands=[]
+   buttons[1]()
+   if(firmware===heartImage){
+     assert.equal(pixels.size,16)
+     assert.equal(commands.length,0)
+   }else if(!attached){
+     assert.deepEqual(commands,[idle])
+     assert.equal(pixels.size,9)
+   }else{
+     assert.ok(clock>=1000)
+     assert.notDeepEqual(commands[0],idle)
+     assert.deepEqual(commands.at(-1),idle)
+   }
+   commands=[]
+   clock=0
+   pixels.clear()
+ }
+ console.log('Arrencada del HEX, cor sense robot, motors bloquejats si falta el robot i inici amb A OK',version)
  vm.runInNewContext(js,ctx)
  const rx={properties:{writeWithoutResponse:true},async writeValueWithoutResponse(bytes){
    assert.ok(bytes.length<=20)
@@ -380,6 +426,7 @@ for(const version of [1,2]){
  const get=name=>vm.runInNewContext(name,ctx)
  const stopped=version===1?[153,9,3,0,0,0,136]:[255,249,16,4,2,0,0,0]
  const sendLine=s=>{line=s;onLine()}
+ const usbLine=s=>{cableLine=s;cableOut='';onUsb();return cableOut.trim()}
  const liveState=()=>get('live')
  const begin=()=>{sendLine('LIVE4');assert.ok(liveState());assert.ok(get('running'))}
  const checkStop=()=>{
@@ -390,6 +437,66 @@ for(const version of [1,2]){
    assert.equal(get('program'),before)
  }
  vm.runInNewContext('busError=false;compassReady=false',ctx)
+ assert.equal(usbLine('B?0123abcd'),'B42:0123abcd')
+ assert.equal(get('program'),before)
+ assert.equal(usbLine('BEGIN3'),'BEGIN3')
+ assert.equal(usbLine('+F25W99'),'+F25W99')
+ sendLine('END6')
+ assert.equal(new TextDecoder().decode(tx.value),'BUSY\n')
+ assert.equal(get('program'),before)
+ onClose()
+ assert.equal(get('receiving'),true)
+ clock+=6001
+ watchdog()
+ assert.equal(get('receiving'),false)
+ assert.equal(usbLine('END6'),'ERR')
+ assert.equal(get('program'),before)
+ assert.equal(usbLine('BEGIN3'),'BEGIN3')
+ assert.equal(usbLine('+F25W99'),'+F25W99')
+ assert.equal(usbLine('END6'),'END6')
+ assert.equal(get('program'),'F25W99')
+ // Deliver the stop while button A is in the middle of its wait.
+ const delay=ctx.basic.pause
+ clock=0
+ let halted=false
+ ctx.basic.pause=ms=>{
+   delay(ms)
+   if(clock>=120&&!halted){
+     assert.notDeepEqual(commands.at(-1),stopped)
+     assert.equal(usbLine('HALT:abcdef12'),'HALTED:abcdef12')
+     assert.deepEqual(commands.at(-1),stopped)
+     halted=true
+   }
+ }
+ buttons[1]()
+ ctx.basic.pause=delay
+ assert.ok(halted&&clock<180)
+ assert.equal(get('running'),false)
+ assert.equal(get('program'),'F25W99')
+ assert.equal(usbLine('LIVE4P'),'READY4P')
+ assert.equal(usbLine('RESUME4'),'PLAY')
+ assert.equal(usbLine(':00F25'),'=00')
+ assert.equal(usbLine(':01W99'),'@01')
+ assert.equal(usbLine('PAUSE4'),'HELD:01:9900')
+ assert.deepEqual(commands.at(-1),stopped)
+ assert.equal(usbLine('RESUME4'),'PLAY')
+ onClose()
+ assert.ok(liveState())
+ clock+=800
+ sendLine('!')
+ assert.equal(new TextDecoder().decode(tx.value),'BUSY\n')
+ clock+=210
+ watchdog()
+ assert.equal(cableOut,'TIMEOUT\n')
+ assert.deepEqual(commands.at(-1),stopped)
+ assert.ok(!liveState())
+ await upload(before,ble)
+ begin()
+ assert.equal(usbLine(':00F30'),'BUSY')
+ assert.equal(get('lastIndex'),-1)
+ assert.equal(usbLine('HALT:11335577'),'HALTED:11335577')
+ checkStop()
+ console.log('USB · propietari, interrupció de la càrrega, aturada durant A i pèrdua del cable OK',version)
  await assert.rejects(stream('F35W01g00T01E02',ble,new AbortController().signal,()=>{}),/calibrar/)
  assert.equal(liveState(),false)
  for(const invalid of [':00F61',':00F00',':00D01',':00J01',':00T01',':00U01',':00I01',':00q07',':xxF01',':99S00',':00W00',':00g02',':00F35X','DONE4','BEGIN3']){

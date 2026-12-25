@@ -4,7 +4,9 @@
 
 En mode autònom, el programa s’envia sencer i la persona que té la placa prem **A**. En directe, la web manté la connexió i envia només l’ordre que toca executar. Quan arriba a un «si», la placa llegeix el sensor, avalua la condició i retorna la lectura i el resultat. El navegador tria la branca i passa al bloc següent. El programa autònom es manté a la RAM mentre no es reiniciï la placa.
 
-## Dos ritmes amb el receptor v4.1
+## Dos ritmes amb el receptor v4.1 o posterior
+
+Per fer-ho per cable, instal·la el [receptor v4.2](usb.md), prem **USB → Connecta per USB** i tanca el menú quan la placa hagi respost. Mantén les rodes aixecades. Per Bluetooth també pots fer servir la v4.1.
 
 Tria **En directe** al taller o en un projecte. Confirma les precaucions i tria la micro:bit si encara no està connectada. Mantén la pestanya oberta i a la vista durant tota la sessió.
 
@@ -13,9 +15,9 @@ Tria **En directe** al taller o en un projecte. Confirma les precaucions i tria 
 
 Si la pausa arriba enmig d’una espera o una nota, la placa demana aturar els motors i el so i recorda els mil·lisegons pendents. **Acaba el bloc** en fa només la part que falta i s’atura abans del bloc següent. **Continua** completa la part pendent i segueix el programa. Si l’ordre ja havia acabat quan arriba la pausa, veuràs el pas que s’acaba de confirmar. L’últim bloc acaba la sessió automàticament.
 
-Amb **Atura el robot** o **B**, la sessió s’acaba. Per tornar-ho a provar cal connectar de nou i començar pel principi. Els llums i els servos poden conservar l’última ordre.
+Amb **Atura el robot** o **B**, la sessió s’acaba. En acabar, torna a començar pel principi. Si la placa confirma l’aturada des de la web per USB, pots mantenir la connexió. Els llums i els servos poden conservar l’última ordre.
 
-El receptor v4.0 permet **Tot seguit** sense controls de pausa. Si tries **Bloc a bloc** amb un receptor antic, la web et demanarà que instal·lis la v4.1 per USB i no enviarà cap bloc. L’actualització substitueix el programa de la placa.
+El receptor v4.0 permet **Tot seguit** sense controls de pausa. Si tries **Bloc a bloc** amb un receptor antic, la web et demanarà que instal·lis la v4.2 per USB i no enviarà cap bloc. L’actualització substitueix el programa de la placa.
 
 ## Un experiment amb el temps
 
@@ -45,7 +47,7 @@ Les entrades manuals de la pista només afecten el simulador. Les estrelles dels
 
 En directe, les rodes només reben potència durant les esperes i notes. Això evita que una pausa del navegador allargui intencionadament el moviment. Cada espera té un termini local. La latència de Bluetooth pot afegir pauses entre ordres. Una lectura de velocitat entre esperes pot arribar amb les rodes ja parades. Per seguir una pista contínuament, comparar encoders en moviment o minimitzar la latència, convé carregar el programa complet i prémer A.
 
-La placa limita el temps **actiu** a 30 segons, incloent-hi la comunicació i les pauses curtes de lectura automàtica. Les pauses confirmades pel receptor v4.1 queden fora d’aquest còmput. La placa conserva les lectures ja fetes. Per exemple, si canvies de lloc un obstacle després d’executar el «si», el robot manté la decisió fins que torni a llegir el sonar. El micròfon conserva el pic anterior i deixa de recollir nous pics mentre el programa està en pausa.
+La placa limita el temps **actiu** a 30 segons, incloent-hi la comunicació i les pauses curtes de lectura automàtica. Les pauses confirmades pel receptor v4.1 o posterior queden fora d’aquest còmput. La placa conserva les lectures ja fetes. Per exemple, si canvies de lloc un obstacle després d’executar el «si», el robot manté la decisió fins que torni a llegir el sonar. El micròfon conserva el pic anterior i deixa de recollir nous pics mentre el programa està en pausa.
 
 Si el programa conté la brúixola, primer cal calibrar-la en mode autònom. Amb el robot encès i les rodes elevades, envia el programa i prem A un cop per calibrar. Després ja pots triar l’opció en directe.
 
@@ -55,7 +57,7 @@ Si el programa conté la brúixola, primer cal calibrar-la en mode autònom. Amb
 
 Encara pendent. Mantén sempre les rodes a l’aire, l’interruptor a mà i una persona adulta al costat. Comença sense accessoris ni servos.
 
-- [ ] Instal·la el receptor v4.1. Confirma la versió de placa a l’assistent i comprova que no hi hagi cap fitxer FAIL.TXT a MICROBIT.
+- [ ] Instal·la el receptor v4.2. Confirma la versió de placa a l’assistent i comprova que no hi hagi cap fitxer FAIL.TXT a MICROBIT.
 - [ ] Munta la placa amb el robot apagat. Vincula-la segons la [guia](taller.md#primera-installació-i-prova-amb-el-robot).
 - [ ] Prova **Un somriure** al simulador. Envia’l en mode autònom i prem A. Comprova la seqüència de dibuixos.
 - [ ] Obre **El radar de colors → En directe → Bloc a bloc**, sense blocs de motor. Comprova que la placa esperi fins al primer clic. Prova una superfície a banda i banda del llindar. Compara la lectura i el far amb la branca executada.

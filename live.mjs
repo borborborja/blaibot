@@ -1,5 +1,5 @@
 import {isSensor,specs} from './core.mjs'
-import {linkFor,writeUart} from './ble.mjs'
+import {linkFor} from './ble.mjs'
 const sensors=new Set(['D','C','I'])
 const decoders={D:v=>v<0?'Sense eco':v/10+' cm',I:v=>decoders.D(v),C:bits,h:bits,
   a:v=>v/10+' %',b:v=>v/10+' %',c:v=>v+' °C',d:v=>v+'°',e:v=>v+'°',f:v=>v+' mg',g:v=>v+'°',
@@ -19,7 +19,7 @@ const errors={
   ERR:'La placa ha rebutjat una ordre.',
   STOPPED:'La placa ha confirmat l’aturada.'
 }
-const old='Instal·la el receptor v4.1 des d’«El meu robot» amb el cable USB per seguir els blocs en directe.'
+const old='Instal·la el receptor v4.2 des d’«El meu robot» amb el cable USB per seguir els blocs en directe.'
 const lost='S’ha perdut el contacte amb la placa. Prem B i comprova els motors.'
 const unexpected='Resposta inesperada de la placa.'
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
@@ -32,23 +32,21 @@ export async function stream(code,bluetooth,signal,notify,pace=0,controls,remote
   // A direction key must never open the chooser, reconnect or auto-retry.
   if(remote&&!session.connected)throw Error('Torna a connectar el comandament.')
   const link=await session.connect({signal})
-  const {device,tx,rx}=link
-  const gatt=device.gatt
+  let unlisten
   let buffer='',waiter,heartbeat,ready=false,finished=false,fault,closing=false
   let lastReply=0,tail=Promise.resolve(),replies=0
   let interactive=!!controls,manual=!!controls?.manual,held=false,pausing=false,playing=false
   let choice,wakeDelay,pauseTimer
-  let ending=false,confirmStop
+  let ending=false,confirmStop,refused=false
   const released=Error('Has demanat l’aturada. Comprova el robot.')
   const cancelled=()=>signal.aborted&&(!remote||ready&&!ending)
   const inbox=[]
   const send=(line,count=1)=>{
     const task=tail.then(()=>{
       if((closing||cancelled()||fault)&&line!=='STOP4')throw released
-      const bytes=new TextEncoder().encode(line+'\n')
-      if(!gatt.connected||session.link!==link)throw Error(lost)
+      if(!link.connected||session.link!==link)throw Error(lost)
       if(line!=='!')replies+=count
-      return writeUart(rx,bytes)
+      return link.write(line)
     })
     tail=task.catch(()=>{})
     return task
@@ -62,8 +60,8 @@ export async function stream(code,bluetooth,signal,notify,pace=0,controls,remote
   }
   const abort=()=>{if(cancelled())fail(released)}
   const disconnect=()=>fail(Error(lost))
-  function receive(event){
-    buffer+=new TextDecoder().decode(event.target.value)
+  function receive(fragment){
+    buffer+=fragment
     while(buffer.includes('\n')){
       const cut=buffer.indexOf('\n')
       const line=buffer.slice(0,cut)
@@ -82,6 +80,13 @@ export async function stream(code,bluetooth,signal,notify,pace=0,controls,remote
         if(beat[3]){pulse.index=Number(beat[3]);pulse.remaining=Number(beat[4])}
         notify(pulse)
         continue
+      }
+      if(!ready&&link.kind==='usb'&&line==='BUSY'){
+        // A running autonomous program declined our session. The user can
+        // still stop that program over the same cable without reconnecting.
+        refused=true
+        fail(Error('El robot està en marxa. Prem Atura o B abans de començar en directe.'))
+        return
       }
       if(Object.hasOwn(errors,line)&&(line!=='ERR'||ready)){fail(Error(errors[line]));return}
       // A single notification may contain both the end of a block and HELD.
@@ -149,8 +154,7 @@ export async function stream(code,bluetooth,signal,notify,pace=0,controls,remote
     if(signal.aborted&&remote){finished=true;return}
     if(signal.aborted)throw Error('Connexió cancel·lada.')
     signal.addEventListener('abort',abort)
-    device.addEventListener('gattserverdisconnected',disconnect)
-    tx.addEventListener('characteristicvaluechanged',receive)
+    unlisten=link.listen(receive,disconnect)
     const compass=code.includes('g')?'C':''
     issue((interactive?'LIVE4P':'LIVE4')+compass)
     let reply=await read(4500)
@@ -244,7 +248,7 @@ export async function stream(code,bluetooth,signal,notify,pace=0,controls,remote
     finished=true
     notify({type:'done'})
   }catch(error){
-    if(!remote||error!==released||!ready||!gatt.connected||finished)throw error
+    if((!remote&&link.kind!=='usb')||error!==released||!ready||!link.connected||finished)throw error
     // An intentional release can reuse this connection only after the
     // receiver has explicitly acknowledged the stop. Never replay a command.
     closing=true
@@ -265,12 +269,11 @@ export async function stream(code,bluetooth,signal,notify,pace=0,controls,remote
     clearTimeout(pauseTimer)
     clearInterval(heartbeat)
     if(controls)controls.step=controls.resume=controls.pause=undefined
-    if(ready&&!finished&&!confirmStop&&gatt.connected){
+    if(ready&&!finished&&!confirmStop&&link.connected){
       try{await Promise.race([send('STOP4'),sleep(550)])}catch{}
     }
     signal.removeEventListener('abort',abort)
-    tx.removeEventListener('characteristicvaluechanged',receive)
-    device.removeEventListener('gattserverdisconnected',disconnect)
-    if(session.link===link&&(!finished||fault||session!==bluetooth))session.disconnect()
+    unlisten?.()
+    if(session.link===link&&((!refused&&(!finished||fault))||session!==bluetooth))session.disconnect()
   }
 }

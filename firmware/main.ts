@@ -192,9 +192,32 @@ function output(op: string, n: number) {
         else sendI2C([255,249,64,2,port,n*2])
     }
 }
+// A downloaded HEX contains an optional, fixed-width program. Only its data
+// slot changes. Validate it on boot and always wait for a press of A.
+const preset = "BLAIBOT42[.........................................................................................................................................................................................................................................................................................................]END42"
+function savedProgram(data:string) {
+    let tail = data.indexOf(".")
+    let code = tail < 0 ? data : data.substr(0,tail)
+    if (!valid(code)) return ""
+    return code
+}
 let program = ""
 let incoming = ""
 let receiving = false
+let receivingUsb = false
+let lastPart = 0
+let liveUsb = false
+function reply(s:string, byUsb:boolean) {
+    if (byUsb) serial.writeString(s)
+    else bluetooth.uartWriteString(s)
+}
+function liveReply(s:string) {
+    reply(s,liveUsb)
+}
+function discardTransfer() {
+    receiving = false
+    incoming = ""
+}
 let running = false
 let cancelRun = false
 let started = 0
@@ -226,7 +249,7 @@ function completeTimedBlock() {
         peakSound=0
     }
     if (busError) finishLive("I2C")
-    else if (live) bluetooth.uartWriteString("="+activeId+"\n")
+    else if (live) liveReply("="+activeId+"\n")
 }
 function holdLive(now:number) {
     // At the deadline the block has completed. Confirm that before the pause.
@@ -241,7 +264,7 @@ function holdLive(now:number) {
     // Keep an earlier clap for the next sensor block. Ignore the speaker.
     if (liveNote && remaining) peakSound=0
     if (busError) finishLive("I2C")
-    else if (live) bluetooth.uartWriteString(remaining ? "HELD:"+activeId+":"+remaining+"\n" : "HELD\n")
+    else if (live) liveReply(remaining ? "HELD:"+activeId+":"+remaining+"\n" : "HELD\n")
 }
 function resumeLive(now:number) {
     started+=now-heldAt
@@ -253,7 +276,7 @@ function resumeLive(now:number) {
         if (liveNote && live && !busError) music.ringTone(notes[noteIndex])
     }
     if (busError) finishLive("I2C")
-    else if (live) bluetooth.uartWriteString("PLAY\n")
+    else if (live) liveReply("PLAY\n")
 }
 function finishLive(result:string) {
     if (!live) return
@@ -267,10 +290,12 @@ function finishLive(result:string) {
     music.stopAllSounds()
     listenSound = false
     running = false
-    if (result.length) bluetooth.uartWriteString((busError ? "I2C" : result)+"\n")
+    if (result.length) liveReply((busError ? "I2C" : result)+"\n")
 }
 // Independent cooperative deadline in addition to each instruction check.
 basic.forever(function () {
+    // The DAPLink serial bridge has no cable-unplug event.
+    if (receiving && input.runningTime()-lastPart>=6000) discardTransfer()
     if (live) {
         let elapsed = input.runningTime()
         if (cancelRun || input.buttonIsPressed(Button.B)) finishLive("STOPPED")
@@ -334,29 +359,59 @@ pins.setAudioPinEnabled(false)
 music.setVolume(90)
 // Prime the LED light sensor before a program asks for its first value.
 input.lightLevel()
+program=savedProgram(preset.substr(10,297))
+if (program.length) led.plot(2,2)
 bluetooth.startUartService()
 bluetooth.onBluetoothDisconnected(function () {
-    if (live) finishLive("")
-    receiving = false
-    incoming = ""
+    if (live && !liveUsb) finishLive("")
+    if (receiving && !receivingUsb) discardTransfer()
 })
-// Each fragment is echoed before the sender can commit the program.
 bluetooth.onUartDataReceived("\n",function () {
-    let line = bluetooth.uartReadUntil("\n")
+    commandLine(bluetooth.uartReadUntil("\n"),false)
+})
+serial.setRxBufferSize(128)
+serial.onDataReceived("\n",function () {
+    commandLine(serial.readUntil("\n"),true)
+})
+// USB and Bluetooth use the same validated interpreter. Only the transport
+// that opened a transfer or a live session can advance it or feed its timer.
+function commandLine(line:string, byUsb:boolean) {
+    if (byUsb && line.length==10 && line.substr(0,2)=="B?") {
+        serial.writeString("B42:"+line.substr(2,8)+"\n")
+        return
+    }
+    // A physical cable can request a stop even during a button-A run.
+    // Echo a fresh request id only after the motor stop has been issued.
+    if (byUsb && line.length==13 && line.substr(0,5)=="HALT:") {
+        if (live) finishLive("STOPPED")
+        else {
+            cancelRun=true
+            wheels(0,0)
+            music.stopAllSounds()
+        }
+        discardTransfer()
+        serial.writeString((busError ? "I2C:" : "HALTED:")+line.substr(5,8)+"\n")
+        return
+    }
+    if ((live && byUsb!=liveUsb) || (receiving && byUsb!=receivingUsb)) {
+        reply("BUSY\n",byUsb)
+        return
+    }
     if (line=="STOP4" && live) {
         finishLive("STOPPED")
         return
     }
     let interactive=line=="LIVE4P" || line=="LIVE4PC"
     if (line=="LIVE4" || line=="LIVE4C" || interactive) {
-        if (running || receiving) bluetooth.uartWriteString("BUSY\n")
-        else if (bootError) bluetooth.uartWriteString("I2C\n")
-        else if ((line=="LIVE4C" || line=="LIVE4PC") && !compassReady) bluetooth.uartWriteString("COMPASS\n")
+        if (running || receiving) reply("BUSY\n",byUsb)
+        else if (bootError) reply("I2C\n",byUsb)
+        else if ((line=="LIVE4C" || line=="LIVE4PC") && !compassReady) reply("COMPASS\n",byUsb)
         else {
+            liveUsb=byUsb
             busError=false
             wheels(0,0)
             if (busError) {
-                bluetooth.uartWriteString("I2C\n")
+                reply("I2C\n",byUsb)
                 return
             }
             cancelRun=false
@@ -377,7 +432,7 @@ bluetooth.onUartDataReceived("\n",function () {
             lastBeat=started
             heldAt=started
             live=true
-            bluetooth.uartWriteString(pausable ? "READY4P\n" : "READY4\n")
+            liveReply(pausable ? "READY4P\n" : "READY4\n")
         }
         return
     }
@@ -386,13 +441,14 @@ bluetooth.onUartDataReceived("\n",function () {
         return
     }
     if (running && line == "BEGIN3") {
-        bluetooth.uartWriteString("BUSY\n")
+        reply("BUSY\n",byUsb)
         return
     }
     let ok = false
     if (!running) {
         if (line == "BEGIN3") {
             receiving = true
+            receivingUsb = byUsb
             incoming = ""
             ok = true
         } else if (receiving && line.length>1 && line.length<=16 && line.charAt(0) == "+" && incoming.length+line.length<=298) {
@@ -400,13 +456,15 @@ bluetooth.onUartDataReceived("\n",function () {
             ok = true
         } else if (receiving && line == "END"+incoming.length && valid(incoming)) {
             program = incoming
-            receiving = false
+            discardTransfer()
             ok = true
             led.plot(2,2)
         }
     }
-    bluetooth.uartWriteString(ok ? line+"\n" : "ERR\n")
-})
+    if (ok) lastPart=input.runningTime()
+    else if (receiving) discardTransfer()
+    reply(ok ? line+"\n" : "ERR\n",byUsb)
+}
 input.onButtonPressed(Button.B,function () {
     if (live) {
         finishLive("STOPPED")
@@ -419,6 +477,12 @@ input.onButtonPressed(Button.B,function () {
 input.onButtonPressed(Button.A,function () {
     if (receiving || running || !program.length) return
     if (bootError) {
+        // A single display block also works on the bare micro:bit for the
+        // first cable test. Keep all robot commands locked on a bus fault.
+        if (program.length==3 && program.charAt(0)=="E") {
+            picture(parseInt(program.substr(1,2)))
+            return
+        }
         wheels(0,0)
         picture(4)
         return
@@ -491,7 +555,7 @@ function liveCommand(line:string) {
         // Include the board's own countdown only while a timed order runs.
         // The id lets the browser ignore late updates from a previous block.
         if (pausable && liveUntil>now) pulse+=":"+activeId+":"+(liveUntil-now)
-        bluetooth.uartWriteString(pulse+"\n")
+        liveReply(pulse+"\n")
         return
     }
     if (pausable && line=="PAUSE4" && !held) {
@@ -551,5 +615,5 @@ function liveCommand(line:string) {
         response="@"+id
     } else output(op,n)
     if (busError) finishLive("I2C")
-    else if (live) bluetooth.uartWriteString(response+"\n")
+    else if (live) liveReply(response+"\n")
 }

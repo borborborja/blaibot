@@ -2,7 +2,8 @@ import {chromium} from 'playwright'
 import {build} from 'esbuild'
 import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-import {prepareUpdate,verifyReceiver,receiver} from './receiver.mjs'
+import {prepareUpdate,programHex,verifyReceiver,receiver} from './receiver.mjs'
+import {createHash} from 'node:crypto'
 
 const bytes=await readFile('web/BlaiBot.hex')
 const hex=await verifyReceiver(bytes)
@@ -55,14 +56,17 @@ console.log('HEX, comprovació de la placa i protecció contra duplicats OK')
 const script=(await build({stdin:{resolveDir:process.cwd(),contents:`
   import {setupUsb} from './usb.mjs'
   const state=window.testUsb={board:'V1',calls:0,releases:0}
-  setupUsb(()=>({
+  window.openTestUsb=setupUsb(()=>({
     initialize(){}, async connect(){}, getBoardVersion:()=>state.board,
     getDevice:()=>state, status:'Connected',
     addEventListener(type,fn){state.disconnect=()=>fn({status:'Disconnected'})},
     removeEventListener(){},disconnect(){state.releases++},dispose(){},
     async flash(source,opts){
       state.calls++
-      state.hexSize=(await source(state.board)).length
+      const hex=await source(state.board)
+      state.hexSize=hex.length
+      state.digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(hex))),
+        n=>n.toString(16).padStart(2,'0')).join('')
       opts.progress('FullFlashing',.49)
       await new Promise((ok,fail)=>{state.finish=ok;state.fail=()=>fail(new Error('USB'))})
     }
@@ -123,6 +127,41 @@ try{
   }
   assert.equal(await p.evaluate(()=>testUsb.calls),2)
   assert.equal(await p.evaluate(()=>testUsb.releases),4)
+  assert.equal(await p.evaluate(()=>testUsb.digest),receiver.sha256)
+  await p.click('#closeUsb')
+  await p.evaluate(()=>openTestUsb('E01'))
+  await p.click('#usbConnect')
+  await p.waitForSelector('#usbConfirm')
+  assert.ok(await p.isDisabled('#usbInstall'))
+  assert.equal(await p.evaluate(()=>testUsb.calls),2)
+  assert.equal(await p.innerText('#usbInstall'),'Grava el programa')
+  await p.check('#agree')
+  await p.click('#usbInstall')
+  await p.waitForFunction(()=>document.querySelector('#usbProgress').value===49)
+  const expected=await programHex(bytes,'E01')
+  assert.equal(await p.evaluate(()=>testUsb.digest),createHash('sha256').update(expected).digest('hex'))
+  await p.evaluate(()=>testUsb.finish())
+  await p.waitForSelector('#closeUsb:enabled')
+  assert.match(await p.innerText('#usbMessage'),/Prem A per començar i B per aturar/)
+  assert.equal(await p.evaluate(()=>testUsb.calls),3)
+
+  // Reload without injecting the test controller and follow the real buttons.
+  await p.reload()
+  await p.click('#cableMenu')
+  await p.click('#flashProgram')
+  assert.match(await p.innerText('#usbTitle'),/Grava el programa i el receptor v4\.2/)
+  await p.click('#manual summary')
+  const file=p.waitForEvent('download')
+  await p.click('#hex')
+  const received=await file
+  assert.equal(received.suggestedFilename(),'BlaiBot-cor.hex')
+  assert.equal(await readFile(await received.path(),'utf8'),expected)
+  await received.delete()
+  await p.click('#closeUsb')
+  await p.click('#openRobot')
+  await p.click('#openUsb')
+  assert.match(await p.innerText('#usbTitle'),/^Receptor BlaiBot v4\.2$/)
+  assert.equal(await p.textContent('#hex'),'Descarrega BlaiBot.hex')
   assert.deepEqual(errors,[])
-  console.log('WebUSB simulat, cancel·lació, rebuig de V1, desconnexió, error i confirmació OK')
+  console.log('WebUSB simulat, cancel·lació, rebuig de V1, desconnexió, confirmació, blocs i còpia manual OK')
 }finally{await browser.close()}

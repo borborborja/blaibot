@@ -1,0 +1,283 @@
+// Real application and MakeCode program, simulated ports. No hardware needed.
+import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import {pathToFileURL} from 'node:url'
+import {transformSync} from 'esbuild'
+import {chromium} from 'playwright'
+import MemoryMap from 'nrf-intel-hex'
+import {BoardLink} from './ble.mjs'
+import {programHex,prepareUpdate} from './receiver.mjs'
+import {openCable,stopByCable} from './cable.mjs'
+import {upload} from './core.mjs'
+
+const bytes=await readFile('web/BlaiBot.hex')
+const firmware=await readFile('firmware/main.ts','utf8')
+const original=MemoryMap.fromHex(bytes.toString())
+const flash=Buffer.from(original.slicePad(0,512*1024))
+const marker='BLAIBOT42['
+const start=flash.indexOf(marker)+marker.length
+assert.ok(start>marker.length)
+assert.equal(flash.subarray(start,start+297).toString(),'.'.repeat(297))
+const program=async code=>{
+  const hex=await programHex(bytes,code)
+  const memory=MemoryMap.fromHex(hex)
+  const expected=Buffer.from(flash)
+  expected.write(code,start)
+  assert.deepEqual(Buffer.from(memory.slicePad(0,512*1024)),expected)
+  assert.deepEqual(memory.slicePad(0x10001000,64),original.slicePad(0x10001000,64))
+  assert.equal(hex.length,bytes.length)
+  assert.ok(hex.endsWith(':00000001FF\r\n'))
+  return hex
+}
+const heart=await program('E01'),walk=await program('F35W10S00')
+await program('S00'.repeat(99))
+for(const bad of ['','E00\n','S00'.repeat(100),'S0','...','Z99','F30:01','M04é','F20\nW01'])await assert.rejects(programHex(bytes,bad))
+const damaged=Buffer.from(bytes)
+damaged[10]^=1
+await assert.rejects(programHex(damaged,'E01'),/image/)
+let flashed=0
+const target={status:'Connected',initialize(){},connect(){},getBoardVersion:()=>'V2',getDevice:()=>target,
+  async flash(source,options){
+    flashed++
+    assert.equal(options.partial,false)
+    assert.equal(await source('V2'),walk)
+  }}
+const commit=await prepareUpdate(target,bytes,'F35W10S00')
+assert.equal(flashed,0)
+await commit(()=>{})
+await assert.rejects(commit(()=>{}))
+assert.equal(flashed,1)
+console.log('HEX autònom · 1, 3 i 99 ordres, comprovació independent de la memòria i gravació confirmada OK')
+
+// DAPLink fallback does not flash, accepts only the v4.2 reply for this attempt
+// and handles serial chunks split across arbitrary byte boundaries.
+const handlers=new Map(),written=[]
+let boardVersion='V2',disposed=0
+const fake={initialize(){},connect(){this.status='Connected'},disconnect(){this.status='Disconnected'},
+  getDevice(){return this},getBoardVersion:()=>boardVersion,dispose(){disposed++},flash:assert.fail,
+  addEventListener:(event,fn)=>handlers.set(event,fn),
+  removeEventListener:(event,fn)=>{if(handlers.get(event)===fn)handlers.delete(event)},
+  async serialWrite(data){
+    assert.ok(data.endsWith('\n'))
+    const line=data.trim()
+    written.push(line)
+    let reply=line
+    if(line.startsWith('B?'))reply='B42:old\nB42:'+line.slice(2)
+    if(line.startsWith('HALT:'))reply='HALTED:stale\nHALTED:'+line.slice(5)
+    for(const c of reply+'\n')handlers.get('serialdata')({data:c})
+  }}
+const usb=(signal,chosen)=>openCable(signal,chosen,{},()=>fake)
+const board=new BoardLink(assert.fail)
+boardVersion='V1'
+await assert.rejects(board.connect({usb}),/V2/)
+assert.deepEqual(written,[])
+boardVersion='V2'
+await board.connect({usb})
+assert.ok(board.wired)
+assert.match(written[0],/^B\?[0-9a-f]{8}$/)
+await upload('E01',board)
+assert.deepEqual(written.slice(1),['BEGIN3','+E01','END3'])
+await stopByCable(board)
+assert.match(written.at(-1),/^HALT:[0-9a-f]{8}$/)
+handlers.get('serialreset')()
+assert.ok(!board.connected)
+assert.equal(handlers.size,0)
+await new Promise(r=>setImmediate(r))
+assert.equal(disposed,2)
+console.log('WebUSB simulat · receptor, transmissió, aturada i desconnexió sense cap gravació OK')
+
+// Exercise Web Serial with native streams and the receiver's actual command
+// handlers. Advertise neither Bluetooth nor WebUSB on this simulated Chromebook.
+function installPort(source){
+  window.usbCalls=[]
+  window.lines=[]
+  window.closes=0
+  window.mode='normal'
+  let inputStream,port,watchdog,handle,line
+  const send=s=>{
+    if(!inputStream)return
+    for(const chunk of [s.slice(0,1),s.slice(1)])inputStream.enqueue(new TextEncoder().encode(chunk))
+  }
+  const hw={
+    pins:{createBuffer:n=>new Uint8Array(n),setAudioPinEnabled(){},i2cReadNumber:()=>2,i2cWriteBuffer(_,buf){
+      if(buf[2]===16)window.power=buf[5]+buf[6]
+      return 0
+    }},
+    input:{temperature:()=>23,runningTime:()=>performance.now()|0,onGesture(){},onButtonPressed(){},buttonIsPressed:()=>false,lightLevel:()=>100,soundLevel:()=>0},
+    basic:{forever:fn=>watchdog=fn,pause(){}},control:{waitMicros(){}},Button:{},NumberFormat:{},Gesture:{},
+    led:{plot(){},unplot(){}},music:{setVolume(){},setBuiltInSpeakerEnabled(){},stopAllSounds(){}},
+    bluetooth:{startUartService(){},onBluetoothDisconnected(){},onUartDataReceived(){},uartWriteString(){throw Error('Bluetooth write')}},
+    serial:{setRxBufferSize(){},onDataReceived:(_,fn)=>handle=fn,readUntil:()=>line,writeString:send}
+  }
+  const state=new Function(...Object.keys(hw),source+'\nreturn ()=>({program,live,held,running})')(...Object.values(hw))
+  window.receiverState=state
+  setInterval(()=>watchdog(),10)
+  window.unplug=()=>{inputStream=null;port.dispatchEvent(new Event('disconnect'))}
+  const serial={
+    async requestPort({filters}){
+      usbCalls.push(filters)
+      if(window.mode==='cancel')throw new DOMException('Cancel','NotFoundError')
+      if(window.mode==='picker')await new Promise(done=>window.accept=done)
+      port=Object.assign(new EventTarget(),{
+        getInfo:()=>filters[0],
+        async open(options){
+          if(options.baudRate!==115200)throw Error('Baud rate')
+          this.readable=new ReadableStream({start(controller){inputStream=controller}})
+          this.writable=new WritableStream({write(bytes){
+            line=new TextDecoder().decode(bytes).trimEnd()
+            window.lines.push(line)
+            if(window.mode==='stale'){send('B42:not-this\n');return}
+            if(window.mode==='running'&&(line==='BEGIN3'||line.startsWith('LIVE4'))){send('BUSY\n');return}
+            if(window.mode==='wrongStop'&&line.startsWith('HALT:')){send('HALTED:unrelated\n');return}
+            if(window.mode==='drop'&&line.startsWith('+')){window.unplug();return}
+            handle()
+          }})
+        },
+        async close(){
+          if(this.readable.locked||this.writable.locked)throw Error('Stream locked')
+          window.closes++
+        }
+      })
+      return port
+    }
+  }
+  Object.defineProperties(navigator,{serial:{value:serial},bluetooth:{value:undefined},usb:{value:undefined}})
+}
+
+const browser=await chromium.launch({executablePath:process.env.CHROME})
+const url=process.env.URL||pathToFileURL('dist/BlaiBot.html').href
+const errors=[]
+try{
+  const p=await browser.newPage({viewport:{width:1366,height:768}})
+  p.on('pageerror',e=>errors.push(e.message))
+  p.setDefaultTimeout(7500)
+  await p.addInitScript(installPort,transformSync(firmware,{loader:'ts'}).code)
+  const click=id=>p.click('#'+id)
+  const choose=async()=>{
+    await click('connectCable')
+    await p.waitForSelector('#stopCable:visible')
+  }
+  async function download(name,expected){
+    const waiting=p.waitForEvent('download')
+    await click('downloadProgram')
+    const file=await waiting
+    assert.equal(file.suggestedFilename(),name)
+    assert.equal(await readFile(await file.path(),'utf8'),expected)
+    await file.delete()
+  }
+  await p.goto(url+'#usb',{timeout:45000})
+  await p.waitForSelector('#cable[open]')
+  assert.equal(await p.evaluate(()=>usbCalls.length),0)
+  assert.ok(await p.isHidden('#flashProgram'))
+  await download('BlaiBot-cor.hex',heart)
+  await click('cableVoice .speak')
+  await p.waitForFunction(()=>document.querySelector('#narrator')?.currentTime>0)
+  await click('cable .close')
+  await click('toFree')
+  await p.waitForSelector('#sendNow')
+  await click('cableMenu')
+  await download('BlaiBot-programa.hex',walk)
+  await p.evaluate(()=>window.mode='cancel')
+  await click('connectCable')
+  await p.waitForSelector('#cableStatus[data-error=true]')
+  assert.match(await p.innerText('#cableStatus'),/No has triat/)
+  await p.evaluate(()=>window.mode='picker')
+  await click('connectCable')
+  await click('cancelCable')
+  await p.evaluate(()=>{window.mode='stale';window.accept()})
+  await click('connectCable')
+  await p.waitForFunction(()=>window.lines.length>0)
+  await click('cable .close')
+  await p.waitForFunction(()=>window.closes===1)
+  await click('cableMenu')
+  await click('connectCable')
+  await p.waitForSelector('#cableStatus[data-error=true]')
+  assert.match(await p.innerText('#cableStatus'),/No ha respost el receptor USB v4\.2/)
+  await p.waitForFunction(()=>window.closes===2)
+  assert.ok(await p.isVisible('#downloadProgram'))
+  assert.ok(await p.isHidden('#stopCable'))
+  await p.evaluate(()=>window.mode='normal')
+  await choose()
+  assert.ok(await p.evaluate(()=>lines.every(l=>l.startsWith('B?'))))
+  assert.deepEqual(await p.evaluate(()=>usbCalls.at(-1)),[{usbVendorId:0x0d28,usbProductId:0x0204}])
+  for(const [width,height] of [[320,600],[385,758],[768,1024],[1366,768]]){
+    await p.setViewportSize({width,height})
+    assert.ok(await p.locator('#cable').evaluate(e=>e.scrollWidth<=e.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth))
+  }
+  await click('sendCable')
+  await p.waitForSelector('#delivery[data-state=sent]')
+  assert.match(await p.innerText('#deliveryText'),/Enviat per USB/)
+  assert.equal(await p.evaluate(()=>receiverState().program),'F35W10S00')
+  assert.equal(await p.evaluate(()=>window.power),0)
+  await p.evaluate(()=>window.mode='running')
+  await click('sendNow')
+  await p.waitForSelector('#delivery[data-state=error]')
+  assert.match(await p.innerText('#deliveryText'),/Prem Atura o B/)
+  assert.ok(await p.isVisible('#stopCable'))
+  await click('liveStart')
+  await p.check('#readyLive')
+  await click('runLive')
+  await p.waitForSelector('#exitLive:visible')
+  assert.match(await p.innerText('#liveState'),/Prem Atura o B/)
+  await click('exitLive')
+  await p.evaluate(()=>window.mode='normal')
+  await click('stopCable')
+  await p.waitForFunction(()=>document.querySelector('#haltNotice').innerText.includes('confirmat'))
+  assert.equal(await p.evaluate(()=>receiverState().program),'F35W10S00')
+  await click('hideHalt')
+  await click('liveStart')
+  await p.check('#stepMode')
+  await p.check('#readyLive')
+  await click('runLive')
+  await p.waitForSelector('#stepLive:visible')
+  await click('stepLive')
+  await p.waitForFunction(()=>document.querySelector('#events').children.length===1)
+  await click('resumeLive')
+  await p.waitForFunction(()=>window.power>0)
+  await click('pauseLive')
+  await p.waitForFunction(()=>window.power===0&&receiverState().held)
+  await click('resumeLive')
+  await p.waitForFunction(()=>window.power>0)
+  await p.waitForSelector('#exitLive:visible')
+  assert.equal(await p.evaluate(()=>window.power),0)
+  assert.match(await p.innerText('#liveState'),/acabat/)
+  await click('exitLive')
+  await click('liveStart')
+  await p.check('#autoMode')
+  await p.check('#readyLive')
+  await click('runLive')
+  await p.waitForFunction(()=>window.power>0)
+  await click('stopLive')
+  await p.waitForSelector('#exitLive:visible')
+  assert.equal(await p.evaluate(()=>window.power),0)
+  assert.match(await p.innerText('#liveState'),/confirmat l’aturada/)
+  assert.ok(await p.isVisible('#stopCable'))
+  await click('exitLive')
+  await click('toRemote')
+  await click('padReal')
+  await click('armConfirm')
+  await p.waitForSelector('#padReal[aria-pressed=true]')
+  await p.keyboard.down('ArrowUp')
+  await p.waitForFunction(()=>window.power>0)
+  await p.keyboard.up('ArrowUp')
+  await p.waitForFunction(()=>!receiverState().live&&window.power===0)
+  assert.equal(await p.evaluate(()=>receiverState().program),'F35W10S00')
+  await p.waitForSelector('#stopCable:enabled')
+  await p.evaluate(()=>window.mode='wrongStop')
+  await click('stopCable')
+  await p.waitForSelector('#haltNotice[data-error=true]')
+  assert.match(await p.innerText('#haltNotice'),/sense confirmar/)
+  assert.ok(await p.isHidden('#stopCable'))
+  await click('hideHalt')
+  await p.evaluate(()=>window.mode='normal')
+  await click('toFree')
+  await click('cableMenu')
+  await choose()
+  await p.evaluate(()=>window.mode='drop')
+  await click('sendCable')
+  await p.waitForSelector('#delivery[data-state=error]')
+  assert.equal(await p.evaluate(()=>receiverState().program),'F35W10S00')
+  assert.ok(await p.isHidden('#stopCable'))
+  assert.deepEqual(errors,[])
+  console.log('ChromeOS simulat · .hex, port sèrie, reintent, enviament, bloc a bloc, pausa, comandament, aturada i desconnexió OK')
+}finally{await browser.close()}

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fcfbf6">
   <title>BlaiBot · Projectes de robòtica</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=4.3.2">
+  <link rel="stylesheet" href="style.css?v=4.4.0">
 </head>
 <body>
 <header>
@@ -20,11 +20,14 @@
     </nav>
     <span id="stars" title="Projectes superats"></span>
     <div id="robotTools">
+      <button id="stopCable" hidden aria-label="Atura el programa per USB"><i data-icon="stop"></i>Atura</button>
+      <button id="cableMenu" aria-haspopup="dialog" title="Envia o atura programes per USB"><i data-icon="usb"></i><span>USB</span></button>
       <button id="connectRobot" hidden><i data-icon="bluetooth"></i><span>Connecta</span></button>
       <button id="openRobot" class="outline" aria-label="El meu robot, connexió i firmware" title="El meu robot, connexió i firmware" aria-haspopup="dialog"><i data-icon="sliders"></i><span>El meu robot</span></button>
     </div>
   </div>
 </header>
+<div id="haltNotice" role="status" hidden><span></span><button id="hideHalt" class="quiet square" aria-label="Tanca l’avís"><i data-icon="close"></i></button></div>
 <div id="storageWarning" role="status" hidden>El navegador no permet desar els canvis. Si tanques la pàgina, pots perdre el progrés.</div>
 <div id="badCopy" role="alert" hidden></div>
 <main id="home" hidden>
@@ -238,6 +241,7 @@
   <p>El programa del botó A es conserva. Mantén aquesta pantalla oberta.</p>
   <p id="armError" role="status"></p>
   <button id="armConfirm" class="primary"><i data-icon="bluetooth"></i><span>Connecta el robot</span></button>
+  <button id="armUsb" class="outline" aria-haspopup="dialog"><i data-icon="usb"></i>Connecta per USB</button>
   <button id="armCancel" class="outline" hidden>Cancel·la la connexió</button>
   <button id="armHelp" class="outline" aria-haspopup="dialog" hidden>Revisa la connexió</button>
 </dialog>
@@ -248,7 +252,7 @@
 </dialog>
 <dialog id="pairGuide" aria-labelledby="pairTitle">
   <button class="close" aria-label="Tanca l’ajuda de connexió" data-close><i data-icon="close"></i></button>
-  <p class="kicker">Bluetooth · BlaiBot 4.3.2</p>
+  <p class="kicker">Bluetooth · BlaiBot 4.4.0</p>
   <h2 id="pairTitle">Connecta la micro:bit</h2>
   <div id="pairTabs" role="group" aria-label="Pas de connexió">
     <button id="goPair">1 · Vincula</button>
@@ -256,6 +260,7 @@
   </div>
   <div id="pairStatus" role="status" aria-live="polite"></div>
   <button id="pairCancel" class="outline" hidden>Cancel·la l’intent</button>
+  <button id="pairUsb" class="outline" hidden><i data-icon="usb"></i>Prova-ho per USB</button>
   <details id="systemHelp">
     <summary>Les barres no marxen o no surt el tic?</summary>
     <p>Fes servir un sol dispositiu. Tanca les altres connexions al robot.</p>
@@ -295,7 +300,7 @@
     <button class="outline" id="pairHeart">Obre la prova del cor</button>
   </section>
   <div id="pairHints">
-    <p>Reiniciar la placa conserva el receptor. Després hauràs de tornar a enviar els blocs.</p>
+    <p>Reiniciar la placa conserva el receptor i els blocs gravats per USB. Si havies enviat canvis temporals, torna’ls a enviar.</p>
     <details id="pairMore">
       <summary>Si encara no connecta</summary>
       <p>Tanca altres pestanyes i aplicacions connectades al robot. Revisa que la placa tingui el receptor BlaiBot i que el Bluetooth estigui activat.</p>
@@ -313,6 +318,7 @@
     <button class="outline" id="linkBoard">Connecta</button>
   </div>
   <p id="connectProblem" role="status"></p>
+  <button id="robotCable" class="outline" aria-haspopup="dialog"><i data-icon="usb"></i><span>Programa per USB</span></button>
   <button class="link" id="pairing" aria-haspopup="dialog" hidden>Primera connexió o error de Bluetooth?</button>
   <section class="box" id="btHelp" hidden>
     <div class="guideHead"><h3 id="helpHeading"></h3><div id="connectVoice"></div></div>
@@ -354,7 +360,7 @@
     <button class="outline" id="previewBlocks">Obre una còpia temporal</button>
     <p id="pasteResult" role="status"></p>
   </details>
-  <p id="usbOnComputer" hidden>La primera instal·lació del receptor BlaiBot v4.1 es fa per USB des d’un ordinador.</p>
+  <p id="usbOnComputer" hidden>La primera instal·lació del receptor BlaiBot v4.2 es fa per USB des d’un ordinador.</p>
   <div id="prepareRobot">
     <button id="openUsb" class="outline"><i data-icon="usb"></i>Actualitza el firmware</button>
     <span>Només per a la primera instal·lació o si el receptor és antic.</span>
@@ -363,7 +369,7 @@
 </dialog>
 <dialog id="liveDialog" aria-labelledby="liveHeading">
   <button class="close" aria-label="Tanca" data-close><i data-icon="close"></i></button>
-  <p class="kicker">Robot real · Receptor v4.1</p>
+  <p class="kicker" id="liveTransport">Robot real · Receptor v4.2</p>
   <h2 id="liveHeading">Execució en directe</h2>
   <fieldset id="liveModes">
     <legend>Com vols començar?</legend>
@@ -380,10 +386,41 @@
     <button id="runLive" class="primary" disabled><i data-icon="bluetooth"></i><span id="runLabel">Tria la placa i executa</span></button>
   </div>
 </dialog>
+<dialog id="cable" aria-labelledby="cableTitle">
+  <button class="close" aria-label="Tanca la connexió per cable" data-close><i data-icon="close"></i></button>
+  <p class="kicker">USB · micro:bit V2 · BlaiBot 4.4.0</p>
+  <h2 id="cableTitle">Programa per USB</h2>
+  <div id="cableSource"><i data-icon="blocks"></i><b id="cableName"></b><div id="cableVoice"></div></div>
+  <p id="cableStatus" role="status" aria-live="polite"></p>
+  <button id="cancelCable" class="outline" hidden>Cancel·la la connexió</button>
+  <div id="cableChoices">
+    <section id="keepProgram">
+      <h3>Desa el programa a la placa</h3>
+      <p>Inclou el receptor v4.2 i els blocs. <b>Substitueix el programa anterior</b> i es conserva quan apaguis la placa.</p>
+      <div class="cableActions">
+        <button id="flashProgram" class="primary" aria-haspopup="dialog"><i data-icon="usb"></i>Grava per USB</button>
+        <button id="downloadProgram" class="outline"><i data-icon="save"></i>Descarrega el .hex</button>
+      </div>
+      <p class="cableTip">Si descarregues el fitxer, copia’l a <b>MICROBIT</b>. Espera que el llum deixi de parpellejar. Prem <b>A</b> per començar i <b>B</b> per aturar.</p>
+    </section>
+    <section id="useCable">
+      <h3 id="cableHeading">Ja tens el receptor v4.2?</h3>
+      <p id="cableText">Connecta el cable per enviar canvis temporals, aturar el programa o seguir els blocs en directe.</p>
+      <div class="cableActions">
+        <button id="connectCable" class="outline"><i data-icon="usb"></i>Connecta per USB</button>
+        <button id="sendCable" class="primary" hidden><i data-icon="upload"></i>Envia per USB</button>
+        <button id="haltCable" hidden><i data-icon="stop"></i>Atura el programa</button>
+        <button id="useRemote" class="primary" hidden>Obre el comandament</button>
+        <button id="unlinkCable" class="quiet" hidden>Desconnecta</button>
+      </div>
+    </section>
+  </div>
+  <p class="cableTip" id="cableSafety">Fes la primera prova amb un adult. Amb el cable posat, mantén les rodes a l’aire i l’interruptor a mà.</p>
+</dialog>
 <dialog id="firmware" aria-labelledby="usbTitle">
   <button id="closeUsb" class="close" aria-label="Tanca l’actualització"><i data-icon="close"></i></button>
   <p class="kicker">USB · Només per a adults</p>
-  <h2 id="usbTitle">Receptor BlaiBot v4.1</h2>
+  <h2 id="usbTitle">Receptor BlaiBot v4.2</h2>
   <p>Aquesta instal·lació <b>substitueix el programa actual</b> de la micro:bit V2. Guarda’n una còpia si el vols recuperar. No actualitza DAPLink.</p>
   <ol>
     <li>Apaga el Cutebot, treu la placa i connecta-la per USB amb un cable de dades.</li>
@@ -394,13 +431,13 @@
     <button class="primary" id="usbConnect"><i data-icon="usb"></i>Tria la micro:bit</button>
     <div id="usbConfirm" hidden>
       <label><input type="checkbox" id="agree"> Vull substituir el programa de la placa seleccionada.</label>
-      <button class="primary" id="usbInstall" disabled>Instal·la el receptor v4.1</button>
+      <button class="primary" id="usbInstall" disabled>Instal·la el receptor v4.2</button>
     </div>
     <progress id="usbProgress" aria-label="Instal·lació del receptor" max="100" hidden></progress>
   </div>
   <details id="manual"><summary>Descàrrega i còpia manual</summary>
     <p>Només per a micro:bit V2. Copia el fitxer a la unitat <b>MICROBIT</b>. Si veus MAINTENANCE, desconnecta el cable i torna a connectar-lo sense prémer RESET. Espera que acabi el parpelleig i comprova que no hi hagi cap FAIL.TXT.</p>
-    <a id="hex" href="BlaiBot.hex" download="BlaiBot.hex" class="outline"><i data-icon="save"></i>Descarrega BlaiBot.hex</a>
+    <button id="hex" class="outline">Descarrega BlaiBot.hex</button>
     <p><a href="https://microbit.org/get-started/user-guide/transfer-code-to-the-microbit/" target="_blank" rel="noopener noreferrer">Guia de micro:bit</a></p>
   </details>
 </dialog>
@@ -472,5 +509,5 @@
   <input id="slider" type="range" aria-label="Tria el valor"><span id="help" role="status"></span>
   <div><button type="button" class="outline" id="cancel">Cancel·la</button><button class="primary" id="accept">Fet</button></div>
 </form></dialog>
-<script src="app.js?v=4.3.2"></script>
+<script src="app.js?v=4.4.0"></script>
 </body></html>

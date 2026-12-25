@@ -1,5 +1,6 @@
 import {board,connection,connectionError} from './ble.mjs'
 import {pairingHelp} from './pairing.mjs'
+import {cableAvailable} from './cable.mjs'
 import {motion} from './live.mjs'
 import {advance,centre,scan,control,direction,holdLimit} from './steering.mjs'
 import {speaker,silence} from './voice.mjs'
@@ -41,7 +42,7 @@ export function setupRemote(openRobot){
   function lock(on){
     for(const id of buttons)$(id).disabled=on
     // Keep the stop control and all pointer capture targets operable.
-    for(const id of ['connectRobot','openRobot'])$(id).disabled=on
+    for(const id of ['connectRobot','openRobot','cableMenu','stopCable'])$(id).disabled=on
   }
   function paint(){
     const {x,y,a}=pose
@@ -79,7 +80,7 @@ export function setupRemote(openRobot){
     text('padBadge',on?'Robot real':'Simulador')
     text('padDevice',on?board.name:'')
     $('circuit').setAttribute('aria-label',on?'Indicador d’ordres del robot, sense posició real':'Pista del simulador vista des de dalt')
-    text('padInfoTitle',on?'Control per Bluetooth':'Com funciona?')
+    text('padInfoTitle',on?board.wired?'Control per USB':'Control per Bluetooth':'Com funciona?')
     text('padText',on?'Prem B a la placa per aturar els motors. Si no responen, apaga el robot. El sonar mesura quan prems «Mesura».':padHelp)
     lamp(false)
     reset()
@@ -249,7 +250,10 @@ export function setupRemote(openRobot){
     message('Robot desconnectat. Comprova que estigui aturat. Ara controles el simulador.')
   })
   $('padStop').onpointerdown=()=>stop()
-  $('padStop').onclick=()=>stop()
+  $('padStop').onclick=()=>{
+    if(real&&board.wired&&!active)$('stopCable').click()
+    else stop()
+  }
   $('padLights').onclick=()=>start(lights?'off':'on')
   $('padHorn').onclick=()=>start('horn')
   $('padScan').onclick=()=>start('scan')
@@ -263,6 +267,7 @@ export function setupRemote(openRobot){
     connecting=request
     $('armConfirm').hidden=!!request
     $('armCancel').hidden=!request
+    $('armUsb').hidden=!!request||board.connected||!cableAvailable()
     $('armError').dataset.busy=String(!!request)
   }
   function cancelConnection(){
@@ -277,10 +282,16 @@ export function setupRemote(openRobot){
   dialog.addEventListener('close',()=>{if(!dialog.open)cancelConnection()})
   $('padReal').onclick=()=>{
     if(real||active||connecting)return
-    if(!connection().available){openRobot();return}
+    if(!board.connected&&!connection().available){
+      if(cableAvailable()&&!connection().apple)$('cableMenu').click()
+      else openRobot()
+      return
+    }
     silence()
     text('armError','')
     $('armHelp').hidden=true
+    $('armUsb').hidden=board.connected||!cableAvailable()
+    $('armConfirm').querySelector('.icon').style.display=board.wired?'none':''
     $('armConfirm').querySelector('span').textContent=board.connected?'Activa el comandament':'Connecta el robot'
     dialog.showModal()
   }

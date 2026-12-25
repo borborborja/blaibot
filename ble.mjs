@@ -1,3 +1,5 @@
+import {Channel} from './channel.mjs'
+
 // Browser support is independent of the board and of the USB updater.
 // Only use the OS hint to choose instructions, never to deny an available API.
 export function connection(nav=navigator,secure=window.isSecureContext){
@@ -144,8 +146,23 @@ function waitForBond(device,signal){
   })
 }
 
-// Keep exactly one selected board in this tab. Establishing a connection
-// subscribes to UART, but sends no bytes and never starts a program.
+function bluetoothChannel(device,rx,tx){
+  const receive=event=>link.receive(new TextDecoder().decode(event.target.value))
+  const lost=()=>link.close()
+  const link=new Channel('bluetooth',device.name||'BBC micro:bit',
+    text=>writeUart(rx,new TextEncoder().encode(text)),()=>{
+      device.removeEventListener?.('gattserverdisconnected',lost)
+      tx.removeEventListener('characteristicvaluechanged',receive)
+      if(device.gatt.connected)device.gatt.disconnect()
+    },()=>device.gatt.connected)
+  link.device=device
+  device.addEventListener?.('gattserverdisconnected',lost)
+  tx.addEventListener('characteristicvaluechanged',receive)
+  return link
+}
+
+// Keep exactly one selected board in this tab. Opening either transport
+// never starts a program. Only USB performs a receiver identification.
 export class BoardLink{
   constructor(provider=()=>navigator.bluetooth){
     this.provider=provider
@@ -153,9 +170,10 @@ export class BoardLink{
     this.attempt=null
     this.changed=()=>{}
   }
-  get connected(){return !!this.link?.device.gatt.connected}
+  get connected(){return !!this.link?.connected}
+  get wired(){return this.connected&&this.link.kind==='usb'}
   get opening(){return !!this.attempt}
-  get name(){return this.link?.device.name||'BBC micro:bit'}
+  get name(){return this.link?.name||'BBC micro:bit'}
   // Pairing is a separate, user-initiated read. Never treat a successful
   // read as proof that the UART receiver is running.
   async pair(onChoose,onResponse,signal){
@@ -163,10 +181,13 @@ export class BoardLink{
     return this.open({pairing:true,onChoose,onResponse,signal})
   }
   async connect(options={}){
-    if(this.connected)return this.link
+    if(this.connected){
+      if(options.usb&&!this.wired)throw Error('Desconnecta el Bluetooth abans de connectar el cable.')
+      return this.link
+    }
     return this.open(options)
   }
-  async open({pairing=false,onChoose=()=>{},onResponse=()=>{},selected,signal}){
+  async open({pairing=false,onChoose=()=>{},onResponse=()=>{},selected,signal,usb}){
     if(signal?.aborted)throw Error('Connexió cancel·lada.')
     if(this.opening)throw Error('Hi ha una connexió en curs. Cancel·la-la abans de tornar-ho a provar.')
     if(this.link)this.disconnect()
@@ -201,6 +222,16 @@ export class BoardLink{
     const cancel=()=>job.cancel()
     signal?.addEventListener('abort',cancel,{once:true})
     const start=async()=>{
+      if(usb){
+        const cable=await usb(controller.signal,()=>{
+          if(this.attempt!==job)return
+          clearTimeout(timer)
+          timer=setTimeout(()=>job.cancel(Error('El port USB no respon. Revisa el cable i torna-ho a provar.')),15000)
+          onChoose()
+        })
+        if(this.attempt!==job)cable.close()
+        return cable
+      }
       const device=selected||await chooseBoard(this.provider(),pairing)
       check()
       if(!device?.gatt)throw issue('link')
@@ -235,13 +266,12 @@ export class BoardLink{
       const result=await Promise.race([start(),interrupted])
       check()
       if(pairing)return result
-      const {device,rx,tx}=result
-      if(!device.gatt.connected)throw issue('link')
-      const lost=()=>{if(this.link?.device===device)this.disconnect(true)}
-      device.addEventListener?.('gattserverdisconnected',lost)
-      this.link={device,rx,tx,lost}
+      const link=usb?result:bluetoothChannel(result.device,result.rx,result.tx)
+      if(!link.connected){link.close();throw issue('link')}
+      this.link=link
+      link.listen(null,()=>{if(this.link===link)this.disconnect(true)})
       this.changed('connected')
-      return this.link
+      return link
     }finally{
       clearTimeout(timer)
       signal?.removeEventListener('abort',cancel)
@@ -253,11 +283,11 @@ export class BoardLink{
   disconnect(lost=false){
     this.cancelOpening()
     if(!this.link)return
-    const {device,lost:listener}=this.link
+    const link=this.link
     this.link=null
-    device.removeEventListener?.('gattserverdisconnected',listener)
-    if(device.gatt.connected)device.gatt.disconnect()
+    const released=link.close()
     this.changed(lost?'lost':'closed')
+    return released
   }
 }
 export const board=new BoardLink()

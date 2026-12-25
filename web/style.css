@@ -763,6 +763,71 @@ dialog progress{width:100%}
 #connectRobot:hover{background:#e2edff}
 .connected #connectRobot{color:var(--green);background:var(--mint)}
 #robotTools button:focus-visible{outline-offset:-3px}
+@media(min-width:1201px){
+  .top nav{margin-left:7px;gap:3px}
+  .top nav a{white-space:nowrap;padding-inline:12px}
+}
+#cableMenu{background:#e5f6f1;color:#006356}
+#cableMenu.linked{background:var(--green);color:white}
+#cableMenu.linked::after{content:"✓"}
+#robotTools #stopCable,#haltCable{color:white;background:#ad2443}
+#robotTools #stopCable:hover,#haltCable:hover{background:#891a33}
+/* Keep the stop control reachable while reading or scrolling through a project. */
+header:has(#stopCable:not([hidden])):not([inert]){position:sticky;top:0;z-index:40}
+.working:has(.monitoring #exitLive:not([hidden])) header:has(#stopCable:not([hidden])){display:block}
+#armUsb,#robotCable{margin:4px 0 12px}
+#cable{max-width:min(94vw,565px)}
+#cable h2{margin-bottom:10px}
+#cableSource,.cableActions,#haltNotice{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#cableSource{color:#315371;margin-bottom:16px}
+#cableSource b{flex:1;min-width:120px}
+#cableChoices{display:flex;flex-direction:column;gap:14px}
+#cableChoices section{border:1px solid var(--line);border-radius:16px;padding:16px}
+#cableChoices section p{font-size:15px;margin:6px 0 12px}
+#cableChoices section .cableTip{margin:12px 0 0}
+#cable .cableTip{color:var(--sub);font-size:14px;line-height:1.4;margin:12px 0 0}
+#cableChoices #useCable{background:#f4f8fc}
+#cableChoices.linked #useCable{order:-1;background:#edf9f5}
+#cable .outline{background:white;color:var(--green)}
+#cable .outline:hover{background:#eef9f4}
+#cableStatus:empty{display:none}
+#cableStatus,#haltNotice{background:#dcf6e8;color:#005249;border-radius:12px;padding:10px 14px;font-weight:800;font-size:15px}
+#cableStatus[data-error=true],#haltNotice[data-error=true]{color:#692b09;background:#fff0d6}
+#haltNotice{justify-content:center;position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:45;box-shadow:0 6px 20px #173a5530;max-width:570px;width:94%;flex-wrap:nowrap}
+#haltNotice span{flex:1}
+#haltNotice button{min-height:32px}
+@media(max-width:520px){
+  #cable .kicker{font-size:11px;letter-spacing:.04em}
+  #cableChoices section{padding:13px}
+  #cableChoices .cableActions button{width:100%;min-height:44px}
+  #cableSource b{min-width:140px;font-size:15px}
+  #cable h2{font-size:23px}
+  #haltNotice{top:auto;bottom:15px}
+}
+@media(max-width:960px){
+  #robotTools #cableMenu .icon,#robotTools #stopCable .icon{display:none}
+  #robotTools #cableMenu,#robotTools #stopCable{font-size:14px;gap:3px}
+}
+@media(min-width:761px) and (max-width:840px){
+  .top .brand{font-size:21px}
+  .top #logo,.top #logo svg{width:33px}
+  .top #stars .icon{display:none}
+  .top #robotTools.capable button{padding-inline:7px}
+  body .top nav a{padding-inline:6px}
+}
+@media(max-width:430px){
+  .top #stars .icon{display:none}
+  body .top,body.working .top{column-gap:4px;width:95%}
+  .top .brand{font-size:21px}
+  .top #logo,.top #logo svg{width:33px}
+  body .top #robotTools.capable button{font-size:13px;padding:7px}
+}
+@media(max-width:360px){
+  .top #stars{font-size:12px}
+  .top #logo,.top #logo svg{width:25px}
+  .top .brand{font-size:18px}
+  body .top #robotTools.capable button{padding-inline:5px}
+}
 #boardPanel,#prepareRobot{display:flex;align-items:center;gap:12px}
 #boardPanel>div{flex:1;min-width:0;overflow-wrap:anywhere}
 #boardState,#prepareRobot span{font-size:14px;color:var(--sub)}

@@ -1,6 +1,6 @@
 import {createUSBConnection,DeviceSelectionMode} from '@microbit/microbit-connection/usb'
 import bytes from './web/BlaiBot.hex'
-import {prepareUpdate,receiver,verifyReceiver} from './receiver.mjs'
+import {prepareUpdate,programHex,receiver,verifyReceiver} from './receiver.mjs'
 
 const $=id=>document.getElementById(id)
 const messages={
@@ -16,11 +16,25 @@ const messages={
   NotFoundError:'No has triat cap placa. Pots tornar-ho a provar.'
 }
 
+const filename=code=>code===undefined?'BlaiBot.hex':code==='E01'?'BlaiBot-cor.hex':'BlaiBot-programa.hex'
+
+export async function saveHex(code){
+  let data=bytes
+  if(code!==undefined)data=await programHex(bytes,code)
+  else if(window.crypto?.subtle)await verifyReceiver(bytes)
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}))
+  link.download=filename(code)
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  return link.download
+}
+
 export function setupUsb(createConnection=createUSBConnection){
   const dialog=$('firmware'), status=$('usbMessage'), connect=$('usbConnect'), install=$('usbInstall')
   const agree=$('agree'), meter=$('usbProgress'), close=$('closeUsb'), manual=$('manual')
   const capable=window.isSecureContext && navigator.usb?.requestDevice && window.crypto?.subtle
-  let usb,write,busy=false
+  let usb,write,code,busy=false
   const update=s=>status.textContent=s
   function guard(on){
     busy=on
@@ -54,11 +68,17 @@ export function setupUsb(createConnection=createUSBConnection){
     guard(false)
     manual.open=!capable
   }
-  $('openUsb').onclick=()=>{
+  function open(program){
+    if(busy||dialog.open)return
+    code=program
     reset()
+    $('usbTitle').textContent=code?'Grava el programa i el receptor '+receiver.version:'Receptor BlaiBot '+receiver.version
+    install.textContent=code?'Grava el programa':'Instal·la el receptor '+receiver.version
+    $('hex').textContent='Descarrega '+filename(code)
     update(capable?'Tria «BBC micro:bit» o «DAPLink» quan el navegador t’ho demani.':'Aquí no hi ha WebUSB. Obre el taller en Chrome o Edge en un context segur, o fes la còpia manual.')
     dialog.showModal()
   }
+  $('openUsb').onclick=()=>open()
   close.onclick=()=>dialog.close()
   dialog.oncancel=e=>{if(busy)e.preventDefault()}
   dialog.onclose=()=>{void release()}
@@ -75,11 +95,11 @@ export function setupUsb(createConnection=createUSBConnection){
     try{
       usb=createConnection({deviceSelectionMode:DeviceSelectionMode.AlwaysAsk,pauseOnHidden:false,logging:{log(){},event(){},error(){}}})
       usb.addEventListener('status',onStatus)
-      write=await prepareUpdate(usb,bytes)
+      write=await prepareUpdate(usb,bytes,code)
       if(usb.status!=='Connected')throw new Error('unplugged')
       connect.hidden=true
       $('usbConfirm').hidden=false
-      update('micro:bit V2 detectada. Fitxer del receptor '+receiver.version+' verificat.')
+      update('micro:bit V2 detectada. Receptor '+receiver.version+' verificat.'+(code?' S’hi gravaran també els teus blocs.':''))
       guard(false)
       agree.focus()
     }catch(e){await release();failure(e)}
@@ -99,7 +119,9 @@ export function setupUsb(createConnection=createUSBConnection){
       })
       await release()
       $('usbConfirm').hidden=true
-      update('Transferència completada. Espera que el llum deixi de parpellejar. Torna a vincular la placa si cal i envia els blocs per Bluetooth.')
+      update('Transferència completada. Espera que el llum deixi de parpellejar. '+(code?
+        'Prem A per començar i B per aturar.'+(code.includes('g')?' El primer cop, prem A per calibrar la brúixola.':''):
+        'Ja pots connectar la placa per USB o Bluetooth i enviar els blocs.'))
       guard(false)
       close.focus()
     }catch(e){await release();failure(e,true)}
@@ -108,13 +130,7 @@ export function setupUsb(createConnection=createUSBConnection){
   $('hex').onclick=async e=>{
     e.preventDefault()
     if(busy)return
-    try{
-      if(window.crypto?.subtle)await verifyReceiver(bytes)
-      const link=document.createElement('a')
-      link.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}))
-      link.download='BlaiBot.hex'
-      link.click()
-      setTimeout(()=>URL.revokeObjectURL(link.href),30000)
-    }catch{update(messages.image)}
+    try{await saveHex(code)}catch{update(messages.image)}
   }
+  return open
 }

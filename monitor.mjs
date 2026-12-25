@@ -1,4 +1,5 @@
 import {board,connection,connectionError} from './ble.mjs'
+import {cableAvailable} from './cable.mjs'
 import {pairingHelp} from './pairing.mjs'
 import {stream,readingText,motion} from './live.mjs'
 import {compile,specs} from './core.mjs'
@@ -38,12 +39,14 @@ function exit(){
   editor.fit()
 }
 function mode(){
+  text('liveTransport',board.wired?'Cable USB · Receptor v4.2':'Bluetooth · Receptor v4.1 o posterior')
+  $('runLive').querySelector('.icon').style.display=board.wired?'none':''
   const manual=$('stepMode').checked
   $('paceOption').hidden=manual||!canSlow
   text('runLabel',manual?(board.connected?'Comença en pausa':'Connecta en pausa'):(board.connected?'Executa al robot':'Tria la placa i executa'))
   text('modeInfo',manual
     ?'El robot esperarà fins que premis «Bloc següent». Amb «Continua» farà la resta del programa tot seguit.'
-    :(board.connected?'Quan premis «Executa al robot»':'En triar la placa')+', el programa començarà sense prémer A. Amb el receptor v4.1 podràs fer una pausa.')
+    :(board.connected?'Quan premis «Executa al robot»':'En triar la placa')+', el programa començarà sense prémer A. Pots fer una pausa o aturar-lo.')
 }
 function open(){
   cancelOnEdit()
@@ -125,7 +128,7 @@ async function start(){
   log.replaceChildren()
   text('eventsHeading','Passos confirmats')
   for(const id of ['timer','lastReading','boardTemp','motors','activeBlock'])text(id,'—')
-  text('liveState',board.connected?'Preparem el mode en directe.':'Tria la micro:bit amb el receptor v4.1.')
+  text('liveState',board.connected?'Preparem el mode en directe.':'Tria la micro:bit amb el receptor BlaiBot.')
   $('liveHelp').hidden=true
   $('liveLesson').hidden=$('nextPreview').hidden=true
   $('stepLive').onclick=e=>{if(e.detail<=1)controls.step?.()}
@@ -172,9 +175,10 @@ async function start(){
       if(timing&&e.index===timing.index&&e.remaining<=$('timeLeft').value)countdown(timing,e.remaining)
       return
     }
-    if(e.type==='done'){
+    if(e.type==='done'||e.type==='released'){
       text('motors','Aturat')
-      text('liveState','Programa acabat. La placa ha confirmat l’aturada.')
+      text('liveState',e.type==='done'?'Programa acabat. La placa ha confirmat l’aturada.':'La placa ha confirmat l’aturada. El cable continua connectat.')
+      if(e.type==='released'){$('countdown').hidden=true;$('nextPreview').hidden=true}
       return
     }
     if(e.type==='pausing'||e.type==='resuming'){
@@ -262,7 +266,8 @@ async function start(){
 }
 export function setupMonitor(openRobot){
   window.addEventListener('boardchange',()=>{if(dialog.open)mode()})
-  const prepare=()=>connection().available?open():openRobot()
+  const prepare=()=>board.connected||connection().available?open():
+    cableAvailable()&&!connection().apple?$('cableMenu').click():openRobot()
   $('liveStart').onclick=prepare
   $('fromRobot').onclick=()=>{$('robot').close();prepare()}
   $('liveModes').onchange=mode

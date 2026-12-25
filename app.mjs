@@ -54,11 +54,11 @@ function saveWork(){
 for(const el of document.querySelectorAll('[data-icon]'))el.outerHTML=icon(el.dataset.icon)
 for(const el of document.querySelectorAll('[data-close]'))el.onclick=()=>el.closest('dialog').close()
 $('logo').innerHTML=brand
-setupUsb()
+const updateUsb=setupUsb()
 
 let project,lesson,state,received,filter=-1,freeSensors=inputs()
 setupPairing()
-const openRobot=setupRobot({level:()=>$('lab').hidden||lesson?null:project?.tier??Number($('level').value)})
+const openRobot=setupRobot({updateUsb,level:()=>$('lab').hidden||lesson?null:project?.tier??Number($('level').value)})
 const remote=setupRemote(openRobot)
 setupMonitor(openRobot)
 const coach=setupTutorials({read,save,copyToWorkshop})
@@ -144,7 +144,7 @@ function route(){
   $('remote').hidden=!driving
   $('library').hidden=!library
   $('lab').className=free?'free':lesson?'tutorial':'guided'
-  $('robotTools').hidden=!!lesson
+  $('robotTools').hidden=!!lesson&&$('stopCable').hidden
   $('backHome').href=lesson?'#tutorials':'#projectes'
   $('backHome').setAttribute('aria-label',lesson?'Torna als tutorials':'Torna als projectes')
   document.body.classList.toggle('working',inLab)
@@ -160,6 +160,10 @@ function route(){
   if(library){coach.library();return}
   if(!inLab){
     home()
+    if(location.hash==='#usb'){
+      document.title='USB · BlaiBot'
+      $('cableMenu').click()
+    }
     if(location.hash==='#connecta'||location.hash==='#vincula'){
       document.title='Connexió · BlaiBot'
       if(connection().available)pairingHelp()

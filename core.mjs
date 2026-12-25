@@ -1,4 +1,4 @@
-import {linkFor,writeUart} from './ble.mjs'
+import {linkFor} from './ble.mjs'
 export {service} from './ble.mjs'
 
 // Each row describes a block, its palette tier and the opcode understood by the receiver.
@@ -154,43 +154,45 @@ export function compile(ws,source=[],parts=[]) {
 export async function upload(code,bluetooth,progress=()=>{}) {
   const session=linkFor(bluetooth)
   const link=await session.connect({onChoose:()=>progress('connecting')})
-  const {device,rx,tx}=link
-  let complete=false
+  let complete=false,refused=false
   try {
     const lines=['BEGIN3',...code.match(/.{1,15}/g).map(s=>'+'+s),'END'+code.length]
     let sentLines=0
     progress('uploading',0,lines.length)
     for(const line of lines) {
       if(!session.connected||session.link!==link)throw Error('S’ha desconnectat la placa. Torna a enviar el programa.')
-      let timer,listen,lost
+      let timer,unlisten
       try {
         await new Promise((resolve,reject)=>{
           let data='',sent=false,confirmed=false
-          lost=()=>reject(Error('S’ha desconnectat la placa. Torna a enviar el programa.'))
-          device.addEventListener?.('gattserverdisconnected',lost)
+          const lost=()=>reject(Error('S’ha desconnectat la placa. Torna a enviar el programa.'))
           timer=setTimeout(()=>reject(Error('Sense confirmació. Torna a enviar el programa.')),5000)
-          listen=e=>{
-            data+=new TextDecoder().decode(e.target.value)
+          unlisten=link.listen(fragment=>{
+            data+=fragment
+            if(data.length>32){reject(Error('Resposta massa llarga de la placa.'));return}
             if(!data.includes('\n'))return
             if(data!==line+'\n'){
-              const reason=data==='BUSY\n'?'El robot està en marxa. Prem B i torna-ho a provar.':line==='BEGIN3'?'Receptor antic o incompatible. Instal·la el receptor v4.1 per USB.':'El robot no ha confirmat el programa. Torna-ho a provar.'
+              // No transfer was opened. Keep the cable available to stop A.
+              if(line==='BEGIN3'&&link.kind==='usb'&&data==='BUSY\n'){
+                refused=true
+                reject(Error('El robot està en marxa. Prem Atura o B abans de tornar a enviar.'))
+                return
+              }
+              const reason=data==='BUSY\n'?'El robot està en marxa. Prem B i torna-ho a provar.':line==='BEGIN3'?'Receptor antic o incompatible. Instal·la el receptor v4.2 per USB.':'El robot no ha confirmat el programa. Torna-ho a provar.'
               reject(Error(reason))
               return
             }
             confirmed=true
             if(sent)resolve()
-          }
-          tx.addEventListener('characteristicvaluechanged',listen)
-          const bytes=new TextEncoder().encode(line+'\n')
-          writeUart(rx,bytes).then(()=>{sent=true;if(confirmed)resolve()},reject)
+          },lost)
+          link.write(line).then(()=>{sent=true;if(confirmed)resolve()},reject)
         })
         progress('uploading',++sentLines,lines.length)
       } finally {
         clearTimeout(timer)
-        tx.removeEventListener('characteristicvaluechanged',listen)
-        device.removeEventListener?.('gattserverdisconnected',lost)
+        unlisten?.()
       }
     }
     complete=true
-  } finally { if(session.link===link&&(!complete||session!==bluetooth))session.disconnect() }
+  } finally { if(session.link===link&&((!complete&&!refused)||session!==bluetooth))session.disconnect() }
 }

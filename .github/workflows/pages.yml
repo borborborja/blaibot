@@ -41,6 +41,8 @@ jobs:
         run: |
           export CHROME="$(command -v google-chrome)"
           test -x "$CHROME"
+          node usb.check.mjs
+          node cable.check.mjs
           node pairing.check.mjs
           node ipad.check.mjs
           node remote.check.mjs

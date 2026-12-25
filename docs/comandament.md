@@ -24,15 +24,15 @@ Quan tens el cursor sobre el control de velocitat, les fletxes ajusten el valor.
 
 ## Prova el robot real
 
-Utilitza el receptor **v4.1** amb una micro:bit V2 i un Cutebot Pro. Fes la primera prova amb un adult, les rodes a l’aire, sense servos i amb l’interruptor a mà.
+Utilitza el receptor **v4.2** amb una micro:bit V2 i un Cutebot Pro. Per Bluetooth també pots fer servir la v4.1. Fes la primera prova amb un adult, les rodes a l’aire, sense servos i amb l’interruptor a mà.
 
-1. Prem **Robot real**. Llegeix les indicacions i prem **Connecta el robot**. Si ja havies triat la placa, veuràs **Activa el comandament**.
+1. Per cable, fes primer **USB → Connecta per USB → Torna al comandament** i mantén les rodes a l’aire. Prem **Robot real**. Llegeix les indicacions i prem **Connecta el robot**. Si ja havies triat la placa, veuràs **Activa el comandament**.
 2. Comprova el nom de la placa i l’indicador blau **Robot real**. La imatge mostra l’ordre confirmada. La web no coneix la posició del robot a terra.
 3. Comença amb els fars. Després prova **Mesura** davant d’un objecte. La distància és l’última lectura del sonar. El robot no esquiva obstacles automàticament.
 4. Tria el 10 % i prem breument **Endavant**. Deixa anar la fletxa i comprova les dues rodes. Prova **Atura** i el botó físic **B**. Si els motors no responen, apaga el robot.
-5. Prem **Simulador** per deixar de conduir la placa. Per alliberar la connexió Bluetooth, tria **Connectat → Desconnecta**. Els fars poden conservar el color anterior.
+5. Prem **Simulador** per deixar de conduir la placa. Per alliberar la connexió, tria **USB → Desconnecta** o, per Bluetooth, **Connectat → Desconnecta**. Els fars poden conservar el color anterior.
 
-El comandament conserva el programa del botó **A**. El botó vermell **Atura** controla la sessió del comandament. Per aturar un programa autònom iniciat amb A, utilitza **B** a la placa.
+El comandament conserva el programa del botó **A**. El botó vermell **Atura** controla la sessió del comandament. Per aturar un programa autònom iniciat amb A, utilitza **B** a la placa o **Atura** a la barra superior amb l’[USB connectat](usb.md).
 
 ## Què passa quan deixes anar una fletxa?
 

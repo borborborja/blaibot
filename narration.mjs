@@ -53,6 +53,7 @@ export const heartHelp='On sortirà el cor? Prem «Prova» i mira la pista. Amb 
 export const padHelp='Mantén premuda una fletxa per conduir. Quan la deixes anar, el robot s’atura. Amb la corba, una roda va més de pressa que l’altra. Prova de girar i de fer una corba. Quina diferència hi veus?'
 export const scripts={welcome,workshop,connexio:connectionHelp,cor:heartHelp,comandament:padHelp}
 scripts.vincula='Amb el robot aturat, mantén premuts els dos botons del davant. Prem i deixa anar el botó del darrere. Quan vegis el símbol de Bluetooth, deixa anar els botons del davant. Apareixeran unes barres. Ara prem «Vincula la placa» i tria la teva micro:bit.'
+scripts.usb='Vols endur-te el programa? Amb un adult, connecta la micro:bit amb el cable de dades. Grava el programa o copia el fitxer a la unitat de la micro:bit. Quan el llum deixi de parpellejar, prem el botó A per començar. El botó B atura el programa. Si deixes el cable connectat i vols fer canvis, tria Connecta per USB i després Envia per USB.'
 scripts.connecta='Si veus un tic, espera que desaparegui. Si ja havies vinculat la placa, potser no veuràs cap tic. Quan ja no hi hagi barres, comprova la connexió. Si les barres no marxen, obre l’ajuda de sobre per vincular la placa des dels ajustos de Bluetooth. Aquesta prova no mou el robot.'
 tour.forEach(([,title,text],i)=>scripts['tour'+i]=title+' '+text)
 for(const [type,[name,text]] of Object.entries(blocks))scripts[blockKey(type)]=name+'. '+text

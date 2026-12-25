@@ -77,9 +77,13 @@ jobs:
           cmp web/voice/welcome.mp3 "$RUNNER_TEMP/welcome.mp3"
           curl -fsS "$url/BlaiBot.hex" -o "$RUNNER_TEMP/BlaiBot.hex"
           cmp web/BlaiBot.hex "$RUNNER_TEMP/BlaiBot.hex"
+          curl -fsS "$url/BlaiBot-cor.hex" -o "$RUNNER_TEMP/BlaiBot-cor.hex"
+          test "$(wc -c < "$RUNNER_TEMP/BlaiBot-cor.hex")" = "$(wc -c < web/BlaiBot.hex)"
+          if cmp -s web/BlaiBot.hex "$RUNNER_TEMP/BlaiBot-cor.hex"; then exit 1; fi
           curl -fsS "$url/BlaiBot.html" -o "$RUNNER_TEMP/BlaiBot.html"
           grep -q '<title>BlaiBot' "$RUNNER_TEMP/BlaiBot.html"
           grep -q 'id="voice-welcome"' "$RUNNER_TEMP/BlaiBot.html"
+          grep -q 'id="voice-usb"' "$RUNNER_TEMP/BlaiBot.html"
           curl -fsS "$url/app.js" -o "$RUNNER_TEMP/app.js"
           test -s "$RUNNER_TEMP/app.js"
 

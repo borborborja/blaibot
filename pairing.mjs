@@ -23,6 +23,7 @@ function pattern(id,rows){
   }
 }
 function status(message='',error=false){
+  $('pairUsb').hidden=!error
   $('pairStatus').dataset.error=String(error)
   $('pairStatus').textContent=message
 }
