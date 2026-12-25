@@ -768,7 +768,13 @@ dialog progress{width:100%}
 #boardState,#prepareRobot span{font-size:14px;color:var(--sub)}
 #connectProblem{color:#8e2235}
 #pairing{margin:0 0 12px;min-height:32px}
-#armHelp{margin-top:8px}
+#armHelp,#armCancel{margin-top:8px}
+#armError[data-busy=true]{color:var(--ink)}
+#connectingName,#systemPair{overflow-wrap:anywhere}
+#systemHelp{margin-top:12px;border-radius:12px;padding:0 12px;background:#edf5f4;font-size:15px}
+#systemHelp summary{padding:12px 0;min-height:44px}
+#systemHelp p{margin:8px 0}
+#systemHelp button{background:white}
 #pairGuide{max-width:min(94vw,560px)}
 #pairGuide h2{margin-bottom:18px}
 #pairTabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:5px;border-radius:16px;background:#e8eeed}

@@ -32,7 +32,7 @@ function horn(){
 function silenceHorn(){if(tone){tone.stop();tone=null}}
 
 export function setupRemote(openRobot){
-  let visible=false,real=false,active,sequence=0,lights=false,connecting=false
+  let visible=false,real=false,active,sequence=0,lights=false,connecting
   let pose=centre(),path=[],last
   $('padSpeaker').innerHTML=speaker('comandament')
   $('padKeys').querySelector('p').textContent=tip
@@ -237,7 +237,7 @@ export function setupRemote(openRobot){
   })
   window.addEventListener('keyup',e=>{if(active?.owner===e.code)stop()},true)
   window.addEventListener('blur',()=>stop())
-  window.addEventListener('pagehide',()=>{if(visible){stop();mode(false)}})
+  window.addEventListener('pagehide',()=>{if(visible){cancelConnection();stop();mode(false)}})
   document.addEventListener('visibilitychange',()=>{
     if(visible&&document.hidden){stop();mode(false)}
   })
@@ -259,6 +259,22 @@ export function setupRemote(openRobot){
     stop()
     if(real)mode(false)
   }
+  function waiting(request){
+    connecting=request
+    $('armConfirm').hidden=!!request
+    $('armCancel').hidden=!request
+    $('armError').dataset.busy=String(!!request)
+  }
+  function cancelConnection(){
+    if(!connecting)return
+    connecting.abort()
+    waiting(null)
+    text('armError','')
+  }
+  $('armCancel').onclick=()=>{cancelConnection();$('armConfirm').focus()}
+  dialog.querySelector('.close').addEventListener('click',cancelConnection)
+  dialog.addEventListener('cancel',cancelConnection)
+  dialog.addEventListener('close',()=>{if(!dialog.open)cancelConnection()})
   $('padReal').onclick=()=>{
     if(real||active||connecting)return
     if(!connection().available){openRobot();return}
@@ -270,26 +286,31 @@ export function setupRemote(openRobot){
   }
   $('armConfirm').onclick=async()=>{
     if(connecting||!dialog.open)return
-    connecting=true
+    const request=new AbortController()
+    waiting(request)
     const run=sequence
-    $('armConfirm').disabled=true
     $('armHelp').hidden=true
     let selected
     text('armError',board.connected?'':'Tria la teva BBC micro:bit.')
     try{
-      await board.connect({onChoose:device=>{selected=device}})
+      await board.connect({signal:request.signal,onChoose:device=>{
+        selected=device
+        text('armError','Comprovant la connexió amb la placa…')
+      }})
+      if(connecting!==request)return
       if(run!==sequence||!visible||!dialog.open||document.hidden){board.disconnect();return}
       dialog.close()
       mode(true)
       message('')
     }catch(error){
+      if(connecting!==request||!dialog.open)return
       text('armError',connectionError(error,true))
       $('armHelp').hidden=!error.stage
       $('armHelp').onclick=()=>{
         dialog.close()
         pairingHelp(error,selected)
       }
-    }finally{connecting=false;$('armConfirm').disabled=false}
+    }finally{if(connecting===request)waiting(null)}
   }
   return {
     enter(){sequence++;visible=true;mode(false);message('')},
@@ -299,7 +320,7 @@ export function setupRemote(openRobot){
       sequence++
       stop()
       if(dialog.open)dialog.close()
-      if(connecting)board.disconnect()
+      cancelConnection()
       if(active?.real)board.disconnect()
       if(active)finish(active)
     }

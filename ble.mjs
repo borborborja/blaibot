@@ -26,6 +26,7 @@ export function chooseBoard(bluetooth,pairing=false){
 }
 const issues={
   link:'No s’ha pogut obrir la connexió. Tanca les altres connexions i comprova la vinculació.',
+  timeout:'La placa no ha respost a temps. Hem tancat l’intent. Pots tornar-ho a provar.',
   service:'El canal UART encara no està disponible. Si veus les barres, ves al pas 1 per vincular la placa.',
   channels:'El servei UART és visible, però falta un canal per enviar o rebre. Torna a connectar.',
   notify:'La placa té UART, però el navegador no pot rebre respostes. Revisa la vinculació i els permisos.',
@@ -40,7 +41,7 @@ function optionalLookup(e){
   if(e?.name!=='NotFoundError'&&e?.name!=='NotSupportedError')throw e
 }
 const sameId=(item,id)=>item?.uuid?.toLowerCase()===id
-async function findService(server,id){
+async function findService(server,id,check){
   if(typeof server.getPrimaryService==='function'){
     try{
       const result=await server.getPrimaryService(id)
@@ -48,17 +49,19 @@ async function findService(server,id){
     }catch(e){optionalLookup(e)}
   }
   if(typeof server.getPrimaryServices==='function'){
+    check()
     try{return (await server.getPrimaryServices()).find(item=>sameId(item,id))}
     catch(e){optionalLookup(e)}
   }
 }
-async function discover(server){
+async function discover(server,check){
   // Some adapters initially return an incomplete list. Retry discovery once
   // on this connection only. Never retry a write, reconnect or choose a peer.
   for(let attempt=0;attempt<2;attempt++){
     if(attempt)await new Promise(resolve=>setTimeout(resolve,300))
+    check()
     if(server.connected===false)throw issue('link')
-    const uart=await findService(server,service)
+    const uart=await findService(server,service,check)
     if(uart)return uart
   }
   throw issue('service')
@@ -70,7 +73,7 @@ function byProperties(chars){
   const tx=chars.find(c=>c!==rx&&readable(c))
   return rx&&tx?{rx,tx}:null
 }
-async function uartChannels(uart){
+async function uartChannels(uart,check){
   let listed=[]
   if(typeof uart.getCharacteristics==='function'){
     try{listed=Array.from(await uart.getCharacteristics()||[])}
@@ -84,6 +87,7 @@ async function uartChannels(uart){
   for(const id of channels){
     let c=listed.find(item=>sameId(item,id))
     if(typeof uart.getCharacteristic==='function'){
+      check()
       try{
         const result=await uart.getCharacteristic(id)
         if(result&&(!result.uuid||sameId(result,id)))c=result
@@ -112,15 +116,32 @@ export async function connectUart(gatt,check=()=>{}){
     const server=await gatt.connect()
     check()
     stage='service'
-    const uart=await discover(server)
+    const uart=await discover(server,check)
     check()
     stage='channels'
-    const {rx,tx}=await uartChannels(uart)
+    const {rx,tx}=await uartChannels(uart,check)
     if(!writer(rx))throw issue('channels')
     if(typeof tx.startNotifications!=='function'||typeof tx.addEventListener!=='function'||typeof tx.removeEventListener!=='function')
       throw issue('notify')
     return {rx,tx}
   }catch(e){throw e.stage?e:issue(stage,e)}
+}
+
+// CODAL delays bonding events. Give the OS and the board time to finish
+// after the protected read, or finish early if the board disconnects itself.
+function waitForBond(device,signal){
+  if(!device.gatt.connected||signal.aborted)return
+  return new Promise(resolve=>{
+    const timer=setTimeout(done,4500)
+    function done(){
+      clearTimeout(timer)
+      device.removeEventListener?.('gattserverdisconnected',done)
+      signal.removeEventListener('abort',done)
+      resolve()
+    }
+    device.addEventListener?.('gattserverdisconnected',done)
+    signal.addEventListener('abort',done)
+  })
 }
 
 // Keep exactly one selected board in this tab. Establishing a connection
@@ -129,52 +150,92 @@ export class BoardLink{
   constructor(provider=()=>navigator.bluetooth){
     this.provider=provider
     this.link=null
-    this.opening=false
-    this.generation=0
+    this.attempt=null
     this.changed=()=>{}
   }
   get connected(){return !!this.link?.device.gatt.connected}
+  get opening(){return !!this.attempt}
   get name(){return this.link?.device.name||'BBC micro:bit'}
   // Pairing is a separate, user-initiated read. Never treat a successful
   // read as proof that the UART receiver is running.
-  async pair(onChoose){
+  async pair(onChoose,onResponse,signal){
     if(this.connected)throw Error('La placa ja està connectada.')
-    return this.open({pairing:true,onChoose})
+    return this.open({pairing:true,onChoose,onResponse,signal})
   }
   async connect(options={}){
     if(this.connected)return this.link
     return this.open(options)
   }
-  async open({pairing=false,onChoose=()=>{},selected}){
-    if(this.opening)throw Error('Hi ha una connexió en curs.')
+  async open({pairing=false,onChoose=()=>{},onResponse=()=>{},selected,signal}){
+    if(signal?.aborted)throw Error('Connexió cancel·lada.')
+    if(this.opening)throw Error('Hi ha una connexió en curs. Cancel·la-la abans de tornar-ho a provar.')
     if(this.link)this.disconnect()
-    this.opening=true
-    const ticket=++this.generation
-    const check=()=>{if(ticket!==this.generation)throw Error('Connexió cancel·lada.')}
-    let device
-    try{
-      device=selected||await chooseBoard(this.provider(),pairing)
+    const controller=new AbortController()
+    const job=this.attempt={}
+    let timer
+    // Bluetooth promises can remain pending even after disconnect(). Release
+    // the UI immediately. A late result must never own a replacement session.
+    const release=(cancelPending=false)=>{
+      const {device}=job
+      if(!device)return
+      const same=other=>other&&(device.gatt===other.gatt||device.id&&device.id===other.id)
+      if(same(this.attempt?.device)||same(this.link?.device))return
+      // Some browsers can also cancel a connect() before connected turns true.
+      try{if(cancelPending||device.gatt.connected)device.gatt.disconnect()}catch{}
+    }
+    const check=()=>{
+      if(this.attempt!==job){
+        release()
+        throw Error('Connexió cancel·lada.')
+      }
+    }
+    const interrupted=new Promise((_,reject)=>{
+      job.cancel=(reason=new DOMException('Connexió cancel·lada.','AbortError'))=>{
+        if(this.attempt!==job)return
+        this.attempt=null
+        reject(reason)
+        controller.abort()
+        release(true)
+      }
+    })
+    const cancel=()=>job.cancel()
+    signal?.addEventListener('abort',cancel,{once:true})
+    const start=async()=>{
+      const device=selected||await chooseBoard(this.provider(),pairing)
       check()
       if(!device?.gatt)throw issue('link')
+      job.device=device
+      timer=setTimeout(()=>job.cancel(issue('timeout')),pairing?25000:12000)
       onChoose(device)
+      check()
       if(pairing){
         try{
           const server=await device.gatt.connect()
           check()
-          const eventService=await findService(server,events)
+          const eventService=await findService(server,events,check)
+          check()
           if(!eventService)throw issue('pairing')
           const value=await eventService.getCharacteristic(eventValue)
           check()
           if(value.uuid&&!sameId(value,eventValue))throw issue('pairing')
           await value.readValue()
           check()
+          clearTimeout(timer)
+          onResponse()
+          await waitForBond(device,controller.signal)
           return device
         }catch(e){throw issue('pairing',e)}
       }
       const {rx,tx}=await connectUart(device.gatt,check)
       check()
       try{await tx.startNotifications()}catch(e){throw issue('notify',e)}
+      return {device,rx,tx}
+    }
+    try{
+      const result=await Promise.race([start(),interrupted])
       check()
+      if(pairing)return result
+      const {device,rx,tx}=result
       if(!device.gatt.connected)throw issue('link')
       const lost=()=>{if(this.link?.device===device)this.disconnect(true)}
       device.addEventListener?.('gattserverdisconnected',lost)
@@ -182,12 +243,15 @@ export class BoardLink{
       this.changed('connected')
       return this.link
     }finally{
-      if(!this.link&&device?.gatt?.connected)device.gatt.disconnect()
-      this.opening=false
+      clearTimeout(timer)
+      signal?.removeEventListener('abort',cancel)
+      if(this.attempt===job)this.attempt=null
+      release()
     }
   }
+  cancelOpening(){this.attempt?.cancel()}
   disconnect(lost=false){
-    this.generation++
+    this.cancelOpening()
     if(!this.link)return
     const {device,lost:listener}=this.link
     this.link=null

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fcfbf6">
   <title>BlaiBot · Projectes de robòtica</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=4.3.1">
+  <link rel="stylesheet" href="style.css?v=4.3.2">
 </head>
 <body>
 <header>
@@ -238,17 +238,31 @@
   <p>El programa del botó A es conserva. Mantén aquesta pantalla oberta.</p>
   <p id="armError" role="status"></p>
   <button id="armConfirm" class="primary"><i data-icon="bluetooth"></i><span>Connecta el robot</span></button>
+  <button id="armCancel" class="outline" hidden>Cancel·la la connexió</button>
   <button id="armHelp" class="outline" aria-haspopup="dialog" hidden>Revisa la connexió</button>
+</dialog>
+<dialog id="connectingBoard" aria-labelledby="connectingTitle">
+  <h2 id="connectingTitle">Connectant amb la micro:bit…</h2>
+  <p id="connectingName"></p>
+  <button id="cancelLink" class="outline">Cancel·la la connexió</button>
 </dialog>
 <dialog id="pairGuide" aria-labelledby="pairTitle">
   <button class="close" aria-label="Tanca l’ajuda de connexió" data-close><i data-icon="close"></i></button>
-  <p class="kicker">Bluetooth · BlaiBot 4.3.1</p>
+  <p class="kicker">Bluetooth · BlaiBot 4.3.2</p>
   <h2 id="pairTitle">Connecta la micro:bit</h2>
   <div id="pairTabs" role="group" aria-label="Pas de connexió">
     <button id="goPair">1 · Vincula</button>
     <button id="goCheck">2 · Connecta</button>
   </div>
   <div id="pairStatus" role="status" aria-live="polite"></div>
+  <button id="pairCancel" class="outline" hidden>Cancel·la l’intent</button>
+  <details id="systemHelp">
+    <summary>Les barres no marxen o no surt el tic?</summary>
+    <p>Fes servir un sol dispositiu. Tanca les altres connexions al robot.</p>
+    <p id="systemPair"></p>
+    <p>Si la placa ja surt com a vinculada i funciona, passa al pas 2. Si ha deixat de funcionar després de canviar el firmware, oblida només aquesta placa i torna-la a vincular.</p>
+    <button id="systemDone" class="outline">Torna al pas 2</button>
+  </details>
   <section id="pairSteps">
     <div class="pairExample">
       <div id="barPattern" class="bitDisplay" aria-hidden="true"></div>
@@ -265,10 +279,10 @@
   <section id="checkSteps" hidden>
     <div class="pairExample">
       <div id="tickPattern" class="bitDisplay" aria-hidden="true"></div>
-      <div><h3>Espera que el tic s’apagui</h3><span>Pot trigar uns 15 segons. Si no veus el tic i la placa ja està vinculada, pots connectar directament.</span></div>
+      <div><h3>Ja no hi ha barres?</h3><span>Si veus el tic, espera que s’apagui (uns 15 segons). Si la placa ja estava vinculada, potser no sortirà.</span></div>
       <div id="checkVoice"></div>
     </div>
-    <p>Si encara hi ha barres, acaba el pas <b>1 · Vincula</b>. Si ja l’has vinculada i el patró no marxa, prem <b>RESET una vegada</b>, sense A ni B.</p>
+    <p>Si el sistema ja l’ha vinculada i encara hi ha barres, prem <b>RESET un sol cop</b>, sense A ni B. Si ja ho has fet, prova la connexió.</p>
     <p id="chosenBoard"></p>
     <button id="checkBoard" class="primary"><i data-icon="bluetooth"></i><span>Comprova la connexió</span></button>
     <button id="otherBoard" class="quiet" hidden>Tria una altra placa</button>
@@ -285,7 +299,6 @@
     <details id="pairMore">
       <summary>Si encara no connecta</summary>
       <p>Tanca altres pestanyes i aplicacions connectades al robot. Revisa que la placa tingui el receptor BlaiBot i que el Bluetooth estigui activat.</p>
-      <p id="systemPair"></p>
       <p>El botó «Vincula» fa una lectura perquè el sistema pugui demanar permís. «Connecta» comprova el canal que fa servir BlaiBot per enviar ordres i rebre respostes.</p>
     </details>
   </div>
@@ -459,5 +472,5 @@
   <input id="slider" type="range" aria-label="Tria el valor"><span id="help" role="status"></span>
   <div><button type="button" class="outline" id="cancel">Cancel·la</button><button class="primary" id="accept">Fet</button></div>
 </form></dialog>
-<script src="app.js?v=4.3.1"></script>
+<script src="app.js?v=4.3.2"></script>
 </body></html>

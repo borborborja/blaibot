@@ -63,11 +63,114 @@ const readingNow=pending.pair()
 await reading
 await assert.rejects(pending.connect(),/en curs/)
 pending.disconnect()
+assert.equal(pending.opening,false)
+await assert.rejects(readingNow,{name:'AbortError'})
 resolveRead()
-await assert.rejects(readingNow)
 assert.equal(pending.connected,false)
 assert.equal(reads,1)
 assert.equal(closed,1)
+
+// Do not rely on the platform to settle a picker or GATT promise after cancel.
+const nextTurn=()=>new Promise(resolve=>setImmediate(resolve))
+let chooseLate,respondLate,aborts=0
+const lateBoard={gatt:{...gatt,connected:false,disconnect(){
+  if(this.connected)gatt.disconnect.call(this)
+  else aborts++
+},connect(){
+  return new Promise(resolve=>{respondLate=()=>{this.connected=true;resolve(this)}})
+}}}
+const stalled=new BoardLink(()=>({requestDevice:()=>new Promise(r=>chooseLate=r)}))
+const picker=stalled.connect({onChoose:assert.fail})
+stalled.disconnect()
+await assert.rejects(picker,{name:'AbortError'})
+const stale=stalled.connect({selected:lateBoard})
+chooseLate(lateBoard)
+await nextTurn()
+assert.equal(stalled.opening,true)
+stalled.cancelOpening()
+await assert.rejects(stale,{name:'AbortError'})
+assert.equal(aborts,1)
+respondLate()
+await nextTurn()
+assert.equal(closed,2)
+assert.equal(lateBoard.gatt.connected,false)
+assert.equal(stalled.opening,false)
+
+async function retryOnPhone(browser,url,errors){
+  const phone=await browser.newPage({viewport:{width:384,height:758},isMobile:true,hasTouch:true,
+    userAgent:'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/150.0.0.0 Mobile Safari/537.36'})
+  phone.on('pageerror',e=>errors.push(e.message))
+  phone.setDefaultTimeout(4500)
+  await phone.clock.install()
+  await phone.addInitScript(()=>{
+    // Hold each connection until we opt to answer. Reuse the very same device.
+    const device=Object.assign(new EventTarget(),{name:'BBC micro:bit [blait]'})
+    const tx=Object.assign(new EventTarget(),{properties:{notify:true},startNotifications(){window.listens++}})
+    const rx={properties:{write:true},writeValue(){window.writes++}}
+    window.listens=window.writes=0
+    window.answers=[]
+    device.gatt={
+      connected:false,
+      connect(){return new Promise(resolve=>window.answers.push(()=>{this.connected=true;resolve(this)}))},
+      getPrimaryService(){return {getCharacteristics:()=>[tx,rx]}},
+      disconnect(){this.connected=false;device.dispatchEvent(new Event('gattserverdisconnected'))}
+    }
+    Object.defineProperty(navigator,'bluetooth',{value:{requestDevice:async()=>device}})
+  })
+  const tap=id=>phone.tap('#'+id)
+  try{
+    await phone.goto(url+'#vincula')
+    await tap('pairBoard')
+    await tap('pairCancel')
+    assert.match(await phone.innerText('#pairStatus'),/cancel·lat/)
+    await tap('goCheck')
+    await tap('checkBoard')
+    await phone.waitForSelector('#pairCancel')
+    await phone.clock.fastForward(12500)
+    await phone.waitForSelector('#pairStatus[data-error=true]')
+    assert.match(await phone.innerText('#pairStatus'),/^B2/)
+    assert.match(await phone.innerText('#systemPair'),/Android.*\[blait\]/)
+    await tap('systemDone')
+    await tap('checkBoard')
+    await tap('pairGuide .close')
+    await tap('toRemote')
+    await tap('padReal')
+    await tap('armConfirm')
+    await tap('armCancel')
+    await tap('armConfirm')
+    await tap('armPad .close')
+    await tap('padReal')
+    await tap('armConfirm')
+    await phone.waitForFunction(()=>window.answers.length===6)
+    await phone.evaluate(()=>window.answers[2]())
+    assert.equal(await phone.getAttribute('#padSim','aria-pressed'),'true')
+    assert.ok(await phone.isVisible('#armCancel'))
+    await phone.evaluate(()=>window.answers[5]())
+    await phone.waitForSelector('#padReal[aria-pressed=true]')
+    await phone.evaluate(()=>{for(const i of [0,1,3,4])window.answers[i]()})
+    assert.equal(await phone.innerText('#connectRobot'),'Connectat')
+    assert.deepEqual(await phone.evaluate(()=>[window.listens,window.writes]),[1,0])
+    await tap('padSim')
+    await tap('connectRobot')
+    await tap('linkBoard')
+    await tap('robot .close')
+    await tap('connectRobot')
+    await tap('cancelLink')
+    await tap('toFree')
+    await tap('sendNow')
+    await tap('cancelLink')
+    await tap('liveStart')
+    await phone.check('#readyLive')
+    await tap('runLive')
+    await phone.waitForFunction(()=>window.answers.length===9)
+    await tap('stopLive')
+    await phone.waitForSelector('#exitLive')
+    await phone.evaluate(()=>window.answers.slice(6).forEach(done=>done()))
+    assert.equal(await phone.innerText('#connectRobot'),'Connecta')
+    assert.deepEqual(await phone.evaluate(()=>[window.listens,window.writes]),[1,0])
+    console.log('Android simulat · cancel·lació, temps límit, respostes tardanes i reintent al comandament OK')
+  }finally{await phone.close()}
+}
 
 const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--enable-features=WebBluetooth']})
 const address='00:00:00:01:02:03',name='BBC micro:bit [blait]'
@@ -114,6 +217,9 @@ try{
   assert.deepEqual(operations,[])
   await p.click('#goPair')
   await p.click('#pairBoard')
+  await p.waitForFunction(()=>document.querySelector('#pairStatus').textContent.includes('ha respost'))
+  assert.ok(await p.isVisible('#pairCancel'))
+  assert.ok(!await p.isVisible('#checkBoard'))
   await p.waitForSelector('#checkBoard:enabled')
   assert.match(await p.innerText('#pairStatus'),/ha respost/)
   assert.deepEqual(operations,[['read',event.characteristicId]])
@@ -168,6 +274,7 @@ try{
   await p.click('#liveHelp')
   assert.match(await p.innerText('#pairStatus'),/U1/)
   assert.ok(!operations.some(([kind])=>kind==='write'))
+  await retryOnPhone(browser,url,errors)
   assert.deepEqual(errors,[])
   console.log('Chromium Web Bluetooth · vinculació, UART, canals, indicacions, comandament, enviament i directe sense ordres OK')
 }finally{await browser.close()}

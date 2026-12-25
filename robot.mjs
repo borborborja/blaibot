@@ -172,8 +172,20 @@ export function setupRobot({level}){
   $('openUsb').addEventListener('click',()=>board.disconnect())
   window.addEventListener('pagehide',()=>{if($('monitor').hidden)board.disconnect()})
   window.addEventListener('hashchange',()=>{if(pending)board.disconnect();clearDelivery()})
+  const connecting=$('connectingBoard')
+  function waiting(device){
+    text('connectingName',device?.name||'Comprovant la connexió Bluetooth…')
+    if(!connecting.open)connecting.showModal()
+  }
+  function cancel(){
+    if(pending&&connecting.open)board.cancelOpening()
+    connecting.close()
+  }
+  $('cancelLink').onclick=cancel
+  connecting.oncancel=cancel
   function busy(on){
     pending=on
+    if(!on)connecting.close()
     for(const id of ['connectRobot','openRobot','linkBoard','sendNow','send','fromRobot','openUsb','previewBlocks','heartTest','startHeart','pairing'])$(id).disabled=on
     for(const el of document.querySelectorAll('header,main'))el.inert=on
     modal.querySelector('.close').disabled=on
@@ -190,10 +202,11 @@ export function setupRobot({level}){
     let selected
     const route=location.hash
     try{
-      await board.connect({onChoose:device=>{selected=device;text('boardState','Connectant…')}})
+      await board.connect({onChoose:device=>{selected=device;waiting(device);text('boardState','Connectant…')}})
       if($('delivery').dataset.state==='error')clearDelivery()
     }catch(error){
-      if(route!==location.hash)return
+      connecting.close()
+      if(route!==location.hash||error.name==='AbortError')return
       if(error.stage){pairingHelp(error,selected);return}
       if(!modal.open)open()
       text('connectProblem',error.name==='NotFoundError'?'No s’ha triat cap placa. Torna a prémer «Connecta» per buscar-la.':connectionError(error,true))
@@ -228,7 +241,11 @@ export function setupRobot({level}){
       delivery(mode,msg,done,total)
       text('btStatus',msg)
     }
-    const progress=(stage,done,total)=>status('pending',stage==='connecting'?'Connectant amb la placa…':'Enviant el programa…',done,total)
+    const progress=(stage,done,total)=>{
+      if(stage==='connecting')waiting()
+      else connecting.close()
+      status('pending',stage==='connecting'?'Connectant amb la placa…':'Enviant el programa…',done,total)
+    }
     try{
       const code=compile(editor.workspace)
       busy(true)
@@ -246,6 +263,12 @@ export function setupRobot({level}){
       }
       text('btStatus','Rebut! '+wheels+extra+'Prem A per començar i B per aturar.')
     }catch(e){
+      connecting.close()
+      if(e.name==='AbortError'){
+        clearDelivery()
+        text('btStatus','Connexió cancel·lada.')
+        return
+      }
       status('error',connectionError(e))
       if(e.stage&&route===location.hash){
         deliveryIssue=e

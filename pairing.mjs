@@ -4,8 +4,16 @@ import {speaker,silence} from './voice.mjs'
 const $=id=>document.getElementById(id)
 const dialog=$('pairGuide')
 const chromebook=/CrOS/.test(navigator.userAgent)||navigator.userAgentData?.platform==='Chrome OS'
-const stages={link:'B1',service:'U1',channels:'U2',notify:'U3',pairing:'V1',access:'P1'}
-let selected,pending=false,step,ticket=0
+const android=/Android/.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android'
+const stages={link:'B1',timeout:'B2',service:'U1',channels:'U2',notify:'U3',pairing:'V1',access:'P1'}
+let selected,pending,step
+
+function systemHelp(){
+  const where=chromebook?'Al Chromebook, obre Configuració → Bluetooth → Vincula un dispositiu nou.':
+    android?'A Android, obre Ajustos → Bluetooth → Vincula un dispositiu nou.':
+    'Si el dispositiu ho permet, obre els ajustos de Bluetooth i busca un dispositiu nou.'
+  $('systemPair').textContent=where+' Amb les barres enceses, tria '+(selected?.name||'la teva BBC micro:bit')+' si surt a la llista i accepta la vinculació. Espera que desaparegui el tic si apareix.'
+}
 
 function pattern(id,rows){
   for(const light of rows.join('')){
@@ -32,6 +40,9 @@ function show(next,message='',error=false){
   $('otherBoard').hidden=!selected
   $('checkBoard').querySelector('span').textContent=selected?'Comprova la mateixa placa':'Comprova la connexió'
   $('pairMore').open=false
+  $('systemHelp').open=false
+  $('systemHelp').hidden=ready
+  systemHelp()
   if(ready){
     $('readyBoard').textContent=board.name
     $('pairDone').textContent=!$('home').hidden?'Obre el comandament':!$('remote').hidden?'Torna al comandament':'Torna a BlaiBot'
@@ -45,16 +56,20 @@ function failure(e){
   const tag=stages[e.stage]
   return (tag?tag+' · ':'')+connectionError(e,true)
 }
-function busy(value){
-  pending=value
+function busy(request){
+  pending=request
+  const value=!!request
+  $('pairCancel').hidden=!value
+  $('systemHelp').hidden=value||step==='ready'
   for(const id of ['goPair','goCheck','pairBoard','skipPair','checkBoard','otherBoard'])$(id).disabled=value
 }
 async function run(pair,other=false){
   if(pending||!dialog.open||step==='ready')return
-  const current=++ticket
-  const active=()=>current===ticket&&dialog.open
+  const request=new AbortController()
+  const active=()=>pending===request&&dialog.open
   silence()
-  busy(true)
+  busy(request)
+  $('pairCancel').focus({preventScroll:true})
   dialog.scrollTop=0
   if(other||pair)selected=null
   status(selected?'Comprovant la connexió…':'Tria la teva BBC micro:bit.')
@@ -65,20 +80,22 @@ async function run(pair,other=false){
   }
   try{
     if(pair){
-      await board.pair(remember)
-      if(active())show('check','La micro:bit ha respost. Ara deixa que acabi la vinculació.')
+      await board.pair(remember,()=>{
+        if(active())status('La placa ha respost. Espera uns segons mentre acaba la vinculació…')
+      },request.signal)
+      if(active())show('check','La micro:bit ha respost. Mira els llums de la placa.')
     }else{
-      await board.connect({selected,onChoose:remember})
+      await board.connect({selected,onChoose:remember,signal:request.signal})
       if(active())show('ready')
     }
   }catch(e){
     if(active()){
       show(pair?'pair':'check',failure(e),true)
-      if(pair&&e.stage==='pairing')$('pairMore').open=true
+      if(e.stage==='pairing'||e.stage==='timeout')$('systemHelp').open=true
     }
   }finally{
     if(active()){
-      busy(false)
+      busy(null)
       $(step==='pair'?'pairBoard':step==='check'?'checkBoard':'pairDone').focus({preventScroll:true})
     }
   }
@@ -88,6 +105,7 @@ export function pairingHelp(error,device){
   if(!connection().available||dialog.open)return
   selected=device
   show(board.connected?'ready':error||location.hash==='#connecta'?'check':'pair',error?failure(error):'',!!error)
+  if(error?.stage==='timeout')$('systemHelp').open=true
   dialog.showModal()
   dialog.scrollTop=0
 }
@@ -97,13 +115,10 @@ export function setupPairing(){
   pattern('tickPattern',['00000','00001','00010','10100','01000'])
   $('pairVoice').innerHTML=speaker('vincula')
   $('checkVoice').innerHTML=speaker('connecta')
-  $('systemPair').textContent=(chromebook?
-    'Al Chromebook, obre Configuració → Bluetooth → Vincula un dispositiu nou.':
-    'Si el teu dispositiu ho permet, obre els ajustos de Bluetooth.')+
-    ' Amb les barres enceses, vincula la BBC micro:bit. Quan el tic desaparegui, torna al pas 2. Si ja hi figura però falla després de canviar el firmware, oblida només aquesta placa i torna-la a vincular.'
   $('pairing').onclick=()=>pairingHelp()
-  $('goPair').onclick=()=>show('pair')
-  $('goCheck').onclick=$('skipPair').onclick=()=>show('check')
+  $('goPair').onclick=()=>{if(step!=='pair')show('pair')}
+  $('goCheck').onclick=$('skipPair').onclick=()=>{if(step!=='check')show('check')}
+  $('systemDone').onclick=()=>{show('check');$('checkBoard').focus()}
   $('pairBoard').onclick=()=>run(true)
   $('checkBoard').onclick=()=>run(false)
   $('otherBoard').onclick=()=>run(false,true)
@@ -114,15 +129,24 @@ export function setupPairing(){
     if(!$('home').hidden)location.hash=e.currentTarget.id==='pairHeart'?'cor':'comandament'
   }
   function cancel(){
-    ticket++
-    if(pending)board.disconnect()
-    busy(false)
+    pending?.abort()
+    busy(null)
+  }
+  $('pairCancel').onclick=()=>{
+    cancel()
+    show(step,'Intent cancel·lat. Pots tornar-ho a provar.')
+    $(step==='pair'?'pairBoard':'checkBoard').focus({preventScroll:true})
+  }
+  function close(){
+    cancel()
     selected=null
   }
-  dialog.addEventListener('close',()=>{if(!dialog.open)cancel()})
+  dialog.querySelector('.close').addEventListener('click',close)
+  dialog.addEventListener('cancel',close)
+  dialog.addEventListener('close',()=>{if(!dialog.open)close()})
   for(const type of ['pagehide','hashchange'])window.addEventListener(type,()=>{
     if(dialog.open){
-      cancel()
+      close()
       dialog.close()
     }
   })
