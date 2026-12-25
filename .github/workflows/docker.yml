@@ -63,9 +63,15 @@ jobs:
               ([.manifests[].platform | select(.os == "linux") | .architecture] |
                 contains(["amd64", "arm64"]))'
           container=$(docker run --detach --publish 127.0.0.1::80 "$IMAGE@$DIGEST")
-          trap 'docker rm --force "$container" >/dev/null' EXIT
+          cleanup() {
+            if [[ $? != 0 ]]; then docker logs "$container"; fi
+            docker rm --force "$container" >/dev/null
+          }
+          trap cleanup EXIT
           url="http://$(docker port "$container" 80/tcp)"
-          curl -fsS --retry 8 --retry-connrefused --retry-delay 1 "$url/" -o "$RUNNER_TEMP/index.html"
+          # Docker may already forward the port while Nginx is still starting.
+          curl -fsS --retry 8 --retry-all-errors --retry-delay 1 --max-time 5 \
+            "$url/" -o "$RUNNER_TEMP/index.html"
           cmp web/index.html "$RUNNER_TEMP/index.html"
           curl -fsS "$url/BlaiBot.hex" -o "$RUNNER_TEMP/BlaiBot.hex"
           cmp web/BlaiBot.hex "$RUNNER_TEMP/BlaiBot.hex"
