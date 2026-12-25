@@ -13,7 +13,7 @@ export const family=[
 export const modes=[
   ['Prova a la pantalla','Prem «Prova» per veure què fan els blocs al simulador. Dins d’un tutorial també pots prémer «Bloc següent» per avançar a poc a poc. Pots fer-ho sense tenir cap robot.'],
   ['En directe','Amb una persona adulta, obre «En directe» dins d’un projecte o del taller. Tria «Bloc a bloc». Amb el robot connectat pots fer un pas, mirar què ha passat i continuar. El navegador ha de quedar obert.'],
-  ['Envia al robot','Amb una persona adulta, obre «El meu robot» i envia el programa a la placa. Després pots tancar el navegador. El botó A comença i el botó B atura. Si apagues la placa, torna a enviar el programa.']
+  ['Envia al robot','Prem «Envia al robot» i tria la placa. Quan vegis «Enviat», prem A per començar. El botó B atura els motors. Pots tancar el navegador. Si apagues la placa, torna a enviar el programa.']
 ]
 export const tour=[
   ['freeTools','Per on començo?','Tria el nivell Principiant per veure pocs blocs. Vols una idea? A «Exemples» trobaràs programes per provar. Abans de substituir el teu, et demanarem permís.'],
@@ -23,7 +23,7 @@ export const tour=[
   ['undo','I si m’equivoco?','Amb «Desfés» pots tornar enrere un canvi. Per treure un bloc, arrossega’l de tornada a la paleta.'],
   ['test','Com ho comprovo?','Prem «Prova» i segueix el bloc que s’il·lumina. El quadrat vermell atura la simulació. Aquí pots provar tantes idees com vulguis sense connectar cap robot.'],
   ['simulate','Com provem un sensor?','Fes servir les barres per imaginar què detecta el robot. A «Sensors» pots canviar la llum o el so. Prova el mateix programa amb dos valors i compara què fa.'],
-  ['liveStart','I amb el robot real?','Amb una persona adulta, tria «En directe» per seguir cada bloc a la pantalla. Si vols guardar el programa a la placa fins que l’apaguis, fes servir «El meu robot».']
+  ['liveStart','I amb el robot real?','Tria «En directe» per seguir cada bloc a la pantalla. Amb «Envia al robot», la placa desa el programa fins que l’apaguis. El botó A el posa en marxa.']
 ]
 const options=answers=>answers.map(s=>s.replace(/[.?!]$/,'')+'.').join(' ')
 export const blocks={
@@ -48,7 +48,10 @@ export const blocks={
   bright:['Llum','Compara la llum que rep la placa amb el límit que has triat. La pregunta és si la llum hi arriba o el supera.']
 }
 export const blockKey=type=>'bloc-'+type.toLowerCase().replaceAll('_','-')
-export const scripts={welcome,workshop}
+export const connectionHelp='Pots continuar fent proves a la pantalla. Per connectar la placa, demana ajuda a una persona adulta. Copieu els blocs i obriu-los en un navegador que pugui fer servir el Bluetooth.'
+export const heartHelp='On sortirà el cor? Prem «Prova» i mira la pista. Amb un adult, aixequeu les rodes i trieu «En directe», «Bloc a bloc». Quan la placa estigui connectada, prem «Bloc següent». On surt ara el cor?'
+export const padHelp='Mantén premuda una fletxa per conduir. Quan la deixes anar, el robot s’atura. Amb la corba, una roda va més de pressa que l’altra. Prova de girar i de fer una corba. Quina diferència hi veus?'
+export const scripts={welcome,workshop,connexio:connectionHelp,cor:heartHelp,comandament:padHelp}
 tour.forEach(([,title,text],i)=>scripts['tour'+i]=title+' '+text)
 for(const [type,[name,text]] of Object.entries(blocks))scripts[blockKey(type)]=name+'. '+text
 for(const [id,items] of [['family',family],['mode',modes]]){

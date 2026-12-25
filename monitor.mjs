@@ -1,3 +1,4 @@
+import {board,connection,connectionError} from './ble.mjs'
 import {stream,readingText,motion} from './live.mjs'
 import {compile,specs} from './core.mjs'
 import {editor} from './editor.mjs'
@@ -38,13 +39,15 @@ function exit(){
 function mode(){
   const manual=$('stepMode').checked
   $('paceOption').hidden=manual||!canSlow
-  text('runLabel',manual?'Connecta en pausa':'Tria la placa i executa')
+  text('runLabel',manual?(board.connected?'Comença en pausa':'Connecta en pausa'):(board.connected?'Executa al robot':'Tria la placa i executa'))
   text('modeInfo',manual
     ?'El robot esperarà fins que premis «Bloc següent». Amb «Continua» farà la resta del programa tot seguit.'
-    :'En triar la placa, el programa començarà sense prémer A. Amb el receptor v4.1 podràs fer una pausa.')
+    :(board.connected?'Quan premis «Executa al robot»':'En triar la placa')+', el programa començarà sense prémer A. Amb el receptor v4.1 podràs fer una pausa.')
 }
 function open(){
   cancelOnEdit()
+  // Start a received program in step mode unless the user chooses otherwise.
+  if(!$('copyNotice').hidden)$('stepMode').checked=true
   $('readyLive').checked=false
   $('runLive').disabled=true
   $('readyLive').disabled=false
@@ -54,7 +57,6 @@ function open(){
     const code=compile(editor.workspace)
     const duration=code.match(/.../g).reduce((t,s)=>t+(s[0]==='W'?Number(s.slice(1))*100:s[0]==='N'?200:500),0)
     canSlow=duration<=22000
-    if(!isSecureContext||!navigator.bluetooth)throw Error('Cal un navegador amb Web Bluetooth en un context segur, com HTTPS o localhost.')
     text('liveError','')
   }catch(e){text('liveError',e.message);$('readyLive').disabled=true}
   mode()
@@ -122,7 +124,7 @@ async function start(){
   log.replaceChildren()
   text('eventsHeading','Passos confirmats')
   for(const id of ['timer','lastReading','boardTemp','motors','activeBlock'])text(id,'—')
-  text('liveState','Tria la micro:bit amb el receptor v4.1.')
+  text('liveState',board.connected?'Preparem el mode en directe.':'Tria la micro:bit amb el receptor v4.1.')
   $('liveLesson').hidden=$('nextPreview').hidden=true
   $('stepLive').onclick=e=>{if(e.detail<=1)controls.step?.()}
   $('resumeLive').onclick=e=>{if(e.detail<=1)controls.resume?.()}
@@ -240,9 +242,9 @@ async function start(){
     log.prepend(row)
   }
   try{
-    await stream(code,navigator.bluetooth,controller.signal,notify,pace,controls)
+    await stream(code,board,controller.signal,notify,pace,controls)
   }catch(e){
-    text('liveState',e.name==='NotFoundError'?'No has triat cap placa.':e.message)
+    text('liveState',connectionError(e,true))
     text('motors',active?'Comprova el robot. Si cal, prem B o apaga’l.':'—')
     if(previous)show(previous.index,log.children.length,'Últim pas fet',previous.why)
     else{highlight();$('liveLesson').hidden=true}
@@ -254,9 +256,11 @@ async function start(){
     if(location.hash!==route)exit()
   }
 }
-export function setupMonitor(){
-  $('liveStart').onclick=open
-  $('fromRobot').onclick=()=>{$('robot').close();open()}
+export function setupMonitor(openRobot){
+  window.addEventListener('boardchange',()=>{if(dialog.open)mode()})
+  const prepare=()=>connection().available?open():openRobot()
+  $('liveStart').onclick=prepare
+  $('fromRobot').onclick=()=>{$('robot').close();prepare()}
   $('liveModes').onchange=mode
   $('readyLive').onchange=()=>{$('runLive').disabled=!$('readyLive').checked}
   $('runLive').onclick=start

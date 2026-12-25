@@ -16,12 +16,17 @@
       <a id="toProjects" href="#projectes"><i data-icon="grid"></i>Projectes</a>
       <a id="toTutorials" href="#tutorials"><i data-icon="book"></i>Tutorials</a>
       <a id="toFree" href="#taller"><i data-icon="blocks"></i>Taller lliure</a>
+      <a id="toRemote" href="#comandament"><i data-icon="remote"></i>Comandament</a>
     </nav>
     <span id="stars" title="Projectes superats"></span>
-    <button id="openRobot" class="outline" aria-label="El meu robot, Bluetooth i firmware"><i data-icon="chip"></i><span>El meu robot</span></button>
+    <div id="robotTools">
+      <button id="connectRobot" hidden><i data-icon="bluetooth"></i><span>Connecta</span></button>
+      <button id="openRobot" class="outline" aria-label="El meu robot, connexió i firmware" title="El meu robot, connexió i firmware" aria-haspopup="dialog"><i data-icon="sliders"></i><span>El meu robot</span></button>
+    </div>
   </div>
 </header>
 <div id="storageWarning" role="status" hidden>El navegador no permet desar els canvis. Si tanques la pàgina, pots perdre el progrés.</div>
+<div id="badCopy" role="alert" hidden></div>
 <main id="home" hidden>
   <section id="hero" aria-labelledby="featured"></section>
   <div class="shelf">
@@ -54,6 +59,11 @@
     <button id="toggleGuide" class="outline" aria-controls="guide" aria-expanded="true" hidden></button>
   </div>
   <div id="outside" role="status"></div>
+  <div id="copyNotice" hidden>
+    <span id="copyMessage"></span>
+    <div id="heartVoice" hidden></div>
+    <button id="keepCopy" class="outline"><i data-icon="save"></i>Desa al taller</button>
+  </div>
   <div class="panels">
     <section id="guide" class="panel" aria-label="Guia del projecte" aria-live="polite"></section>
     <section id="desk" class="panel" aria-label="Editor de blocs">
@@ -62,9 +72,16 @@
         <button id="blockBook" class="quiet" aria-haspopup="dialog" hidden><i data-icon="book"></i><span>Toca un bloc</span></button>
         <span id="trace" role="status" hidden></span>
         <button id="paletteToggle" class="quiet" aria-expanded="true" aria-controls="editor"><i data-icon="blocks"></i>Blocs</button>
-        <button id="liveStart" class="quiet"><span class="dot"></span>En directe</button>
-        <button id="undo" class="quiet"><i data-icon="undo"></i>Desfés</button>
+        <button id="sendNow" title="Envia el programa i comença amb A"><i data-icon="upload"></i><span>Envia<span class="longSend"> al robot</span></span></button>
+        <button id="liveStart" class="quiet" aria-haspopup="dialog"><i data-icon="signal"></i>En directe</button>
+        <button id="undo" class="quiet" aria-label="Desfés" title="Desfés"><i data-icon="undo"></i><span>Desfés</span></button>
         <button id="fit" class="quiet square" title="Centra els blocs" aria-label="Centra els blocs"><i data-icon="expand"></i></button>
+      </div>
+      <div id="delivery" hidden>
+        <div id="deliveryText" role="status"></div>
+        <progress id="deliveryBar" aria-label="Part del programa confirmada" hidden></progress>
+        <button id="deliveryHelp" class="link" hidden>Ajuda</button>
+        <button id="deliveryClose" class="quiet square" aria-label="Tanca l’avís"><i data-icon="close"></i></button>
       </div>
       <div id="board">
         <div id="editor" class="canvas"></div>
@@ -137,33 +154,149 @@
     <section id="freeHelp" class="panel">
       <div id="workshopIntro"></div>
       <button id="modeHelp" class="link">Com puc executar els blocs?</button>
-      <button class="outline" id="fromFree"><i data-icon="bluetooth"></i>Envia al robot</button>
+      <button class="outline" id="fromFree"><i data-icon="bluetooth"></i><span>Envia al robot</span></button>
     </section>
   </div>
 </main>
+<main id="remote" hidden aria-labelledby="padTitle">
+  <div class="padHeading">
+    <h1 id="padTitle">Comandament</h1>
+    <div id="padMode" role="group" aria-label="On vols conduir?">
+      <button id="padSim" aria-pressed="true"><i data-icon="grid"></i>Simulador</button>
+      <button id="padReal" aria-pressed="false" aria-haspopup="dialog"><i data-icon="bluetooth"></i>Robot real</button>
+    </div>
+  </div>
+  <div class="padGrid">
+    <section id="padControls" class="panel" aria-label="Controls del comandament">
+      <div class="speedLabel"><label for="padSpeed">Velocitat</label><output id="padPower" for="padSpeed">30 %</output></div>
+      <input id="padSpeed" type="range" min="10" max="60" step="5" value="30">
+      <div id="directions" role="group" aria-label="Mantén premuda una direcció i deixa-la anar per aturar">
+        <button data-drive="G" aria-label="Corba a l’esquerra" aria-keyshortcuts="Q"><i data-icon="curve"></i>Corba esq.</button>
+        <button data-drive="F" aria-keyshortcuts="ArrowUp W"><i data-icon="up"></i>Endavant</button>
+        <button data-drive="H" aria-label="Corba a la dreta" aria-keyshortcuts="E"><i data-icon="curve"></i>Corba dreta</button>
+        <button data-drive="L" aria-label="Gira a l’esquerra" aria-keyshortcuts="ArrowLeft A"><i data-icon="up"></i>Gira esq.</button>
+        <button id="padStop" aria-keyshortcuts="Space Escape"><i data-icon="stop"></i>Atura</button>
+        <button data-drive="R" aria-label="Gira a la dreta" aria-keyshortcuts="ArrowRight D"><i data-icon="up"></i>Gira dreta</button>
+        <button id="padLights" aria-pressed="false"><i data-icon="hint"></i>Fars</button>
+        <button data-drive="B" aria-keyshortcuts="ArrowDown S"><i data-icon="up"></i>Enrere</button>
+        <button id="padHorn"><i data-icon="sound"></i>Clàxon</button>
+      </div>
+      <p class="padTip">Deixa anar la fletxa per aturar. Al cap de 8 segons cal tornar-la a prémer.</p>
+    </section>
+    <section id="padView" class="panel" aria-label="Estat del comandament">
+      <div class="padTop">
+        <span id="padBadge">Simulador</span>
+        <strong id="driveState" role="status">Aturat</strong>
+        <button id="padReset" class="quiet" title="Torna al centre" aria-label="Torna al centre de la pista"><i data-icon="reset"></i></button>
+      </div>
+      <p id="padWarning" role="alert" hidden></p>
+      <div id="padMap">
+        <svg id="circuit" viewBox="0 0 500 320" aria-label="Pista del simulador vista des de dalt" role="img">
+          <defs>
+            <pattern id="circuitDots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.6" fill="#b3d5d9"/></pattern>
+            <pattern id="trackGrip" width="7" height="5" patternUnits="userSpaceOnUse"><path d="M1 0v5" stroke="#69849a" stroke-width="2"/></pattern>
+            <linearGradient id="lightCone"><stop stop-color="#ffe464"/><stop offset="1" stop-color="#fff5a2" stop-opacity="0"/></linearGradient>
+          </defs>
+          <rect width="500" height="320" rx="18" fill="url(#circuitDots)"/>
+          <g id="padEdges" fill="none" stroke="#7bb6bf" stroke-width="4" stroke-linecap="round">
+            <path d="M14 42V14H42M458 14h28v28M486 278v28h-28M42 306H14v-28"/>
+          </g>
+          <polyline id="padRoute" fill="none" stroke="#6597ab" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round" stroke-linejoin="round"/>
+          <path id="padRay" fill="none" stroke="#bd5717" stroke-width="3" stroke-dasharray="6 4" hidden/>
+          <g id="padUnit" transform="translate(250 160)">
+            <g id="padLightCones" fill="url(#lightCone)" opacity=".95"><path d="M25-16l97-35v56L25-8Z"/><path d="M25 16l97 35v-56L25 8Z"/></g>
+            <rect x="-32" y="-17" width="66" height="43" rx="12" fill="#29626a" opacity=".16"/>
+            <g stroke="#172f4a" stroke-width="3" fill="#30495d">
+              <rect x="-23" y="-29" width="36" height="13" rx="5"/><rect x="-23" y="16" width="36" height="13" rx="5"/>
+              <path d="M27-12h10v24H27Z"/>
+            </g>
+            <path d="M-21-26h32v7h-32ZM-21 19h32v7h-32Z" fill="url(#trackGrip)"/>
+            <rect x="-32" y="-20" width="64" height="40" rx="12" fill="#ffc638" stroke="#172f4a" stroke-width="3"/>
+            <path d="M-23-14H17" stroke="#ffed99" stroke-width="3" stroke-linecap="round"/>
+            <path d="M-6-10L10 0-6 10Z" fill="#172f4a" stroke="#172f4a" stroke-linejoin="round" stroke-width="4"/>
+            <g id="padLamps" fill="#577189" stroke="#172f4a" stroke-width="2.5"><rect x="25" y="-15" width="9" height="10" rx="3"/><rect x="25" y="5" width="9" height="10" rx="3"/></g>
+          </g>
+        </svg>
+        <span id="padDevice" hidden></span>
+      </div>
+      <div id="padMeasure"><i data-icon="sonar"></i>Sonar <output id="padDistance" aria-live="polite">—</output><button class="outline" id="padScan">Mesura</button></div>
+    </section>
+    <section id="padInfo" class="panel">
+      <div class="guideHead"><h2 id="padInfoTitle">Com funciona?</h2><div id="padSpeaker"></div></div>
+      <p id="padText"></p>
+      <details id="padKeys"><summary>Dreceres de teclat</summary><p></p></details>
+    </section>
+  </div>
+</main>
+<dialog id="armPad" aria-labelledby="armTitle">
+  <button class="close" aria-label="Tanca" data-close><i data-icon="close"></i></button>
+  <p class="kicker">Comandament · Robot real</p>
+  <h2 id="armTitle">Controla la micro:bit</h2>
+  <p>Les fletxes actuaran sobre el robot. Fes la primera prova amb un adult, les rodes aixecades i l’interruptor a mà.</p>
+  <p>Deixa anar la fletxa o prem <b>Atura</b>. El botó <b>B</b> de la placa també atura els motors. Si no responen, apaga el robot.</p>
+  <p>El programa del botó A es conserva. Mantén aquesta pantalla oberta.</p>
+  <p id="armError" role="status"></p>
+  <button id="armConfirm" class="primary"><i data-icon="bluetooth"></i><span>Connecta el robot</span></button>
+</dialog>
 <dialog id="robot" aria-labelledby="robotTitle">
   <button class="close" aria-label="Tanca" data-close><i data-icon="close"></i></button>
-  <p class="kicker">Amb una persona adulta</p>
+  <p class="kicker">micro:bit V2 · Cutebot Pro</p>
   <h2 id="robotTitle">El meu robot</h2>
-  <p>Per a micro:bit V2 i Cutebot Pro. Per jugar al simulador no cal connectar res.</p>
-  <div class="box">
-    <h3>1. Prepara la placa</h3>
-    <p>Si és el primer cop o tens un receptor antic, instal·la el receptor BlaiBot v4.1 amb un cable USB.</p>
+  <p id="btIntro">Per a micro:bit V2 i Cutebot Pro. Per jugar al simulador no cal connectar res.</p>
+  <div id="boardPanel" class="box" hidden>
+    <div><h3 id="boardName"></h3><span id="boardState"></span></div>
+    <button class="outline" id="linkBoard">Connecta</button>
+  </div>
+  <p id="connectProblem" role="status"></p>
+  <section class="box" id="btHelp" hidden>
+    <div class="guideHead"><h3 id="helpHeading"></h3><div id="connectVoice"></div></div>
+    <ol id="appleSteps" hidden>
+      <li>Instal·la <a class="link" href="https://apps.apple.com/es/app/bluefy-web-ble-browser/id1492822055" target="_blank" rel="noopener noreferrer">Bluefy de l’App Store</a> amb un adult i permet l’accés al Bluetooth.</li>
+      <li id="openInBrowser"></li>
+      <li id="appleAction"></li>
+    </ol>
+    <p id="altBrowser"></p>
+  </section>
+  <div id="firstConnection" class="box" hidden>
+    <h3>Fes la primera prova</h3>
+    <p>Obre un projecte o prova de dibuixar un cor a la micro:bit amb un sol bloc. No es mouran les rodes.</p>
+    <button class="primary" id="startHeart"><i data-icon="blocks"></i>Obre la prova del cor</button>
+  </div>
+  <div id="robotActions">
+    <div id="sendBox">
+      <button id="send"><i data-icon="upload"></i>Envia al robot</button>
+      <p>Desa el programa a la placa fins que l’apaguis. Prem <b>A</b> per començar i <b>B</b> per aturar.</p>
+    </div>
+    <div id="liveBox">
+      <button id="fromRobot" class="outline"><i data-icon="signal"></i>En directe</button>
+      <p>Executa els blocs des d’aquí. Pots fer pauses i seguir les lectures dels sensors.</p>
+    </div>
+  </div>
+  <p id="btStatus" role="status"></p>
+  <details id="transferPanel">
+    <summary>Passa el programa a un altre navegador</summary>
+    <p id="whatToCopy"></p>
+    <button id="copyBlocks" class="primary"><i data-icon="blocks"></i><span></span></button>
+    <button id="copyCode" class="quiet" hidden>Copia només el codi</button>
+    <p id="copyResult" role="status"></p>
+    <textarea id="manualCopy" readonly rows="3" aria-label="Selecciona i copia aquest text" hidden></textarea>
+  </details>
+  <details id="importPanel">
+    <summary>Enganxa els blocs que has copiat</summary>
+    <label for="pastedBlocks">Codi BB1 o enllaç de BlaiBot</label>
+    <textarea rows="3" id="pastedBlocks" maxlength="8192" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+    <button class="outline" id="previewBlocks">Obre una còpia temporal</button>
+    <p id="pasteResult" role="status"></p>
+  </details>
+  <details id="pairing"><summary>Com puc vincular la placa?</summary>
+    <p>Amb el receptor instal·lat, mantén A i B premuts, prem RESET un moment i deixa anar A i B quan vegis el símbol de Bluetooth. Segueix la petició de vinculació i torna al mode normal. Si no surt a la llista, acosta la placa i comprova els permisos de Bluetooth. Després d’apagar-la cal reenviar els blocs.</p>
+  </details>
+  <p id="usbOnComputer" hidden>La primera instal·lació del receptor BlaiBot v4.1 es fa per USB des d’un ordinador.</p>
+  <div id="prepareRobot">
     <button id="openUsb" class="outline"><i data-icon="usb"></i>Actualitza el firmware</button>
+    <span>Només per a la primera instal·lació o si el receptor és antic.</span>
   </div>
-  <div class="box">
-    <h3>2. Envia els teus blocs</h3>
-    <p>Vincula la micro:bit per Bluetooth. Aixeca les rodes i tingues l’interruptor a mà. Amb <b>A</b> comença i amb <b>B</b> s’atura. El botó de la pista només atura el simulador.</p>
-    <button id="send" class="primary"><i data-icon="bluetooth"></i>Envia per Bluetooth</button>
-    <p id="btStatus" role="status"></p>
-  </div>
-  <div class="box">
-    <h3>Segueix els blocs en directe</h3>
-    <p>Amb el receptor v4.1 pots executar el programa bloc a bloc, fer una pausa i continuar. Veuràs les respostes del robot i conservaràs el programa del botó A.</p>
-    <button id="fromRobot" class="outline"><span class="dot"></span>En directe</button>
-  </div>
-  <details><summary>Com puc vincular la placa?</summary>
-  <p>Amb el receptor instal·lat, mantén A i B premuts, prem RESET un moment i deixa anar A i B quan vegis el símbol de Bluetooth. Vincula la placa des del sistema i torna al mode normal. Després d’apagar-la cal reenviar els blocs.</p></details>
+  <button class="link" id="heartTest">Obre la prova del cor sense moure les rodes</button>
 </dialog>
 <dialog id="liveDialog" aria-labelledby="liveHeading">
   <button class="close" aria-label="Tanca" data-close><i data-icon="close"></i></button>

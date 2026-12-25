@@ -2,13 +2,21 @@
 
 Aprèn a programar en català amb un robot de blocs. **Pots fer deu tutorials amb veu i deu projectes al simulador sense tenir cap placa.** Si tens una micro:bit V2 i un Cutebot Pro, pots executar els blocs al robot i veure les respostes dels sensors.
 
-**[Descarrega BlaiBot.html](https://github.com/borborborja/blaibot/releases/latest/download/BlaiBot.html)** · [Versions i descàrregues](https://github.com/borborborja/blaibot/releases) · [Aprendre en família](docs/aprendre.md) · [Guia del robot](docs/taller.md) · [Mode en directe](docs/directe.md) · [Docker](#docker)
+**[Obre BlaiBot](https://borborborja.github.io/blaibot/)** · **[Obre el comandament](https://borborborja.github.io/blaibot/#comandament)** · [Descarrega BlaiBot.html](https://github.com/borborborja/blaibot/releases/latest/download/BlaiBot.html) · [iPad i Bluetooth](docs/ipad.md) · [Aprendre en família](docs/aprendre.md) · [Guia del robot](docs/taller.md) · [Mode en directe](docs/directe.md) · [Docker](#docker)
+
+## Condueix amb el comandament
+
+Obre **Comandament** i mantén premuda una fletxa. Deixa-la anar per aturar. Pots regular la velocitat, fer corbes, encendre els fars, tocar el clàxon i mesurar la distància amb el sonar. Comences al **Simulador**. Per conduir el Cutebot, tria **Robot real**. El programa del botó A es conserva.
+
+![Comandament de BlaiBot amb el recorregut del simulador, els fars i el sonar](docs/comandament.png)
+
+Consulta la [guia del comandament](docs/comandament.md). A l’iPad, Chrome permet conduir al simulador. Per al robot físic cal un navegador amb Web Bluetooth. La [guia de l’iPad](docs/ipad.md) explica com passar els blocs a un altre navegador i provar Bluefy amb una adreça HTTPS.
 
 ![Portada amb el primer viatge i la tria de projectes](docs/projectes.png)
 
 ## Per on comencem?
 
-1. Obre **BlaiBot.html** i tria **Tutorials → Comença aquí**. Mira els blocs, fes una predicció i comprova-la amb **Prova** o **Bloc següent**.
+1. Obre els [tutorials](https://borborborja.github.io/blaibot/#tutorials) o descarrega **BlaiBot.html**. Tria **Tutorials → Comença aquí**. Mira els blocs, fes una predicció i comprova-la amb **Prova** o **Bloc següent**.
 2. Prem **Escolta** per sentir l’explicació en català. Les **Opcions de veu** permeten alentir la lectura i llegir cada pas automàticament. Les narracions van dins del fitxer i es poden escoltar sense connexió.
 3. Toca qualsevol bloc del tutorial per saber què fa. Després d’una prova, tria **Què ha fet?** per repassar el camí que ha seguit el robot.
 4. Canvia un detall, inventa una variant i obre el projecte relacionat. Si ja coneixes els blocs, pots anar directament a **Taller lliure → Guia**.
@@ -51,15 +59,17 @@ Per acompanyar un infant, abans de cada prova pregunteu «Què creus que passar�
 | Opció | On s’executa | Com comença | Com s’atura |
 | --- | --- | --- | --- |
 | **Prova** | Simulador del navegador, amb entrades manuals | Prem Prova | Quadrat vermell de la pista |
-| **Envia per Bluetooth** | A la placa, amb el programa a la RAM | Després de «Rebut!», prem A. Pots tancar el navegador | Botó B |
-| **En directe** | El navegador envia cada ordre i la placa en confirma el resultat | **Tot seguit** comença en triar la placa. **Bloc a bloc** espera que premis **Bloc següent** | **Pausa** per reprendre, **Atura el robot** o B per acabar |
+| **Envia al robot** | A la placa, amb el programa a la RAM | Després d’«Enviat», prem A. Pots tancar el navegador | Botó B |
+| **En directe** | El navegador envia cada ordre i la placa en confirma el resultat | **Tot seguit** comença en triar la placa o prémer **Executa al robot**. **Bloc a bloc** espera que premis **Bloc següent** | **Pausa** per reprendre, **Atura el robot** o B per acabar |
+
+**Envia al robot** i **En directe** són al costat dels blocs. Pots començar directament amb qualsevol dels dos. Tria la teva BBC micro:bit quan aparegui el selector. **Connecta** també permet triar la placa sense enviar cap ordre. Mentre vegis **Connectat**, la web reutilitza la connexió. Per canviar de placa, prem **Connectat → Desconnecta**.
 
 **Robot real.** Feu les primeres proves amb un adult, les rodes aixecades i l’interruptor a mà. Si el robot no respon, talleu l’alimentació. Els servos poden quedar alimentats després de prémer B. La lectura del sonar només es fa quan el programa la demana. El simulador és orientatiu.
 
 ### Instal·la o actualitza el receptor des de BlaiBot
 
 1. Desa una còpia del programa anterior si el vols recuperar. La instal·lació el substitueix. Apaga el Cutebot i connecta la **micro:bit V2** separada del robot amb un cable USB de dades.
-2. Obre **El meu robot → Actualitza el firmware**. En un navegador amb [WebUSB](https://makecode.microbit.org/device/usb/webusb), tria la placa. L’assistent comprova la versió de placa i el fitxer abans de demanar confirmació. Mantén la pestanya oberta i el cable connectat fins que acabi.
+2. Obre els ajustos **El meu robot** al costat de **Connecta** i tria **Actualitza el firmware**. En un navegador amb [WebUSB](https://makecode.microbit.org/device/usb/webusb), tria la placa. L’assistent comprova la versió de placa i el fitxer abans de demanar confirmació. Mantén la pestanya oberta i el cable connectat fins que acabi.
 3. Si no hi ha WebUSB, usa **Descàrrega i còpia manual** i copia [BlaiBot.hex](https://github.com/borborborja/blaibot/releases/latest/download/BlaiBot.hex) a **MICROBIT**. Evita la unitat MAINTENANCE. Aquesta instal·lació actualitza l’aplicació receptora i conserva la [interfície USB DAPLink](https://tech.microbit.org/firmware/daplink-interface/).
 4. Espera que deixi de parpellejar. Torna a muntar la placa amb el robot apagat, vincula-la si cal i segueix la [guia de primera prova](docs/taller.md#primera-installació-i-prova-amb-el-robot).
 
@@ -76,6 +86,10 @@ El receptor **v4.1** conserva la càrrega autònoma del protocol v3. El receptor
 **Continua** executa la resta del programa tot seguit. **Pausa** demana a la placa que pari les rodes i el so. Si encara falta una part de l’espera o de la nota, el monitor indica quant en queda. **Acaba el bloc** completa només el bloc interromput. Els efectes amb diverses ordres compten com un sol bloc. En una repetició, el monitor indica la volta actual. El temps en pausa queda fora del límit de 30 segons, sempre que es mantingui la connexió.
 
 En directe, el robot aplica el moviment durant les esperes i les notes i para entre ordres temporitzades. Hi pot haver petites pauses. Per a moviments continus o lectures de velocitat mentre les rodes giren, utilitza el mode autònom. Consulta els [límits i el protocol](docs/directe.md).
+
+## Web amb HTTPS
+
+La [web pública](https://borborborja.github.io/blaibot/) s’actualitza amb el [flux de GitHub Pages](.github/workflows/pages.yml) a cada pujada a `main`. El procés construeix l’aplicació, valida les veus i el receptor, prova el comandament i la transferència de blocs amb maquinari simulat i publica només `dist/`. Pots obrir directament [la prova del cor](https://borborborja.github.io/blaibot/#cor), [el taller lliure](https://borborborja.github.io/blaibot/#taller) o [el comandament](https://borborborja.github.io/blaibot/#comandament).
 
 ## Docker
 
@@ -129,6 +143,6 @@ També pots indicar un executable Chromium local amb la variable `CHROME`. Les p
 
 Per recompilar el receptor, executa `sh firmware/build.sh`. El procés comprova les sumes de cada registre Intel HEX. Si canvies el firmware, revisa el binari, actualitza la mida i el SHA-256 de [receiver.mjs](receiver.mjs) i torna a executar les proves. La web rebutja una imatge que no coincideixi amb aquests valors.
 
-**Estat de la v4.2.** Es manté el receptor v4.1. Si el tens instal·lat, no cal tornar a instal·lar-lo per utilitzar la nova web. S’han provat els tutorials, la veu amb i sense connexió, el simulador, els projectes guiats, la descàrrega, els fluxos WebUSB i Bluetooth amb dispositius simulats i les dues famílies de protocol I²C. GitHub Actions prova l’arrencada de la imatge en AMD64 i verifica el manifest ARM64. Queden pendents les proves amb el robot físic. Vegeu la [llista de comprovació](docs/directe.md#primera-prova-física).
+**Estat de la v4.3.** Es manté el receptor v4.1. Si el tens instal·lat, no cal tornar a instal·lar-lo. Les proves inclouen el comandament tàctil i amb teclat, les còpies entre navegadors, l’enviament directe, la pausa, les aturades i les dues famílies de protocol I²C amb dispositius simulats. També cobreixen els deu tutorials, els deu projectes i la veu amb i sense connexió. GitHub Actions prova l’arrencada de la imatge en AMD64 i verifica el manifest ARM64. La prova física amb l’iPad, Bluefy i el robot queda pendent. Vegeu la [llista de comprovació](docs/directe.md#primera-prova-física).
 
 Projecte independent. [Fonts i atribucions](docs/taller.md#fonts-i-atribució) · [Llicències de tercers](web/NOTICE.txt).

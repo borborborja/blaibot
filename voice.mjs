@@ -80,7 +80,7 @@ document.addEventListener('click',e=>{
       $('stopVoice').disabled=!current
       $('voiceDialog').showModal()
     }else listen(group,button.classList.contains('replay'))
-  }else if(button.closest('#test,#halt,#openRobot,#liveStart,#fromFree,#simulate,#openHelp,#howItWorks,#modeHelp,#openFamily,#editValue'))silence()
+  }else if(button.closest('#test,#halt,#openRobot,#liveStart,#sendNow,#connectRobot,#fromFree,#simulate,#openHelp,#howItWorks,#modeHelp,#openFamily,#editValue'))silence()
 },true)
 $('voiceRate').onchange=()=>{
   rate=Number($('voiceRate').value)

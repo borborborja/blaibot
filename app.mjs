@@ -1,5 +1,8 @@
 import {setupMonitor} from './monitor.mjs'
-import {compile,upload} from './core.mjs'
+import {compile} from './core.mjs'
+import {setupRobot,clearDelivery} from './robot.mjs'
+import {setupRemote} from './remote.mjs'
+import {decodeBlocks,routePrefix,heartTest} from './transfer.mjs'
 import {editor,openEditor} from './editor.mjs'
 import {projects,pieces} from './lessons.mjs'
 import {brand,landscape,tile,icon} from './art.mjs'
@@ -7,6 +10,7 @@ import {simulate,stop,resetStage,configure,inputs,setInputs,cancelOnEdit} from '
 import {setupUsb} from './usb.mjs'
 import {setupTutorials} from './coach.mjs'
 import {speaker,readStep,silence} from './voice.mjs'
+import {heartHelp} from './narration.mjs'
 import {tutorials} from './tutorials.mjs'
 import './tour.mjs'
 
@@ -38,7 +42,7 @@ function fresh(p){
   return {index:0,xml:p.start,checkpoint:p.start,values:p.input?{[p.input]:p.initial}:{},solved:false,done:false}
 }
 function saveWork(){
-  if(lesson)return
+  if(lesson||received)return
   const xml=editor.snapshot()
   if(!project){save('blaibot3',xml);return}
   state.xml=xml
@@ -49,10 +53,17 @@ for(const el of document.querySelectorAll('[data-icon]'))el.outerHTML=icon(el.da
 for(const el of document.querySelectorAll('[data-close]'))el.onclick=()=>el.closest('dialog').close()
 $('logo').innerHTML=brand
 setupUsb()
-setupMonitor()
 
-let project,lesson,state,filter=-1,freeSensors=inputs()
+let project,lesson,state,received,filter=-1,freeSensors=inputs()
+const openRobot=setupRobot({level:()=>$('lab').hidden||lesson?null:project?.tier??Number($('level').value)})
+const remote=setupRemote(openRobot)
+setupMonitor(openRobot)
 const coach=setupTutorials({read,save,copyToWorkshop})
+$('heartVoice').innerHTML=speaker('cor')
+function showCopy(heart){
+  $('heartVoice').hidden=!heart
+  $('copyMessage').textContent=heart?heartHelp:'Còpia temporal. Revisa els blocs i prem «Prova». Si surts sense desar, perdràs els canvis.'
+}
 const step=()=>project?.steps[state.index]
 const earned=p=>record(p)?.done
 function stars(){
@@ -99,42 +110,77 @@ function home(){
 }
 function route(){
   silence()
+  remote.leave()
+  clearDelivery()
   pointToAction(false)
   coach.leave()
   $('quick')?.remove()
   stop()
+  // Preview imported blocks on a separate route. Neither the saved workshop
+  // nor its palette level may be replaced just by following a link.
+  if(received){
+    editor.setLevel(received.previous,false)
+    received=null
+  }
+  $('badCopy').hidden=true
+  if(location.hash.startsWith(routePrefix)||location.hash==='#cor'){
+    try{received={...decodeBlocks(location.hash),previous:Number($('level').value)}}
+    catch(e){$('badCopy').textContent=e.message;$('badCopy').hidden=false}
+  }
+  $('copyNotice').hidden=!received
+  if(received)showCopy(received.token===heartTest)
   const next=projects.find(p=>link(p)===location.hash)
   lesson=tutorials.find(t=>'#tutorial/'+t.id===location.hash)
   const library=location.hash==='#tutorials'
-  const free=location.hash==='#taller'
+  const driving=location.hash==='#comandament'
+  const free=location.hash==='#taller'||!!received
   const inLab=!!next||free||!!lesson
   project=next
   $('lab').hidden=!inLab
-  $('home').hidden=inLab||library
+  $('home').hidden=inLab||library||driving
+  $('remote').hidden=!driving
   $('library').hidden=!library
   $('lab').className=free?'free':lesson?'tutorial':'guided'
-  $('openRobot').hidden=!!lesson
+  $('robotTools').hidden=!!lesson
   $('backHome').href=lesson?'#tutorials':'#projectes'
   $('backHome').setAttribute('aria-label',lesson?'Torna als tutorials':'Torna als projectes')
   document.body.classList.toggle('working',inLab)
-  for(const [id,active] of [['toProjects',!free&&!library&&!lesson],['toTutorials',library||lesson],['toFree',free]]){
+  for(const [id,active] of [['toProjects',!free&&!library&&!lesson&&!driving],['toTutorials',library||lesson],['toFree',free],['toRemote',driving]]){
     if(active)$(id).setAttribute('aria-current','page')
     else $(id).removeAttribute('aria-current')
   }
   window.scrollTo(0,0)
   stars()
-  document.title=(project?.title||lesson?.title||(library?'Tutorials':free?'Taller lliure':'Projectes de robòtica'))+' · BlaiBot'
+  if(driving){document.title='Comandament · BlaiBot';remote.enter();return}
+  const name=project?.title||lesson?.title||(library?'Tutorials':received?.token===heartTest?'Prova del cor':received?'Blocs rebuts':free?'Taller lliure':'Projectes de robòtica')
+  document.title=name+' · BlaiBot'
   if(library){coach.library();return}
   if(!inLab){home();return}
   for(const id of ['guide','restart','stepProgress','guidedEditor'])$(id).hidden=free
   for(const id of ['freeHelp','freeTools','editor','openTour'])$(id).hidden=!free
-  $('labTitle').textContent=project?.title||lesson?.title||'Taller lliure'
+  $('labTitle').textContent=name
   $('parts').replaceChildren()
   if(lesson){coach.open(lesson);return}
   configure(project)
   say('Prem Prova per començar.')
   if(free){
     setInputs(freeSensors)
+    if(received){
+      try{
+        openEditor(false,received.xml,edited)
+        compile(editor.workspace)
+        editor.setLevel(received.level,false)
+        editor.fit()
+      }catch(e){
+        $('lab').hidden=true
+        $('home').hidden=false
+        $('badCopy').textContent='No s’ha pogut obrir la còpia. '+e.message
+        $('badCopy').hidden=false
+        document.body.classList.remove('working')
+        home()
+      }
+      return
+    }
     const xml=read('blaibot3')||read('blaibot2')||read('blaibot1')||editor.example
     try{openEditor(false,xml,edited)}
     catch(e){openEditor(false,editor.example,edited);say('Programa desat rebutjat. S’ha obert l’exemple. '+e.message)}
@@ -150,6 +196,13 @@ function route(){
 }
 function edited(){
   if($('lab').hidden||lesson)return
+  clearDelivery()
+  if(received&&!$('heartVoice').hidden){
+    silence()
+    showCopy(false)
+    $('labTitle').textContent='Blocs rebuts'
+    document.title='Blocs rebuts · BlaiBot'
+  }
   pointToAction(false)
   cancelOnEdit()
   if(project&&state.solved&&step()){state.solved=false;render()}
@@ -242,6 +295,7 @@ function showClue(show=true,text=step().hint){
 }
 function retry(){
   stop()
+  clearDelivery()
   editor.load(state.checkpoint)
   if(project.input)setInputs({[project.input]:state.savedInput??project.initial})
   resetStage()
@@ -317,32 +371,6 @@ function completed(result){
 $('test').onclick=()=>lesson?coach.play():simulate(editor.workspace,completed,message=>{
   if(step()&&!state.solved)showClue(true,message+' '+step().hint)
 })
-$('openRobot').onclick=$('fromFree').onclick=()=>{
-  if(lesson)return
-  cancelOnEdit()
-  $('btStatus').textContent=$('lab').hidden?'Obre un projecte o el taller lliure per enviar els blocs.':''
-  $('send').disabled=$('lab').hidden
-  $('fromRobot').disabled=$('lab').hidden
-  $('robot').showModal()
-}
-$('send').onclick=async()=>{
-  if(lesson||$('lab').hidden)return
-  const report=s=>{$('btStatus').textContent=s;say(s)}
-  try{
-    const code=compile(editor.workspace)
-    if(!isSecureContext||!navigator.bluetooth)throw Error('Cal un navegador amb Web Bluetooth i HTTPS o localhost.')
-    $('send').disabled=$('fromRobot').disabled=$('openUsb').disabled=true
-    $('robot').querySelector('.close').disabled=true
-    $('robot').oncancel=e=>e.preventDefault()
-    report('Tria la micro:bit. Primer comprovarem si té un receptor compatible.')
-    await upload(code,navigator.bluetooth)
-    report(code.includes('g')?'Rebut! El primer A després d’engegar calibra la brúixola. Després, A inicia i B atura.':'Rebut! Ja pots tancar el navegador. Prem A per començar i B per parar.')
-  }catch(e){report(e.name==='NotFoundError'?'No s’ha confirmat l’enviament. Revisa l’aparellament i el receptor.':e.message)}
-  finally{
-    $('send').disabled=$('fromRobot').disabled=$('openUsb').disabled=false
-    $('robot').querySelector('.close').disabled=false
-    $('robot').oncancel=null
-  }
-}
+$('keepCopy').onclick=()=>{if(received)copyToWorkshop(Number($('level').value))}
 window.addEventListener('hashchange',route)
 route()

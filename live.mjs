@@ -1,4 +1,5 @@
-import {service,isSensor,specs} from './core.mjs'
+import {isSensor,specs} from './core.mjs'
+import {linkFor,writeUart} from './ble.mjs'
 const sensors=new Set(['D','C','I'])
 const decoders={D:v=>v<0?'Sense eco':v/10+' cm',I:v=>decoders.D(v),C:bits,h:bits,
   a:v=>v/10+' %',b:v=>v/10+' %',c:v=>v+' °C',d:v=>v+'°',e:v=>v+'°',f:v=>v+' mg',g:v=>v+'°',
@@ -25,22 +26,29 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 
 // Commands and heartbeats share a serialized writer. Only a board confirmation
 // can advance the program or enable the child's controls after a pause.
-export async function stream(code,bluetooth,signal,notify,pace=0,controls){
+export async function stream(code,bluetooth,signal,notify,pace=0,controls,remote=false){
   if(!code||code.length>297||code.length%3)throw Error('Programa no vàlid.')
-  const device=await bluetooth.requestDevice({filters:[{namePrefix:'BBC micro:bit'},{services:[service]}],optionalServices:[service]})
+  const session=linkFor(bluetooth)
+  // A direction key must never open the chooser, reconnect or auto-retry.
+  if(remote&&!session.connected)throw Error('Torna a connectar el comandament.')
+  const link=await session.connect(old)
+  const {device,tx,rx}=link
   const gatt=device.gatt
-  let tx,rx,buffer='',waiter,heartbeat,ready=false,finished=false,fault,closing=false
+  let buffer='',waiter,heartbeat,ready=false,finished=false,fault,closing=false
   let lastReply=0,tail=Promise.resolve(),replies=0
   let interactive=!!controls,manual=!!controls?.manual,held=false,pausing=false,playing=false
   let choice,wakeDelay,pauseTimer
+  let ending=false,confirmStop
+  const released=Error('Has demanat l’aturada. Comprova el robot.')
+  const cancelled=()=>signal.aborted&&(!remote||ready&&!ending)
   const inbox=[]
   const send=(line,count=1)=>{
     const task=tail.then(()=>{
-      if((closing||signal.aborted||fault)&&line!=='STOP4')throw Error('Aturada sol·licitada.')
+      if((closing||cancelled()||fault)&&line!=='STOP4')throw released
       const bytes=new TextEncoder().encode(line+'\n')
-      if(!gatt.connected)throw Error(lost)
+      if(!gatt.connected||session.link!==link)throw Error(lost)
       if(line!=='!')replies+=count
-      return rx.properties.write?rx.writeValueWithResponse(bytes):rx.writeValueWithoutResponse(bytes)
+      return writeUart(rx,bytes)
     })
     tail=task.catch(()=>{})
     return task
@@ -52,7 +60,7 @@ export async function stream(code,bluetooth,signal,notify,pace=0,controls){
     choice?.reject(error)
     wakeDelay?.()
   }
-  const abort=()=>fail(Error('Has demanat l’aturada. Comprova el robot.'))
+  const abort=()=>{if(cancelled())fail(released)}
   const disconnect=()=>fail(Error(lost))
   function receive(event){
     buffer+=new TextDecoder().decode(event.target.value)
@@ -60,6 +68,7 @@ export async function stream(code,bluetooth,signal,notify,pace=0,controls){
       const cut=buffer.indexOf('\n')
       const line=buffer.slice(0,cut)
       buffer=buffer.slice(cut+1)
+      if(confirmStop&&line==='STOPPED'){confirmStop();continue}
       if(fault||finished)continue
       if(line==='STOPPED'){
         fail(Error(errors.STOPPED))
@@ -96,7 +105,7 @@ export async function stream(code,bluetooth,signal,notify,pace=0,controls){
   }
   function issue(line,count=1){
     if(fault)throw fault
-    if(signal.aborted)throw Error('Aturada sol·licitada.')
+    if(cancelled())throw released
     send(line,count).catch(fail)
   }
   async function expect(expected){
@@ -137,17 +146,11 @@ export async function stream(code,bluetooth,signal,notify,pace=0,controls){
     playing=true
   }
   try{
+    if(signal.aborted&&remote){finished=true;return}
     if(signal.aborted)throw Error('Connexió cancel·lada.')
     signal.addEventListener('abort',abort)
     device.addEventListener('gattserverdisconnected',disconnect)
-    const server=await gatt.connect()
-    const uart=await server.getPrimaryService(service)
-    const chars=await uart.getCharacteristics()
-    rx=chars.find(c=>c.properties.write||c.properties.writeWithoutResponse)
-    tx=chars.find(c=>c.properties.indicate||c.properties.notify)
-    if(!rx||!tx)throw Error(old)
     tx.addEventListener('characteristicvaluechanged',receive)
-    await tx.startNotifications()
     const compass=code.includes('g')?'C':''
     issue((interactive?'LIVE4P':'LIVE4')+compass)
     let reply=await read(4500)
@@ -160,6 +163,9 @@ export async function stream(code,bluetooth,signal,notify,pace=0,controls){
     if(reply!==(interactive?'READY4P':'READY4'))throw Error(old)
     held=interactive
     ready=true
+    // A very short tap may have ended while LIVE4 was being acknowledged.
+    // Stop that session without ever issuing a motor command.
+    if(cancelled())throw released
     if(interactive){
       controls.pause=pause
       controls.step=()=>choose(true)
@@ -231,22 +237,40 @@ export async function stream(code,bluetooth,signal,notify,pace=0,controls){
     if(pausing)await expect('HELD')
     clearTimeout(pauseTimer)
     clearInterval(heartbeat)
+    ending=true
     issue('DONE4')
     await expect('DONE')
     if(fault)throw fault
     finished=true
     notify({type:'done'})
+  }catch(error){
+    if(!remote||error!==released||!ready||!gatt.connected||finished)throw error
+    // An intentional release can reuse this connection only after the
+    // receiver has explicitly acknowledged the stop. Never replay a command.
+    closing=true
+    clearInterval(heartbeat)
+    let timer
+    try{
+      const stopped=new Promise(resolve=>{confirmStop=resolve})
+      const deadline=new Promise((_,reject)=>{
+        timer=setTimeout(()=>reject(Error('Aturada sense confirmar. Prem B o apaga el robot.')),700)
+      })
+      await Promise.race([Promise.all([stopped,send('STOP4')]),deadline])
+      finished=true
+      fault=null
+      notify({type:'released'})
+    }finally{clearTimeout(timer)}
   }finally{
     closing=true
     clearTimeout(pauseTimer)
     clearInterval(heartbeat)
     if(controls)controls.step=controls.resume=controls.pause=undefined
-    if(ready&&!finished&&gatt.connected){
+    if(ready&&!finished&&!confirmStop&&gatt.connected){
       try{await Promise.race([send('STOP4'),sleep(550)])}catch{}
     }
     signal.removeEventListener('abort',abort)
-    tx?.removeEventListener('characteristicvaluechanged',receive)
+    tx.removeEventListener('characteristicvaluechanged',receive)
     device.removeEventListener('gattserverdisconnected',disconnect)
-    if(gatt.connected)gatt.disconnect()
+    if(session.link===link&&(!finished||fault||session!==bluetooth))session.disconnect()
   }
 }

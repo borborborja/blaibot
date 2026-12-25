@@ -63,7 +63,10 @@ nav a[aria-current]{background:var(--mint);color:var(--green)}
 .card p{color:var(--sub);font-size:16px}
 footer{padding:34px 0 16px;text-align:center;color:var(--sub)}
 footer button{margin-left:8px}
-#storageWarning,#outside:not(:empty){padding:8px 16px;background:#fff0bd;font-size:14px;text-align:center}
+#storageWarning,#badCopy,#outside:not(:empty){padding:8px 16px;background:#fff0bd;font-size:14px;text-align:center}
+#copyNotice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:9px 14px;border-radius:16px;background:var(--mint);margin-bottom:10px;font-size:15px}
+#copyMessage{flex:1 1 310px}
+#copyNotice button{flex:none}
 body.working .top{max-width:1470px;width:95%;min-height:68px}
 #lab{max-width:1470px;width:95%;margin:auto;display:flex;flex-direction:column;height:calc(100dvh - 69px);min-height:668px;padding-bottom:20px}
 .lab-title{display:flex;gap:14px;min-height:78px;align-items:center}
@@ -155,6 +158,23 @@ dialog .box p:empty{display:none}
 dialog summary{font-weight:850;color:var(--green)}
 dialog a{text-decoration:underline}
 dialog progress{width:100%}
+#robot details{border-top:1px solid var(--line);padding:11px 0}
+#robot summary{min-height:26px;padding:3px 0}
+#robot textarea{display:block;width:100%;margin:8px 0;border:1.5px solid #879eaa;border-radius:10px;font:16px/1.35 monospace;padding:10px;color:var(--ink);resize:vertical;overflow-wrap:anywhere}
+#robot p:empty{display:none}
+#robot label{display:block;margin-top:8px}
+#robot #btHelp{background:#e8f7f3}
+#btHelp .guideHead{align-items:center;margin-bottom:8px}
+#btHelp .speaker button{margin-bottom:0}
+#helpHeading{margin:0;flex:1 1 200px}
+#btHelp li::marker{font-weight:900;color:var(--green)}
+#btHelp a{font-size:inherit;font-weight:900}
+#altBrowser,#usbOnComputer,#copyResult,#whatToCopy{font-size:15px}
+#usbOnComputer{color:var(--sub)}
+#copyResult,#pasteResult{margin-bottom:0;font-weight:800}
+#copyResult{color:var(--green)}
+#pasteResult{color:#8e2c29}
+#heartTest{line-height:1.45;text-align:left;min-height:42px}
 #usbConfirm label{display:block;margin-bottom:12px}
 #choose{display:grid;gap:12px}
 #numberDialog{width:345px}
@@ -190,7 +210,7 @@ dialog progress{width:100%}
   nav a,.top button{font-size:15px;padding-inline:12px}
   #lab{height:calc(100dvh - 65px);min-height:695px}
   #parts:not(:empty){padding:12px 15px}
-  #openRobot span,#restart span{display:none}
+  #restart span{display:none}
   #cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tile svg{height:126px}
   .steps span{width:20px}
@@ -304,7 +324,14 @@ dialog progress{width:100%}
   #guide p:not(.kicker){font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media(max-width:389px){#openRobot span{display:none}}
+@media(min-width:761px) and (max-width:870px){
+  nav a .icon{display:none}
+  nav a,.top button{padding-inline:8px}
+}
+@media(max-width:389px),(min-width:581px) and (max-width:760px){
+  #openRobot span{display:none}
+  #openRobot::after{content:"Robot"}
+}
 @media(max-width:760px){.guided #desk{min-height:var(--room,0px)}}
 #hint.quiet{color:#684300;padding-inline:11px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#02816b;box-shadow:0 0 0 3px #c5f3e7;margin:0 2px}
@@ -318,7 +345,7 @@ dialog progress{width:100%}
 #liveModes label:has(:checked){background:var(--mint);border-color:#148572;color:var(--green)}
 #liveModes input{margin:0;accent-color:var(--green);height:18px;width:18px;flex-shrink:0}
 #modeInfo{font-weight:800;color:#214b65}
-.monitoring :is(#guide,#stage,#freeHelp,#parts){display:none}
+.monitoring :is(#guide,#stage,#freeHelp,#parts,#copyNotice){display:none}
 .monitoring #desk .bar button{visibility:hidden}
 .monitoring #board :is(.blocklyTrash,.blocklyZoom){display:none}
 .monitoring .panels{grid-template-areas:'desk monitor' 'desk monitor';grid-template-columns:minmax(0,1fr) clamp(340px,35%,470px)}
@@ -724,4 +751,220 @@ dialog progress{width:100%}
 @media(max-width:360px){
   #openTour .icon{display:none}
   .free #freeTools select{max-width:88px}
+}
+
+/* Direct access to the board, separate from the simulator. */
+#robotTools{display:flex;align-items:center;flex:none}
+#robotTools.capable{border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+#robotTools.capable button{padding:9px 10px;min-height:42px;border-radius:0;border:0;box-shadow:none}
+#robotTools.capable #openRobot{border-left:1px solid var(--line);padding:9px}
+#robotTools.capable #openRobot span,#robotTools.capable #openRobot::after{display:none}
+#connectRobot{color:#174c95;background:#eef5ff}
+#connectRobot:hover{background:#e2edff}
+.connected #connectRobot{color:var(--green);background:var(--mint)}
+#robotTools button:focus-visible{outline-offset:-3px}
+#boardPanel,#prepareRobot{display:flex;align-items:center;gap:12px}
+#boardPanel>div{flex:1;min-width:0;overflow-wrap:anywhere}
+#boardState,#prepareRobot span{font-size:14px;color:var(--sub)}
+#connectProblem{color:#8e2235}
+#prepareRobot{padding:12px 0;border-top:1px solid var(--line)}
+#prepareRobot button{flex:none}
+#robotActions{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#robotActions button{width:100%}
+#robotActions p{font-size:15px}
+#btStatus:not(:empty){border-radius:12px;padding:12px;margin:0 0 12px;background:#fff3cb}
+#desk{container-type:inline-size}
+#desk .bar{flex:none}
+#sendNow,#send,#desk .bar #liveStart{min-height:42px;font-size:15px;padding:9px 13px;border-radius:12px;gap:7px;white-space:nowrap}
+#sendNow,#send{background:#245ec0;color:white;box-shadow:0 2px 0 #154491}
+#sendNow:hover,#send:hover{background:#194da7}
+#desk .bar #liveStart{color:var(--green);background:#dff5ee;border:1px solid #abdcd0}
+#desk .bar #liveStart:hover{background:#c9f0e2}
+#desk .bar #sendNow{margin-left:auto}
+.tutorial #delivery,.monitoring #delivery{display:none}
+#delivery{display:flex;align-items:center;gap:10px;background:#edf4ff;padding:6px 12px;min-height:48px;flex:none;font-size:15px}
+#delivery[data-state=sent]{background:#dcf6e8;color:#005249}
+#delivery[data-state=error]{background:#fff1ce;color:#613f10}
+#deliveryText{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:800;flex:1}
+#delivery[data-state=sent] #deliveryText:before{content:'✓';font-weight:1000}
+#deliveryText span{font-weight:650;display:inline-flex;align-items:center;gap:5px}
+#deliveryText small{font-size:14px;font-weight:700}
+#delivery kbd{display:grid;place-items:center;width:25px;height:25px;color:white;background:var(--ink);border-radius:50%;font:900 15px Nunito,system-ui}
+#deliveryClose{padding:3px;min-height:32px;min-width:32px}
+#deliveryBar{flex:0 1 36%;min-width:50px}
+@container(max-width:690px){
+  #lab:not(.tutorial) #desk .bar h2{display:none}
+  #lab:not(.tutorial) #desk .bar{gap:5px;justify-content:space-between;padding:8px 10px}
+  #desk .bar #sendNow{margin-left:0}
+}
+@container(max-width:550px){
+  #desk .bar #undo span{display:none}
+  #desk .bar #sendNow,#desk .bar #liveStart{font-size:14px;padding:8px;gap:5px}
+  #desk .bar .quiet{padding:7px;gap:4px}
+  #desk .bar #undo,#desk .bar #fit{min-width:34px}
+}
+@container(max-width:445px){
+  #desk .bar .longSend{display:none}
+  #lab:not(.tutorial) #desk .bar{padding:6px;gap:2px}
+  #desk .bar #paletteToggle{padding-inline:6px}
+  #desk .bar #liveStart .icon{display:none}
+  #delivery{font-size:14px;padding:5px 7px;gap:5px}
+  #deliveryText{gap:6px}
+}
+@container(max-width:365px){
+  #desk .bar #paletteToggle .icon,#desk .bar #sendNow .icon{display:none}
+  #desk .bar #liveStart,#desk .bar #sendNow{padding-inline:7px}
+}
+@media(max-width:1200px){
+  nav a .icon{display:none}
+  nav a,.top button{padding-inline:10px;font-size:15px}
+  .top,body.working .top{gap:8px}
+}
+@media(min-width:761px) and (max-width:980px){
+  .brand{font-size:24px;gap:4px}
+  #logo,#logo svg{width:41px}
+  nav a{padding-inline:7px;font-size:14px;white-space:nowrap}
+  nav{gap:2px}
+  #stars{font-size:15px;gap:3px}
+}
+@media(min-width:581px) and (max-width:850px){
+  .top,.working .top{gap:5px}
+  .top #openRobot span{display:none}
+  .top #openRobot:after{content:"Robot"}
+  #robotTools.capable #connectRobot .icon{display:none}
+}
+@media(min-width:581px) and (max-width:760px){
+  .top,body.working .top{width:95%;flex-wrap:wrap;justify-content:space-between;padding:7px 0;gap:4px}
+  nav{order:5;width:100%;margin:0;justify-content:space-between}
+  nav a{flex:auto}
+  #stars{margin-left:auto}
+}
+@media(max-width:580px){
+  nav a{font-size:14px;gap:0;min-height:38px;padding-inline:5px}
+  .top #connectRobot,.top #openRobot{font-size:14px}
+  .top #robotTools.capable button{padding:7px;min-height:36px}
+  #robotActions{grid-template-columns:1fr;gap:0}
+  #prepareRobot{flex-wrap:wrap;gap:6px}
+}
+@media(max-width:405px){
+  nav a{padding-inline:4px;font-size:13px}
+  #robotTools.capable #connectRobot .icon{display:none}
+}
+@media(max-width:365px){
+  #stars .icon{display:none}
+  .top .brand{font-size:22px}
+  .top #connectRobot{font-size:13px}
+  nav a{font-size:12px;padding-inline:2px}
+}
+
+/* Remote control. The simulated floor and actual telemetry have distinct states. */
+#remote{width:min(94%,1060px);margin:0 auto 20px}
+.padHeading,#padMode,.padTop,.speedLabel,#padMeasure,#padBadge{display:flex;align-items:center}
+.padHeading{justify-content:space-between;gap:16px;margin:27px 0 20px}
+.padHeading h1{font-size:clamp(28px,3vw,38px)}
+#padMode{background:#e8eeee;padding:5px;border-radius:16px;gap:4px}
+#padMode button{flex:1;background:transparent;color:var(--sub);white-space:nowrap;min-height:42px}
+#padMode button[aria-pressed=true]{color:var(--green);background:white;box-shadow:0 2px 6px #142d3d15}
+#padMode #padReal[aria-pressed=true]{background:#245ec0;color:white}
+.padGrid{display:grid;grid-template-columns:1fr 1.15fr;grid-template-areas:'pad view' 'pad info';grid-template-rows:auto 1fr;gap:16px}
+#padControls{grid-area:pad;padding:clamp(18px,2.4vw,30px);display:flex;flex-direction:column;justify-content:center}
+.speedLabel{justify-content:space-between;font-size:19px;font-weight:900}
+#padPower{background:var(--mint);color:var(--green);padding:4px 12px;border-radius:12px;font-size:17px;font-variant-numeric:tabular-nums}
+#padSpeed{margin:8px 0 22px;min-height:30px}
+#directions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#directions button{flex-direction:column;justify-content:center;min-height:clamp(88px,11.8vh,116px);border:1.5px solid #cbdceb;background:#f3f8ff;color:#1c4684;box-shadow:0 4px 0 #c6d6e7;font-size:15px;line-height:1.15;font-weight:850;padding:10px 3px;border-radius:19px;touch-action:none;transition:background .08s,transform .06s}
+#directions button .icon{width:30px;height:30px;pointer-events:none}
+#directions button:is([data-drive=G],[data-drive=H]){color:#335879}
+#directions button[data-drive=H] .icon{transform:scaleX(-1)}
+#directions button[data-drive=L] .icon{transform:rotate(-90deg)}
+#directions button[data-drive=R] .icon{transform:rotate(90deg)}
+#directions button[data-drive=B] .icon{transform:rotate(180deg)}
+#directions button[data-drive]:hover{background:#e1eeff}
+#directions #padStop{color:white;background:#bf2941;border-color:#bf2941;box-shadow:0 4px 0 #811328;font-size:17px;font-weight:1000}
+#padStop .icon{fill:white}
+#directions #padLights,#directions #padHorn{background:#fff7e2;border-color:#f5dc9a;box-shadow:0 4px 0 #e7cd84;color:#744600}
+#directions #padLights[aria-pressed=true],#directions #padHorn:active{background:#ffcf53;color:#432e07}
+#directions button[data-drive].pressed{background:#215bc0;color:white;box-shadow:none;transform:translateY(4px);border-color:#215bc0}
+#directions #padStop:active{background:#99152a;transform:translateY(4px);box-shadow:none}
+.padTip{font-size:16px;color:var(--sub);margin-top:24px;line-height:1.35}
+#padView{grid-area:view;padding:17px 20px}
+.padTop{gap:12px;margin-bottom:12px;min-height:39px}
+#padBadge{color:#005d50;background:var(--mint);font-size:14px;font-weight:900;padding:6px 11px;border-radius:10px;gap:7px;white-space:nowrap}
+#padBadge:before{content:'';border-radius:50%;width:8px;height:8px;background:currentColor}
+#driveState{font-size:19px;letter-spacing:-.02em}
+#padReset{margin-left:auto;background:#f1f5f6}
+#padMap{isolation:isolate;position:relative;background:#e6f4f4;border:1px solid #bfdee0;overflow:hidden;border-radius:17px;display:grid;place-items:center}
+#circuit{display:block;width:100%;height:auto;max-height:min(350px,38vh)}
+#padDevice{position:absolute;bottom:10px;max-width:95%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px;font-weight:850;color:#bfd6ff}
+#padMeasure{gap:10px;padding-top:13px;font-weight:850}
+#padMeasure .icon{width:25px;height:25px}
+#padScan{margin-left:auto;min-height:38px;padding:8px 14px}
+#padDistance{font-size:18px;color:var(--green);font-weight:900}
+#padInfo{grid-area:info;padding:18px 22px}
+#padInfo .guideHead{align-items:center}
+#padInfo p{font-size:15px;margin-top:8px;color:var(--sub)}
+#padWarning,#armError{color:#8e2235;font-weight:850}
+#padWarning{border-radius:11px;background:#ffe8e4;padding:10px;font-size:15px;margin-bottom:8px}
+#padKeys summary{font-weight:850;font-size:15px;color:var(--green);padding-top:8px}
+#armError:empty,#padLightCones{display:none}
+.lampsOn #padLamps{fill:#fffab4}
+.lampsOn #padLightCones{display:block}
+.physical #padBadge{color:white;background:#245ec0}
+.physical #padMap{background:#172f4a;border-color:#142339}
+.physical #padEdges,.physical #padRoute,.physical #padRay{display:none}
+.physical #circuitDots circle{fill:#31526d}
+.physical #padUnit{transform:translate(250px,150px) rotate(-90deg) scale(2.4)}
+.physical.driving #padUnit{filter:drop-shadow(0 0 6px #bdefff)}
+@media(max-width:940px){
+  .padGrid{grid-template-columns:1fr 1.02fr;gap:12px}
+  #padControls,#padView,#padInfo{padding:16px}
+  #directions{gap:10px}
+  #directions button{font-size:14px;min-height:89px;gap:6px}
+  #driveState{font-size:17px}
+  #padInfo .guideHead h2{font-size:18px}
+}
+@media(max-width:740px){
+  #remote{max-width:530px}
+  .padHeading{margin:14px 0;gap:8px;flex-wrap:wrap}
+  #padTitle{font-size:24px}
+  #padMode{margin-left:auto;padding:3px}
+  #padMode button{min-height:36px;font-size:14px;padding:7px 10px}
+  .padGrid{grid-template-columns:minmax(0,1fr);grid-template-areas:'view' 'pad' 'info';grid-template-rows:auto;gap:10px}
+  #padView,#padControls,#padInfo{padding:12px 14px}
+  .padTop{margin-bottom:7px;gap:9px;min-height:32px}
+  #padBadge{font-size:13px;padding:5px 8px}
+  #padReset{min-height:32px;padding:5px 9px}
+  #padMap{border-radius:12px}
+  #circuit{height:clamp(128px,22dvh,230px)}
+  #padMeasure{padding-top:7px;font-size:14px}
+  #padDistance{font-size:16px}
+  #padScan{min-height:34px;padding:6px 12px;font-size:14px}
+  .speedLabel{font-size:16px}
+  #padPower{font-size:15px;padding:3px 10px}
+  #padSpeed{margin:2px 0 8px}
+  #directions button{min-height:clamp(59px,8.5dvh,80px);gap:4px;padding-block:6px;border-radius:15px}
+  #directions button .icon{width:25px;height:25px}
+  #directions #padStop{font-size:15px}
+  .padTip{margin-top:14px;font-size:14px}
+  #padInfo p{font-size:14px}
+}
+@media(max-width:500px){
+  #padTitle{font-size:22px}
+  #padMode button .icon{display:none}
+  #padMode button{font-size:13px;padding-inline:8px}
+}
+@media(max-width:384px){
+  #padMode{width:100%;margin-left:0}
+  .padHeading{margin:9px 0}
+  #padTitle{font-size:21px}
+  #directions button{font-size:13px}
+  #directions{gap:8px}
+  #padPower{font-size:14px}
+  #driveState{font-size:15px}
+}
+@media(min-width:741px) and (max-height:835px){
+  .padHeading{margin:12px 0}
+  #directions button{min-height:78px}
+  #circuit{max-height:30vh}
+  #padControls,#padView,#padInfo{padding:14px 18px}
 }

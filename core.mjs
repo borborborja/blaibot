@@ -1,3 +1,6 @@
+import {linkFor,writeUart} from './ble.mjs'
+export {service} from './ble.mjs'
+
 // Each row describes a block, its palette tier and the opcode understood by the receiver.
 export const specs={
   flash:[0,'Q','fars %1',['vermell','verd','blau','groc','lila','cian','blanc','apagat']],
@@ -148,23 +151,23 @@ export function compile(ws,source=[],parts=[]) {
   return code
 }
 
-export const service='6e400001-b5a3-f393-e0a9-e50e24dcca9e'
-export async function upload(code, bluetooth) {
-  const device=await bluetooth.requestDevice({filters:[{namePrefix:'BBC micro:bit'},{services:[service]}],optionalServices:[service]})
-  let tx,listen
+export async function upload(code,bluetooth,progress=()=>{}) {
+  const session=linkFor(bluetooth)
+  const link=await session.connect(undefined,()=>progress('connecting'))
+  const {device,rx,tx}=link
+  let complete=false
   try {
-    const server=await device.gatt.connect()
-    const uart=await server.getPrimaryService(service)
-    const chars=await uart.getCharacteristics()
-    const rx=chars.find(c=>c.properties.write||c.properties.writeWithoutResponse)
-    tx=chars.find(c=>c.properties.indicate||c.properties.notify)
-    if(!rx||!tx) throw Error('Falta el servei UART. Instal·la el receptor.')
-    await tx.startNotifications()
-    for(const line of ['BEGIN3',...code.match(/.{1,15}/g).map(s=>'+'+s),'END'+code.length]) {
-      let timer
+    const lines=['BEGIN3',...code.match(/.{1,15}/g).map(s=>'+'+s),'END'+code.length]
+    let sentLines=0
+    progress('uploading',0,lines.length)
+    for(const line of lines) {
+      if(!session.connected||session.link!==link)throw Error('S’ha desconnectat la placa. Torna a enviar el programa.')
+      let timer,listen,lost
       try {
         await new Promise((resolve,reject)=>{
           let data='',sent=false,confirmed=false
+          lost=()=>reject(Error('S’ha desconnectat la placa. Torna a enviar el programa.'))
+          device.addEventListener?.('gattserverdisconnected',lost)
           timer=setTimeout(()=>reject(Error('Sense confirmació. Torna a enviar el programa.')),5000)
           listen=e=>{
             data+=new TextDecoder().decode(e.target.value)
@@ -179,13 +182,15 @@ export async function upload(code, bluetooth) {
           }
           tx.addEventListener('characteristicvaluechanged',listen)
           const bytes=new TextEncoder().encode(line+'\n')
-          const write=rx.properties.write?rx.writeValueWithResponse(bytes):rx.writeValueWithoutResponse(bytes)
-          write.then(()=>{sent=true;if(confirmed)resolve()},reject)
+          writeUart(rx,bytes).then(()=>{sent=true;if(confirmed)resolve()},reject)
         })
+        progress('uploading',++sentLines,lines.length)
       } finally {
         clearTimeout(timer)
         tx.removeEventListener('characteristicvaluechanged',listen)
+        device.removeEventListener?.('gattserverdisconnected',lost)
       }
     }
-  } finally { if(device.gatt.connected) device.gatt.disconnect() }
+    complete=true
+  } finally { if(session.link===link&&(!complete||session!==bluetooth))session.disconnect() }
 }

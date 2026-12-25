@@ -6,10 +6,10 @@ En mode autònom, el programa s’envia sencer i la persona que té la placa pre
 
 ## Dos ritmes amb el receptor v4.1
 
-Tria **En directe** al taller o en un projecte. Confirma les precaucions i tria la micro:bit des del navegador. La web fa de botó A. Mantén la pestanya oberta i a la vista durant tota la sessió.
+Tria **En directe** al taller o en un projecte. Confirma les precaucions i tria la micro:bit si encara no està connectada. Mantén la pestanya oberta i a la vista durant tota la sessió.
 
 - **Bloc a bloc** comença en pausa. Llegiu el bloc i feu una predicció. Prem **Bloc següent** per provar-la. La web espera la confirmació de la placa i explica el resultat abans de seguir.
-- **Tot seguit** arrenca quan tries la placa. Pots prémer **Pausa** en qualsevol moment. Espera que aparegui **En pausa**. Per avançar una sola vegada prem **Bloc següent**. Per fer tota la resta del programa prem **Continua**.
+- **Tot seguit** arrenca quan tries la placa o prems **Executa al robot** si ja està connectada. Pots prémer **Pausa** en qualsevol moment. Espera que aparegui **En pausa**. Per avançar una sola vegada prem **Bloc següent**. Per fer tota la resta del programa prem **Continua**.
 
 Si la pausa arriba enmig d’una espera o una nota, la placa demana aturar els motors i el so i recorda els mil·lisegons pendents. **Acaba el bloc** en fa només la part que falta i s’atura abans del bloc següent. **Continua** completa la part pendent i segueix el programa. Si l’ordre ja havia acabat quan arriba la pausa, veuràs el pas que s’acaba de confirmar. L’últim bloc acaba la sessió automàticament.
 
@@ -61,6 +61,7 @@ Encara pendent. Mantén sempre les rodes a l’aire, l’interruptor a mà i una
 - [ ] Obre **El radar de colors → En directe → Bloc a bloc**, sense blocs de motor. Comprova que la placa esperi fins al primer clic. Prova una superfície a banda i banda del llindar. Compara la lectura i el far amb la branca executada.
 - [ ] Espera més de 30 segons entre dos blocs amb la pestanya visible. Comprova que el temps actiu es mantingui i que **Continua** segueixi des del mateix pas.
 - [ ] En acabar, prem A i comprova que es manté el programa del somriure.
+- [ ] Obre **Comandament → Robot real**. Prova els fars i el sonar. A poca potència i amb les rodes a l’aire, comprova que s’aturen en deixar anar una fletxa, en prémer B i en perdre la connexió. Comprova que A torna a mostrar el somriure.
 - [ ] Amb les rodes encara a l’aire, prova un moviment curt a poca potència. Verifica la pausa durant el moviment i la represa pel temps restant. Prova per separat B, l’aturada web i el tall de connexió, en marxa i en pausa. Si els motors no s’aturen, apaga el robot i no continuïs.
 - [ ] Registra la revisió del Cutebot, el sistema operatiu, el navegador i els resultats abans d’utilitzar el vehicle a terra.
 

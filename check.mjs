@@ -1,4 +1,6 @@
 import {stream,readingText} from './live.mjs'
+import {BoardLink} from './ble.mjs'
+import {control as drive} from './steering.mjs'
 import {chromium} from 'playwright'
 import {readFileSync} from 'node:fs'
 import {transformSync} from 'esbuild'
@@ -42,7 +44,8 @@ try {
    await p.click('#test')
    await p.waitForFunction(()=>document.querySelector('#status').innerText.includes('acabada'),null,{timeout:3500})
    await sendUI()
-   assert.match(await p.innerText('#status'),/Rebut/)
+   assert.match(await p.innerText('#deliveryText'),/Enviat/)
+   assert.match(await p.innerText('#status'),/acabada/)
    assert.deepEqual(await p.evaluate(()=>lines),['BEGIN3\n','+F35W10S00\n','END9\n'])
    assert.deepEqual(errors,[])
    await p.screenshot({path:'screen'+width+'.png'})
@@ -109,7 +112,7 @@ try {
    const uploadUI=async()=>{
      await p.evaluate(()=>window.lines.length=0)
      await sendUI()
-     assert.match(await p.innerText('#status'),/Rebut/)
+     assert.match(await p.innerText('#deliveryText'),/Enviat/)
      return p.evaluate(()=>lines.slice(1,-1).map(l=>l.slice(1,-1)).join(''))
    }
    assert.equal(await p.inputValue('#level'),'0')
@@ -647,6 +650,48 @@ for(const version of [1,2]){
      if(e.type==='during')setTimeout(()=>{gatt.disconnect();device.dispatchEvent(new Event('gattserverdisconnected'))},30)
    }),/contacte/)
    checkStop()
+   // Exercise the new controller against the unmodified MakeCode receiver.
+   let selections=0
+   const radio=new BoardLink(()=>({async requestDevice(){selections++;return device}}))
+   await radio.connect()
+   assert.equal(get('live'),false)
+   await upload(before,radio)
+   const auto=get('program')
+   assert.equal(auto,before)
+   for(const [op,left,right] of [['F',30,30],['B',-30,-30],['L',-30,30],['R',30,-30],['G',15,30],['H',30,15]]){
+     const press=new AbortController()
+     const log=[]
+     await drive(radio,op,30,press.signal,event=>{
+       log.push(event.type)
+       if(event.type==='during'){
+         assert.equal(event.duration,200)
+         if(version===2)assert.deepEqual(commands.at(-1),[255,249,16,4,2,Math.abs(left),Math.abs(right),(left<0?1:0)+(right<0?2:0)])
+         else assert.deepEqual(commands.slice(-2),[left,right].map((n,i)=>[153,1,i+1,n>0?1:0,Math.abs(n),0,136]))
+         if(event.index===2)press.abort()
+       }
+     })
+     assert.equal(log.at(-1),'released')
+     checkStop()
+     assert.ok(radio.connected)
+   }
+   echo=500
+   const sonar=[]
+   for(const op of ['on','off','horn','scan']){
+     await drive(radio,op,30,new AbortController().signal,event=>{if(event.op==='D')sonar.push(event.value)})
+     checkStop()
+   }
+   assert.deepEqual(sonar,[88])
+   assert.equal(get('program'),auto)
+   assert.equal(selections,1)
+   await assert.rejects(drive(radio,'F',30,new AbortController().signal,event=>{
+     if(event.type==='during')buttons[2]()
+   }),/aturada/)
+   checkStop()
+   assert.ok(!radio.connected)
+   await assert.rejects(drive(radio,'F',30,new AbortController().signal,()=>{}),/connectar/)
+   assert.equal(selections,1)
+   assert.equal(get('program'),auto)
+   console.log('Comandament, sis direccions, aturades i programa A intacte OK',version)
  }finally{clearInterval(ticker)}
  console.log('Firmware autònom i en directe OK',version)
 }

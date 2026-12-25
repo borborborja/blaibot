@@ -21,6 +21,8 @@ try{
   process.env.URL='http://127.0.0.1:'+server.address().port+'/'
   await import('./check.mjs')
   await import('./usb.check.mjs')
+  await import('./ipad.check.mjs')
+  await import('./remote.check.mjs')
   await import('./live.check.mjs')
   await import('./learning.check.mjs')
   await import('./tutorials.check.mjs')

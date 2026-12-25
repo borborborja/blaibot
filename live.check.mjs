@@ -102,7 +102,7 @@ try{
     assert.ok(await p.isDisabled('#runLive'))
     await p.check(manual?'#stepMode':'#autoMode')
     if(manual){
-      assert.equal(await p.innerText('#runLabel'),'Connecta en pausa')
+      assert.equal(await p.innerText('#runLabel'),await p.innerText('#connectRobot')==='Connectat'?'Comença en pausa':'Connecta en pausa')
       assert.ok(await p.isHidden('#paceOption'))
       await shot('options')
     }

@@ -216,14 +216,16 @@ function edit([name,index]){
  if(!item)throw Error('Torna al principi del pas per recuperar el nombre.')
  editNumber(item.getField('NUM'),name)
 }
-$('level').onchange=()=>{
- tier=Number($('level').value)
- try{localStorage.setItem('blaiTier',String(tier))}catch{}
+function setLevel(n,persist=true){
+ tier=n
+ $('level').value=String(tier)
+ if(persist)try{localStorage.setItem('blaiTier',String(tier))}catch{}
  ws.updateToolbox(palette())
  ws.getToolbox().forceRerender()
  ws.scrollCenter()
  reportLevel()
 }
+$('level').onchange=()=>setLevel(Number($('level').value),$('copyNotice').hidden)
 $('examples').onchange=()=>{
  const key=$('examples').value
  $('examples').value=''
@@ -237,9 +239,8 @@ $('examples').onchange=()=>{
 
 $('undo').onclick=()=>ws.undo(false)
 $('fit').onclick=fit
-export const editor={snapshot,append,edit,fit,levels,load,example,
- get workspace(){return ws},
- setLevel(n){$('level').value=String(n);$('level').onchange()}
+export const editor={snapshot,append,edit,fit,levels,load,example,setLevel,
+ get workspace(){return ws}
 }
 
 function setPalette(visible){

@@ -33,6 +33,8 @@ def number(n):
 def spoken(s):
     s = s.replace('’', "'").replace('«', '').replace('»', '').replace('…', '.')
     s = s.replace('BlaiBot', 'Blai Bot').replace('micro:bit', 'micro bit')
+    s = s.replace('Bluetooth', 'blutúz')
+    s = s.replace('prem A per començar', 'prem, A, per començar')
     s = s.replace("d'1 segon", "d'un segon").replace('0,3 s', 'tres dècimes de segon')
     s = re.sub(r'\b1 s(?:egon)?\b', 'un segon', s)
     s = re.sub(r'(\d+) s\b', r'\1 segons', s).replace(' cm', ' centímetres')
