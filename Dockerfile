@@ -1,7 +1,8 @@
-FROM node:24-alpine AS builder
+# The generated HTML, JavaScript and HEX are identical on both target platforms.
+FROM --platform=$BUILDPLATFORM node:24-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci --no-audit --no-fund
+RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY *.mjs build.sh ./
 COPY web web
 RUN sh build.sh
