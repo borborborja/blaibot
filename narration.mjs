@@ -52,6 +52,8 @@ export const connectionHelp='Pots continuar fent proves a la pantalla. Per conne
 export const heartHelp='On sortirà el cor? Prem «Prova» i mira la pista. Amb un adult, aixequeu les rodes i trieu «En directe», «Bloc a bloc». Quan la placa estigui connectada, prem «Bloc següent». On surt ara el cor?'
 export const padHelp='Mantén premuda una fletxa per conduir. Quan la deixes anar, el robot s’atura. Amb la corba, una roda va més de pressa que l’altra. Prova de girar i de fer una corba. Quina diferència hi veus?'
 export const scripts={welcome,workshop,connexio:connectionHelp,cor:heartHelp,comandament:padHelp}
+scripts.vincula='Amb el robot aturat, mantén premuts els dos botons del davant. Prem i deixa anar el botó del darrere. Quan vegis el símbol de Bluetooth, deixa anar els botons del davant. Apareixeran unes barres. Ara prem «Vincula la placa» i tria la teva micro:bit.'
+scripts.connecta='Si veus un tic a la placa, espera que desaparegui. Si encara hi ha barres, acaba el primer pas. Quan la placa ja estigui vinculada, prem «Comprova la connexió». Aquesta prova no mou el robot ni li envia cap programa.'
 tour.forEach(([,title,text],i)=>scripts['tour'+i]=title+' '+text)
 for(const [type,[name,text]] of Object.entries(blocks))scripts[blockKey(type)]=name+'. '+text
 for(const [id,items] of [['family',family],['mode',modes]]){

@@ -767,6 +767,37 @@ dialog progress{width:100%}
 #boardPanel>div{flex:1;min-width:0;overflow-wrap:anywhere}
 #boardState,#prepareRobot span{font-size:14px;color:var(--sub)}
 #connectProblem{color:#8e2235}
+#pairing{margin:0 0 12px;min-height:32px}
+#armHelp{margin-top:8px}
+#pairGuide{max-width:min(94vw,560px)}
+#pairGuide h2{margin-bottom:18px}
+#pairTabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:5px;border-radius:16px;background:#e8eeed}
+#pairTabs button{background:transparent;color:var(--sub);padding:10px 5px}
+#pairTabs [aria-pressed=true]{color:var(--green);background:#fff;box-shadow:0 2px 6px #19344a15}
+#pairStatus:not(:empty){margin-top:15px;padding:12px 15px;border-radius:12px;background:#e9f2ff;color:#203e6e;font-weight:800}
+#pairStatus[data-error=true]{background:#fff2cf;color:#6b4612}
+.pairExample{margin:17px 0;display:grid;gap:14px;align-items:center;grid-template-columns:auto 1fr auto;color:var(--sub);font-size:15px}
+.pairExample h3{color:var(--ink)}
+.bitDisplay{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:10px;background:#172f4a;border-radius:12px}
+.bitDisplay i{display:block;width:7px;height:7px;border-radius:2px;background:#445972}
+.bitDisplay .on{background:#ff7468;box-shadow:0 0 4px #ff7468a1}
+#pairGuide .primary,#pairGuide .quiet,#pairGuide .outline{margin:4px 2px 7px 0;min-height:44px}
+#chosenBoard{overflow-wrap:anywhere;font-weight:850;font-size:15px}
+#chosenBoard:empty{display:none}
+#pairHints{border-top:1px solid var(--line);margin-top:12px;padding-top:4px;font-size:14px;color:var(--sub)}
+#pairHints p{margin:8px 0}
+#pairHints summary{min-height:38px;display:list-item;padding:8px 0}
+#pairReady{background:#def6eb;overflow-wrap:anywhere}
+#pairReady h3{color:#006556}
+#pairReady h3 svg{margin-right:3px}
+@media(max-width:520px){
+  .pairExample{grid-template-columns:auto 1fr;gap:10px}
+  .pairExample>div:last-child{grid-column:span 2}
+  #pairGuide .primary,#pairGuide .outline,#pairGuide .quiet{display:flex;width:100%;margin-right:0}
+  #pairGuide ol,#checkSteps>p{font-size:15px}
+  #pairTabs button{font-size:14px}
+  .bitDisplay{padding:8px;gap:3px}
+}
 #prepareRobot{padding:12px 0;border-top:1px solid var(--line)}
 #prepareRobot button{flex:none}
 #robotActions{display:grid;grid-template-columns:1fr 1fr;gap:14px}

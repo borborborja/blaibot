@@ -31,7 +31,7 @@ export async function stream(code,bluetooth,signal,notify,pace=0,controls,remote
   const session=linkFor(bluetooth)
   // A direction key must never open the chooser, reconnect or auto-retry.
   if(remote&&!session.connected)throw Error('Torna a connectar el comandament.')
-  const link=await session.connect(old)
+  const link=await session.connect()
   const {device,tx,rx}=link
   const gatt=device.gatt
   let buffer='',waiter,heartbeat,ready=false,finished=false,fault,closing=false

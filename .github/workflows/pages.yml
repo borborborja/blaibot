@@ -41,6 +41,7 @@ jobs:
         run: |
           export CHROME="$(command -v google-chrome)"
           test -x "$CHROME"
+          node pairing.check.mjs
           node ipad.check.mjs
           node remote.check.mjs
       - name: Empaqueta només la web estàtica

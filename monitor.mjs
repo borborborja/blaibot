@@ -1,4 +1,5 @@
 import {board,connection,connectionError} from './ble.mjs'
+import {pairingHelp} from './pairing.mjs'
 import {stream,readingText,motion} from './live.mjs'
 import {compile,specs} from './core.mjs'
 import {editor} from './editor.mjs'
@@ -125,6 +126,7 @@ async function start(){
   text('eventsHeading','Passos confirmats')
   for(const id of ['timer','lastReading','boardTemp','motors','activeBlock'])text(id,'—')
   text('liveState',board.connected?'Preparem el mode en directe.':'Tria la micro:bit amb el receptor v4.1.')
+  $('liveHelp').hidden=true
   $('liveLesson').hidden=$('nextPreview').hidden=true
   $('stepLive').onclick=e=>{if(e.detail<=1)controls.step?.()}
   $('resumeLive').onclick=e=>{if(e.detail<=1)controls.resume?.()}
@@ -245,6 +247,8 @@ async function start(){
     await stream(code,board,controller.signal,notify,pace,controls)
   }catch(e){
     text('liveState',connectionError(e,true))
+    $('liveHelp').hidden=!e.stage
+    $('liveHelp').onclick=()=>{exit();pairingHelp(e)}
     text('motors',active?'Comprova el robot. Si cal, prem B o apaga’l.':'—')
     if(previous)show(previous.index,log.children.length,'Últim pas fet',previous.why)
     else{highlight();$('liveLesson').hidden=true}

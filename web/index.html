@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fcfbf6">
   <title>BlaiBot · Projectes de robòtica</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4.3.1">
 </head>
 <body>
 <header>
@@ -124,6 +124,7 @@
         <button class="outline" id="exitLive">Tanca</button>
       </div>
       <p id="liveState" role="status"></p>
+      <button id="liveHelp" class="outline" aria-haspopup="dialog" hidden>Revisa la connexió</button>
       <div id="liveControls" role="group" aria-label="Controla el programa" hidden>
         <button class="primary" id="stepLive"><i data-icon="step"></i><span id="stepLabel">Bloc següent</span></button>
         <button class="outline" id="pauseLive"><i data-icon="pause"></i>Pausa</button>
@@ -237,6 +238,57 @@
   <p>El programa del botó A es conserva. Mantén aquesta pantalla oberta.</p>
   <p id="armError" role="status"></p>
   <button id="armConfirm" class="primary"><i data-icon="bluetooth"></i><span>Connecta el robot</span></button>
+  <button id="armHelp" class="outline" aria-haspopup="dialog" hidden>Revisa la connexió</button>
+</dialog>
+<dialog id="pairGuide" aria-labelledby="pairTitle">
+  <button class="close" aria-label="Tanca l’ajuda de connexió" data-close><i data-icon="close"></i></button>
+  <p class="kicker">Bluetooth · BlaiBot 4.3.1</p>
+  <h2 id="pairTitle">Connecta la micro:bit</h2>
+  <div id="pairTabs" role="group" aria-label="Pas de connexió">
+    <button id="goPair">1 · Vincula</button>
+    <button id="goCheck">2 · Connecta</button>
+  </div>
+  <div id="pairStatus" role="status" aria-live="polite"></div>
+  <section id="pairSteps">
+    <div class="pairExample">
+      <div id="barPattern" class="bitDisplay" aria-hidden="true"></div>
+      <div><h3>Busca les barres</h3><span>Cada placa té el seu patró de llums.</span></div>
+      <div id="pairVoice"></div>
+    </div>
+    <ol>
+      <li>Amb el robot aturat, mantén premuts <b>A i B</b>. Prem i deixa anar el botó <b>RESET</b> del darrere. Quan vegis el símbol de Bluetooth, deixa anar A i B.</li>
+      <li>Amb les barres enceses, prem <b>Vincula la placa</b>, tria la teva <b>BBC micro:bit</b> i accepta la petició si apareix.</li>
+    </ol>
+    <button id="pairBoard" class="primary"><i data-icon="bluetooth"></i>Vincula la placa</button>
+    <button id="skipPair" class="quiet">Ja està vinculada<i data-icon="next"></i></button>
+  </section>
+  <section id="checkSteps" hidden>
+    <div class="pairExample">
+      <div id="tickPattern" class="bitDisplay" aria-hidden="true"></div>
+      <div><h3>Espera que el tic s’apagui</h3><span>Pot trigar uns 15 segons. Si no veus el tic i la placa ja està vinculada, pots connectar directament.</span></div>
+      <div id="checkVoice"></div>
+    </div>
+    <p>Si encara hi ha barres, acaba el pas <b>1 · Vincula</b>. Si ja l’has vinculada i el patró no marxa, prem <b>RESET una vegada</b>, sense A ni B.</p>
+    <p id="chosenBoard"></p>
+    <button id="checkBoard" class="primary"><i data-icon="bluetooth"></i><span>Comprova la connexió</span></button>
+    <button id="otherBoard" class="quiet" hidden>Tria una altra placa</button>
+  </section>
+  <section id="pairReady" class="box" hidden>
+    <h3><i data-icon="check"></i> Connexió preparada</h3>
+    <p id="readyBoard"></p>
+    <p>UART ja està disponible. La prova no ha enviat cap ordre al robot.</p>
+    <button class="primary" id="pairDone"></button>
+    <button class="outline" id="pairHeart">Obre la prova del cor</button>
+  </section>
+  <div id="pairHints">
+    <p>Reiniciar la placa conserva el receptor. Després hauràs de tornar a enviar els blocs.</p>
+    <details id="pairMore">
+      <summary>Si encara no connecta</summary>
+      <p>Tanca altres pestanyes i aplicacions connectades al robot. Revisa que la placa tingui el receptor BlaiBot i que el Bluetooth estigui activat.</p>
+      <p id="systemPair"></p>
+      <p>El botó «Vincula» fa una lectura perquè el sistema pugui demanar permís. «Connecta» comprova el canal que fa servir BlaiBot per enviar ordres i rebre respostes.</p>
+    </details>
+  </div>
 </dialog>
 <dialog id="robot" aria-labelledby="robotTitle">
   <button class="close" aria-label="Tanca" data-close><i data-icon="close"></i></button>
@@ -248,6 +300,7 @@
     <button class="outline" id="linkBoard">Connecta</button>
   </div>
   <p id="connectProblem" role="status"></p>
+  <button class="link" id="pairing" aria-haspopup="dialog" hidden>Primera connexió o error de Bluetooth?</button>
   <section class="box" id="btHelp" hidden>
     <div class="guideHead"><h3 id="helpHeading"></h3><div id="connectVoice"></div></div>
     <ol id="appleSteps" hidden>
@@ -287,9 +340,6 @@
     <textarea rows="3" id="pastedBlocks" maxlength="8192" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
     <button class="outline" id="previewBlocks">Obre una còpia temporal</button>
     <p id="pasteResult" role="status"></p>
-  </details>
-  <details id="pairing"><summary>Com puc vincular la placa?</summary>
-    <p>Amb el receptor instal·lat, mantén A i B premuts, prem RESET un moment i deixa anar A i B quan vegis el símbol de Bluetooth. Segueix la petició de vinculació i torna al mode normal. Si no surt a la llista, acosta la placa i comprova els permisos de Bluetooth. Després d’apagar-la cal reenviar els blocs.</p>
   </details>
   <p id="usbOnComputer" hidden>La primera instal·lació del receptor BlaiBot v4.1 es fa per USB des d’un ordinador.</p>
   <div id="prepareRobot">
@@ -409,5 +459,5 @@
   <input id="slider" type="range" aria-label="Tria el valor"><span id="help" role="status"></span>
   <div><button type="button" class="outline" id="cancel">Cancel·la</button><button class="primary" id="accept">Fet</button></div>
 </form></dialog>
-<script src="app.js"></script>
+<script src="app.js?v=4.3.1"></script>
 </body></html>

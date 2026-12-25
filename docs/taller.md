@@ -103,6 +103,7 @@ Els canals i els fars són llistes tancades. El carregador rebutja un programa d
 
 ## Navegadors
 
+- **Chromebook** — Obre l’[assistent de vinculació](https://borborborja.github.io/blaibot/#vincula) a Chrome. Si veus les barres, vincula la placa. Quan s’apagui el tic, comprova la connexió en mode normal. Consulta la [guia de Bluetooth i UART](connexio.md).
 - **iPad i iPhone** — [Chrome no ofereix Web Bluetooth en aquests dispositius](https://support.google.com/chrome/answer/6362090?co=GENIE.Platform%3DiOS&hl=ca). Pots utilitzar el simulador o [passar els blocs a un altre navegador](ipad.md).
 
 - **Mac** — Prova primer Chrome actual, amb permís Bluetooth a Privadesa i seguretat. Safari i Firefox no són l’objectiu d’aquest prototip.

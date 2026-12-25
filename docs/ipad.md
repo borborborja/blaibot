@@ -11,7 +11,7 @@
 3. Per provar la connexió amb la micro:bit ja preparada, obre la prova del cor, aixeca les rodes i prem **Envia al robot**. Tria la teva **BBC micro:bit**. Espera **Enviat** i prem **A** a la placa. S’hi ha de dibuixar un cor.
 4. Si vols conduir, obre **Comandament → Robot real**. Per seguir un programa pas a pas, tria **En directe → Bloc a bloc** al costat dels blocs. Si no et funciona Bluefy, prova Chrome en un ordinador compatible o en un dispositiu Android.
 
-Per deixar lliure la placa, prem **Connectat → Desconnecta**. Si no apareix, comprova la bateria i els permisos, tanca les altres connexions i revisa la [vinculació de la micro:bit](https://support.microbit.org/support/solutions/articles/19000051025). Torna al mode normal del receptor abans d’enviar el programa. L’aplicació de micro:bit per a iOS serveix per a [projectes de MakeCode](https://support.microbit.org/support/solutions/articles/19000117215-micro-bit-ios-app-connect-and-send-programs). Enviar-hi un altre HEX substituiria el receptor de BlaiBot.
+Si apareix un avís d’UART, consulta la [guia de vinculació i connexió](connexio.md). Per deixar lliure la placa, prem **Connectat → Desconnecta**. Si no apareix, comprova la bateria i els permisos, tanca les altres connexions i revisa la [vinculació de la micro:bit](https://support.microbit.org/support/solutions/articles/19000051025). Torna al mode normal del receptor abans d’enviar el programa. L’aplicació de micro:bit per a iOS serveix per a [projectes de MakeCode](https://support.microbit.org/support/solutions/articles/19000117215-micro-bit-ios-app-connect-and-send-programs). Enviar-hi un altre HEX substituiria el receptor de BlaiBot.
 
 ## Ja tinc els blocs a Chrome
 

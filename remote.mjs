@@ -1,4 +1,5 @@
 import {board,connection,connectionError} from './ble.mjs'
+import {pairingHelp} from './pairing.mjs'
 import {motion} from './live.mjs'
 import {advance,centre,scan,control,direction,holdLimit} from './steering.mjs'
 import {speaker,silence} from './voice.mjs'
@@ -263,6 +264,7 @@ export function setupRemote(openRobot){
     if(!connection().available){openRobot();return}
     silence()
     text('armError','')
+    $('armHelp').hidden=true
     $('armConfirm').querySelector('span').textContent=board.connected?'Activa el comandament':'Connecta el robot'
     dialog.showModal()
   }
@@ -271,15 +273,22 @@ export function setupRemote(openRobot){
     connecting=true
     const run=sequence
     $('armConfirm').disabled=true
+    $('armHelp').hidden=true
+    let selected
     text('armError',board.connected?'':'Tria la teva BBC micro:bit.')
     try{
-      await board.connect()
+      await board.connect({onChoose:device=>{selected=device}})
       if(run!==sequence||!visible||!dialog.open||document.hidden){board.disconnect();return}
       dialog.close()
       mode(true)
       message('')
     }catch(error){
       text('armError',connectionError(error,true))
+      $('armHelp').hidden=!error.stage
+      $('armHelp').onclick=()=>{
+        dialog.close()
+        pairingHelp(error,selected)
+      }
     }finally{connecting=false;$('armConfirm').disabled=false}
   }
   return {

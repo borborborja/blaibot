@@ -4,6 +4,8 @@ Aprèn a programar en català amb un robot de blocs. **Pots fer deu tutorials am
 
 **[Obre BlaiBot](https://borborborja.github.io/blaibot/)** · **[Obre el comandament](https://borborborja.github.io/blaibot/#comandament)** · [Descarrega BlaiBot.html](https://github.com/borborborja/blaibot/releases/latest/download/BlaiBot.html) · [iPad i Bluetooth](docs/ipad.md) · [Aprendre en família](docs/aprendre.md) · [Guia del robot](docs/taller.md) · [Mode en directe](docs/directe.md) · [Docker](#docker)
 
+**Primera connexió o error UART?** Obre l’[assistent de vinculació](https://borborborja.github.io/blaibot/#vincula) si la placa mostra barres. Si ja està vinculada, espera que desaparegui el tic i [comprova la connexió](https://borborborja.github.io/blaibot/#connecta). La [guia de Bluetooth](docs/connexio.md) explica els passos al Chromebook. Si ja tens instal·lat el receptor v4.1, conserva’l.
+
 ## Condueix amb el comandament
 
 Obre **Comandament** i mantén premuda una fletxa. Deixa-la anar per aturar. Pots regular la velocitat, fer corbes, encendre els fars, tocar el clàxon i mesurar la distància amb el sonar. Comences al **Simulador**. Per conduir el Cutebot, tria **Robot real**. El programa del botó A es conserva.
@@ -89,7 +91,7 @@ En directe, el robot aplica el moviment durant les esperes i les notes i para en
 
 ## Web amb HTTPS
 
-La [web pública](https://borborborja.github.io/blaibot/) s’actualitza amb el [flux de GitHub Pages](.github/workflows/pages.yml) a cada pujada a `main`. El procés construeix l’aplicació, valida les veus i el receptor, prova el comandament i la transferència de blocs amb maquinari simulat i publica només `dist/`. Pots obrir directament [la prova del cor](https://borborborja.github.io/blaibot/#cor), [el taller lliure](https://borborborja.github.io/blaibot/#taller) o [el comandament](https://borborborja.github.io/blaibot/#comandament).
+La [web pública](https://borborborja.github.io/blaibot/) s’actualitza amb el [flux de GitHub Pages](.github/workflows/pages.yml) a cada pujada a `main`. El procés construeix l’aplicació, valida les veus i el receptor, prova la vinculació, el comandament i la transferència de blocs amb maquinari simulat i publica només `dist/`. Pots obrir directament [la prova del cor](https://borborborja.github.io/blaibot/#cor), [el taller lliure](https://borborborja.github.io/blaibot/#taller) o [el comandament](https://borborborja.github.io/blaibot/#comandament).
 
 ## Docker
 
@@ -143,6 +145,6 @@ També pots indicar un executable Chromium local amb la variable `CHROME`. Les p
 
 Per recompilar el receptor, executa `sh firmware/build.sh`. El procés comprova les sumes de cada registre Intel HEX. Si canvies el firmware, revisa el binari, actualitza la mida i el SHA-256 de [receiver.mjs](receiver.mjs) i torna a executar les proves. La web rebutja una imatge que no coincideixi amb aquests valors.
 
-**Estat de la v4.3.** Es manté el receptor v4.1. Si el tens instal·lat, no cal tornar a instal·lar-lo. Les proves inclouen el comandament tàctil i amb teclat, les còpies entre navegadors, l’enviament directe, la pausa, les aturades i les dues famílies de protocol I²C amb dispositius simulats. També cobreixen els deu tutorials, els deu projectes i la veu amb i sense connexió. GitHub Actions prova l’arrencada de la imatge en AMD64 i verifica el manifest ARM64. La prova física amb l’iPad, Bluefy i el robot queda pendent. Vegeu la [llista de comprovació](docs/directe.md#primera-prova-física).
+**Estat de la v4.3.1.** Es manté el receptor v4.1. Si el tens instal·lat, no cal tornar a instal·lar-lo. Les proves inclouen el comandament tàctil i amb teclat, les còpies entre navegadors, l’enviament directe, la pausa, les aturades i les dues famílies de protocol I²C amb dispositius simulats. També cobreixen els deu tutorials, els deu projectes i la veu amb i sense connexió. GitHub Actions prova l’arrencada de la imatge en AMD64 i verifica el manifest ARM64. [La prova de vinculació](pairing.check.mjs) fa servir Web Bluetooth amb un adaptador emulat a Chromium. Les proves físiques amb el Chromebook, l’iPad, Bluefy i el robot queden pendents. Vegeu la [llista de comprovació](docs/directe.md#primera-prova-física).
 
 Projecte independent. [Fonts i atribucions](docs/taller.md#fonts-i-atribució) · [Llicències de tercers](web/NOTICE.txt).

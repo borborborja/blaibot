@@ -1,6 +1,8 @@
 import {setupMonitor} from './monitor.mjs'
 import {compile} from './core.mjs'
 import {setupRobot,clearDelivery} from './robot.mjs'
+import {setupPairing,pairingHelp} from './pairing.mjs'
+import {connection} from './ble.mjs'
 import {setupRemote} from './remote.mjs'
 import {decodeBlocks,routePrefix,heartTest} from './transfer.mjs'
 import {editor,openEditor} from './editor.mjs'
@@ -55,6 +57,7 @@ $('logo').innerHTML=brand
 setupUsb()
 
 let project,lesson,state,received,filter=-1,freeSensors=inputs()
+setupPairing()
 const openRobot=setupRobot({level:()=>$('lab').hidden||lesson?null:project?.tier??Number($('level').value)})
 const remote=setupRemote(openRobot)
 setupMonitor(openRobot)
@@ -155,7 +158,15 @@ function route(){
   const name=project?.title||lesson?.title||(library?'Tutorials':received?.token===heartTest?'Prova del cor':received?'Blocs rebuts':free?'Taller lliure':'Projectes de robòtica')
   document.title=name+' · BlaiBot'
   if(library){coach.library();return}
-  if(!inLab){home();return}
+  if(!inLab){
+    home()
+    if(location.hash==='#connecta'||location.hash==='#vincula'){
+      document.title='Connexió · BlaiBot'
+      if(connection().available)pairingHelp()
+      else openRobot()
+    }
+    return
+  }
   for(const id of ['guide','restart','stepProgress','guidedEditor'])$(id).hidden=free
   for(const id of ['freeHelp','freeTools','editor','openTour'])$(id).hidden=!free
   $('labTitle').textContent=name

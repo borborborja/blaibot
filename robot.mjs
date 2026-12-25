@@ -1,4 +1,5 @@
 import {board,connection,connectionError} from './ble.mjs'
+import {pairingHelp} from './pairing.mjs'
 import {compile,upload} from './core.mjs'
 import {editor} from './editor.mjs'
 import {cancelOnEdit} from './simulation.mjs'
@@ -31,7 +32,7 @@ function explain(info){
   buttons(info)
   $('boardPanel').hidden=!available
   $('btHelp').hidden=available
-  $('pairing').hidden=!available
+  $('pairing').hidden=!available||board.connected
   $('prepareRobot').hidden=apple&&!usb
   $('usbOnComputer').hidden=!$('prepareRobot').hidden
   $('appleSteps').hidden=!apple
@@ -120,10 +121,15 @@ function delivery(kind,message,done,total){
 export function setupRobot({level}){
   buttons(connection())
   $('connectVoice').innerHTML=speaker('connexio')
-  let pending=false,showPrecaution=true
+  let pending=false,showPrecaution=true,deliveryIssue
   const connect=$('connectRobot')
   function refresh(event){
     const paired=board.connected
+    $('pairing').hidden=!connection().available||paired
+    if(paired){
+      text('connectProblem','')
+      if(deliveryIssue){clearDelivery();text('btStatus','');deliveryIssue=null}
+    }
     if(!paired)showPrecaution=true
     $('robotTools').classList.toggle('connected',paired)
     connect.querySelector('span').textContent=paired?'Connectat':board.opening?'Connectant…':'Connecta'
@@ -153,21 +159,22 @@ export function setupRobot({level}){
     $('firstConnection').hidden=!info.available||current!==null||remote()
     $('robotActions').hidden=!info.available||current===null
     $('heartTest').hidden=remote()||!$('firstConnection').hidden||location.hash==='#cor'||location.hash===routePrefix+heartTest
-    $('importPanel').open=$('pairing').open=false
+    $('importPanel').open=false
     $('pastedBlocks').value=''
     for(const id of ['pasteResult','btStatus','connectProblem'])text(id,'')
     $('send').disabled=$('fromRobot').disabled=current===null
     if(!modal.open)modal.showModal()
     modal.scrollTop=0
   }
-  $('openRobot').onclick=$('fromFree').onclick=$('deliveryHelp').onclick=open
+  $('openRobot').onclick=$('fromFree').onclick=open
+  $('deliveryHelp').onclick=()=>deliveryIssue?pairingHelp(deliveryIssue):open()
   $('deliveryClose').onclick=clearDelivery
   $('openUsb').addEventListener('click',()=>board.disconnect())
   window.addEventListener('pagehide',()=>{if($('monitor').hidden)board.disconnect()})
   window.addEventListener('hashchange',()=>{if(pending)board.disconnect();clearDelivery()})
   function busy(on){
     pending=on
-    for(const id of ['connectRobot','openRobot','linkBoard','sendNow','send','fromRobot','openUsb','previewBlocks','heartTest','startHeart'])$(id).disabled=on
+    for(const id of ['connectRobot','openRobot','linkBoard','sendNow','send','fromRobot','openUsb','previewBlocks','heartTest','startHeart','pairing'])$(id).disabled=on
     for(const el of document.querySelectorAll('header,main'))el.inert=on
     modal.querySelector('.close').disabled=on
     modal.oncancel=on?e=>e.preventDefault():null
@@ -180,10 +187,14 @@ export function setupRobot({level}){
     busy(true)
     connect.querySelector('span').textContent='Connectant…'
     text('boardState','Tria la teva BBC micro:bit.')
+    let selected
+    const route=location.hash
     try{
-      await board.connect(undefined,()=>text('boardState','Connectant…'))
+      await board.connect({onChoose:device=>{selected=device;text('boardState','Connectant…')}})
       if($('delivery').dataset.state==='error')clearDelivery()
     }catch(error){
+      if(route!==location.hash)return
+      if(error.stage){pairingHelp(error,selected);return}
       if(!modal.open)open()
       text('connectProblem',error.name==='NotFoundError'?'No s’ha triat cap placa. Torna a prémer «Connecta» per buscar-la.':connectionError(error,true))
     }finally{busy(false);refresh()}
@@ -207,6 +218,7 @@ export function setupRobot({level}){
   $('pastedBlocks').oninput=()=>text('pasteResult','')
   $('send').onclick=$('sendNow').onclick=async()=>{
     if(level()===null||pending)return
+    deliveryIssue=null
     if(!connection().available){open();return}
     silence()
     cancelOnEdit()
@@ -233,7 +245,13 @@ export function setupRobot({level}){
         $('deliveryText').append(note)
       }
       text('btStatus','Rebut! '+wheels+extra+'Prem A per començar i B per aturar.')
-    }catch(e){status('error',connectionError(e))}
+    }catch(e){
+      status('error',connectionError(e))
+      if(e.stage&&route===location.hash){
+        deliveryIssue=e
+        if(modal.open)pairingHelp(e)
+      }
+    }
     finally{busy(false);refresh()}
   }
   return open

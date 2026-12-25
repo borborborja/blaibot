@@ -153,7 +153,7 @@ export function compile(ws,source=[],parts=[]) {
 
 export async function upload(code,bluetooth,progress=()=>{}) {
   const session=linkFor(bluetooth)
-  const link=await session.connect(undefined,()=>progress('connecting'))
+  const link=await session.connect({onChoose:()=>progress('connecting')})
   const {device,rx,tx}=link
   let complete=false
   try {
