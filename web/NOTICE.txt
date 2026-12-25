@@ -1,0 +1,22 @@
+BlaiBot v3 · Projecte independent, sense afiliació amb els fabricants.
+
+Scratch Blocks 2.2.27, MIT i Scratch Foundation
+https://github.com/scratchfoundation/scratch-blocks
+Blockly 12.5.1, Google i Raspberry Pi Foundation
+https://github.com/google/blockly
+@blockly/continuous-toolbox i @blockly/field-colour, Blockly contributors
+https://github.com/google/blockly-samples
+Apache License 2.0 (Scratch.txt). Marques de Scratch a TRADEMARK.txt.
+Compilació des del codi TypeScript de Scratch Blocks amb missatges propis
+en català en substitució del paquet de localització general.
+
+Microsoft MakeCode PXT i pxt-microbit 9.1.3 (MIT, PXT.txt)
+https://github.com/microsoft/pxt-microbit
+https://github.com/microsoft/pxt
+El HEX conté el runtime de micro:bit per a la placa. Fonts i llicències:
+https://github.com/lancaster-university/codal-microbit-v2
+https://github.com/lancaster-university/microbit-dal
+
+Protocol I2C i sonar adaptats d'ELECFREAKS pxt-cutebot-pro 2.1.2
+https://github.com/elecfreaks/pxt-cutebot-pro
+Copyright (c) 2022 ELECFREAKS (MIT, ELECFREAKS.txt).

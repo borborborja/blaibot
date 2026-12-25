@@ -1,0 +1,322 @@
+// Cutebot Pro. Protocol I2C basat en ELECFREAKS pxt-cutebot-pro 2.1.2.
+let busError = false
+function sendI2C(data: number[]) {
+    let buf = pins.createBuffer(data.length)
+    for (let i = 0; i < data.length; i++) buf[i] = data[i]
+    if (pins.i2cWriteBuffer(16, buf)!=0) busError=true
+    control.waitMicros(1000)
+}
+sendI2C([153,21,1,0,0,0,136])
+let bootError = busError
+let legacy = pins.i2cReadNumber(16, NumberFormat.UInt8LE) == 1
+function wheels(l: number, r: number) {
+    if (!legacy) {
+        sendI2C([255,249,16,4,2,Math.abs(l),Math.abs(r),(l<0?1:0)+(r<0?2:0)])
+    } else if (l == 0 && r == 0) {
+        sendI2C([153,9,3,0,0,0,136])
+    } else {
+        sendI2C([153,1,1,l>0?1:0,Math.abs(l),0,136])
+        sendI2C([153,1,2,r>0?1:0,Math.abs(r),0,136])
+    }
+}
+function nearWall(cm: number) {
+    pins.setPull(DigitalPin.P8, PinPullMode.PullNone)
+    pins.digitalWritePin(DigitalPin.P8,0)
+    control.waitMicros(2)
+    pins.digitalWritePin(DigitalPin.P8,1)
+    control.waitMicros(10)
+    pins.digitalWritePin(DigitalPin.P8,0)
+    let pulse = pins.pulseIn(DigitalPin.P12,PulseValue.High,25000)
+    return pulse > 0 && pulse * 17 < 960 * cm
+}
+// Channel numbering and bit order follow trackbitChannelState.
+function lineBits() {
+    if (legacy) sendI2C([153,18,0,0,0,0,136])
+    else sendI2C([255,249,96,1,0])
+    let bits = pins.i2cReadNumber(16, NumberFormat.UInt8LE, !legacy)
+    return bits
+}
+function lights(n: number) {
+    // tens: both, left, right. Units: RGB bit mask.
+    let side = Math.floor(n/10)
+    let mask = n%10
+    let r = (mask & 1) ? 255 : 0
+    let g = (mask & 2) ? 255 : 0
+    let b = (mask & 4) ? 255 : 0
+    if (legacy) sendI2C([153,15,3-side,r,g,b,136])
+    else sendI2C([255,249,32,4,side==0?2:side-1,r,g,b])
+}
+// A separate code per channel keeps each instruction three ASCII bytes.
+function wheelValue(side: number, angle: boolean) {
+    if (!legacy) {
+        sendI2C([255,249,160,1,side+(angle?2:0)])
+        if (angle) return pins.i2cReadNumber(16,NumberFormat.Int32LE,false)
+        return pins.i2cReadNumber(16,NumberFormat.UInt8LE,false)
+    }
+    if (!angle) {
+        sendI2C([153,5,side,0,0,0,136])
+        return pins.i2cReadNumber(16,NumberFormat.UInt8LE,false)
+    }
+    sendI2C([153,22,0,0,0,0,136])
+    let raw = 0
+    for (let i=0;i<10;i++) {
+        let v = pins.i2cReadNumber(16,NumberFormat.UInt8LE,false)
+        if (i>=(side-1)*4 && i<side*4) raw=raw*256+v
+        if (i==7+side && v==1) raw=-raw
+    }
+    return Math.floor(raw*360/1428+0.5)
+}
+function zeroWheels() {
+    for (let side=1;side<=2;side++) {
+        if (legacy) sendI2C([153,10,side,0,0,0,136])
+        else sendI2C([255,249,80,1,side-1])
+    }
+}
+let compassReady = false
+let peakSound = 0
+let listenSound = false
+let lastShake = -1000
+input.onGesture(Gesture.Shake,function(){lastShake=input.runningTime()})
+function sense(op:string,n:number):boolean {
+    if (op=="D") return nearWall(n)
+    if (op=="C") return (lineBits() & (1<<(n-1)))!=0
+    if (op=="a") {
+        let peak=Math.max(peakSound,input.soundLevel())
+        peakSound=0
+        return peak*100 >= n*255
+    }
+    if (op=="b") return input.lightLevel()*100 >= n*255
+    if (op=="c") return input.temperature()>=n
+    if (op=="d") return Math.abs(input.rotation(Rotation.Pitch))>=n
+    if (op=="e") return Math.abs(input.rotation(Rotation.Roll))>=n
+    if (op=="f") return input.acceleration(Dimension.Strength)>=n*100
+    if (op=="g") return compassReady && Math.floor(((input.compassHeading()+45)%360)/90)==n
+    if (op=="h") return (lineBits() & 15)==n
+    if (op=="i" || op=="j") return wheelValue(op=="i"?1:2,false)>=n
+    if (op=="k" || op=="l") return Math.abs(wheelValue(op=="k"?1:2,true))>=10*n
+    let gray="mnop".indexOf(op)
+    if (gray>=0) {
+        if (legacy) sendI2C([153,17,gray+1,0,0,0,136])
+        else sendI2C([255,249,96,2,2,gray])
+        return pins.i2cReadNumber(16,NumberFormat.UInt8LE,false)*100>=255*n
+    }
+    if (op=="r") {
+        let value = 0
+        if (legacy) {
+            sendI2C([153,20,0,0,0,0,136])
+            value = pins.i2cReadNumber(16,NumberFormat.UInt8LE,false)
+            sendI2C([153,20,1,0,0,0,136])
+            value += 256*pins.i2cReadNumber(16,NumberFormat.UInt8LE,false)
+        } else {
+            sendI2C([255,249,96,1,1])
+            let data = pins.i2cReadBuffer(16,2)
+            value = data[0]*256+data[1]
+        }
+        return Math.abs(value-3000)>=n*100
+    }
+    if (n==0) return input.buttonIsPressed(Button.A)
+    if (n==1) return input.logoIsPressed()
+    if (n==2) return input.runningTime()-lastShake<500
+    if (n==3) return input.isGesture(Gesture.TiltLeft)
+    if (n==4) return input.isGesture(Gesture.TiltRight)
+    if (n==5) return input.isGesture(Gesture.ScreenUp)
+    return input.isGesture(Gesture.ScreenDown)
+}
+const icons=["0000000000000000000000000","0101011111111110111000100","0000001010000001000101110","0010000110111110011000100","1000101010001000101010001","1111111111111111111111111"]
+function picture(n:number) {
+    for(let i=0;i<25;i++){
+        if (icons[n].charAt(i)=="1") led.plot(i%5,Math.floor(i/5))
+        else led.unplot(i%5,Math.floor(i/5))
+    }
+}
+const notes=[262,294,330,349,392,440,494,523]
+const tests="DCabcdefghijklmnopqr"
+const servos="uvwx"
+// Two onboard WS2812 pixels, separate from the I2C headlights.
+// Use a modest brightness. Pixel order is electrical, not left/right.
+let strip = pins.createBuffer(6)
+function underglow(n:number) {
+    let target=Math.floor(n/10)
+    let rgb=n%10
+    for(let i=0;i<2;i++) {
+        if (target==0 || target==i+1) {
+            strip[3*i]=(rgb&2)?32:0
+            strip[3*i+1]=(rgb&1)?32:0
+            strip[3*i+2]=(rgb&4)?32:0
+        }
+    }
+    light.sendWS2812Buffer(strip,DigitalPin.P15)
+}
+let program = ""
+let incoming = ""
+let receiving = false
+let running = false
+let cancelRun = false
+let started = 0
+// Independent cooperative deadline in addition to each instruction check.
+basic.forever(function () {
+    if (running && !cancelRun && (input.buttonIsPressed(Button.B) || input.runningTime()-started>=30000)) {
+        cancelRun = true
+        wheels(0,0)
+        music.stopAllSounds()
+    }
+    if (running && listenSound && !cancelRun) peakSound=Math.max(peakSound,input.soundLevel())
+    basic.pause(10)
+})
+function valid(s: string) {
+    if (!s.length || s.length % 3 != 0 || s.length > 297) return false
+    let ticks = 0
+    let pending = false
+    for (let i = 0; i < s.length; i+=3) {
+        let op = s.charAt(i)
+        if (("FBLRGHSWIMTJUENPVXQY"+tests+servos).indexOf(op)<0 || "0123456789".indexOf(s.charAt(i+1))<0 || "0123456789".indexOf(s.charAt(i+2))<0) return false
+        let n = parseInt(s.substr(i+1,2))
+        if (pending != (op=="T" || op=="U")) return false
+        pending = tests.indexOf(op)>=0
+        if ("abcdefijklmnopV".indexOf(op)>=0 && n<1) return false
+        if ((op=="d"||op=="e") && n>90) return false
+        if (op=="f" && n>20) return false
+        if (op=="g" && n>3) return false
+        if (op=="h" && n>15) return false
+        if (op=="r" && (n<1 || n>30)) return false
+        if (op=="q" && n>6) return false
+        if (op=="E" && n>5) return false
+        if (op=="P" && (n>44 || n%10>4)) return false
+        if (op=="Q" && n>7) return false
+        if (op=="X" && n!=0) return false
+        if (servos.indexOf(op)>=0 && n>90) return false
+        if (op=="N") {
+            if (n>7) return false
+            ticks+=2
+            if (ticks>290) return false
+        }
+        if ("FBLRGH".indexOf(op)>=0 && (n<1 || n>60)) return false
+        if (op=="S" && n!=0) return false
+        if ((op=="M" || op=="Y") && (n>27 || n%10>7)) return false
+        if (op=="D" && n<2) return false
+        if (op=="C" && (n<1 || n>4)) return false
+        if (op=="W") {
+            ticks += n
+            if (n<1 || ticks>290) return false
+        }
+        if ("ITJU".indexOf(op)>=0) {
+            let end = i+3+n*3
+            if (n<1 || end>s.length || (end<s.length && "TU".indexOf(s.charAt(end))>=0)) return false
+        }
+    }
+    if (pending) return false
+    return true
+}
+wheels(0,0)
+music.setBuiltInSpeakerEnabled(true)
+pins.setAudioPinEnabled(false)
+music.setVolume(90)
+// Prime the LED light sensor before a program asks for its first value.
+input.lightLevel()
+bluetooth.startUartService()
+bluetooth.onBluetoothDisconnected(function () {
+    receiving = false
+    incoming = ""
+})
+// Each fragment is echoed before the sender can commit the program.
+bluetooth.onUartDataReceived("\n",function () {
+    let line = bluetooth.uartReadUntil("\n")
+    if (running && line == "BEGIN3") {
+        bluetooth.uartWriteString("BUSY\n")
+        return
+    }
+    let ok = false
+    if (!running) {
+        if (line == "BEGIN3") {
+            receiving = true
+            incoming = ""
+            ok = true
+        } else if (receiving && line.length>1 && line.length<=16 && line.charAt(0) == "+" && incoming.length+line.length<=298) {
+            incoming += line.substr(1,line.length-1)
+            ok = true
+        } else if (receiving && line == "END"+incoming.length && valid(incoming)) {
+            program = incoming
+            receiving = false
+            ok = true
+            led.plot(2,2)
+        }
+    }
+    bluetooth.uartWriteString(ok ? line+"\n" : "ERR\n")
+})
+input.onButtonPressed(Button.B,function () {
+    cancelRun = true
+    wheels(0,0)
+    music.stopAllSounds()
+})
+input.onButtonPressed(Button.A,function () {
+    if (receiving || running || !program.length) return
+    if (bootError) {
+        wheels(0,0)
+        picture(4)
+        return
+    }
+    busError = false
+    peakSound = 0
+    listenSound = program.indexOf("a")>=0
+    started = input.runningTime()
+    running = true
+    cancelRun = false
+    if (program.indexOf("g")>=0 && !compassReady) {
+        wheels(0,0)
+        input.calibrateCompass()
+        compassReady = true
+        running = false
+        return
+    }
+    picture(0)
+    music.setVolume(90)
+    let test = false
+    let startTime = started
+    for (let i=0; i<program.length; i+=3) {
+        if (busError || cancelRun || input.buttonIsPressed(Button.B) || input.runningTime()-startTime>=30000) break
+        let op = program.charAt(i)
+        let n = parseInt(program.substr(i+1,2))
+        if (op=="F") wheels(n,n)
+        if (op=="B") wheels(-n,-n)
+        if (op=="L") wheels(-n,n)
+        if (op=="R") wheels(n,-n)
+        if (op=="S") wheels(0,0)
+        if (op=="G") wheels(Math.max(1,Math.floor(n/2)),n)
+        if (op=="H") wheels(n,Math.max(1,Math.floor(n/2)))
+        if (op=="M") lights(n)
+        if (op=="Y") underglow(n)
+        if (tests.indexOf(op)>=0) test=sense(op,n)
+        if (op=="X") zeroWheels()
+        if (op=="Q") lights(n)
+        if (op=="E") picture(n)
+        if (op=="P") led.plot(Math.floor(n/10),n%10)
+        if (op=="V") music.setVolume(Math.floor(n*2.55))
+        let port=servos.indexOf(op)+1
+        if (port>0) {
+            if (legacy) sendI2C([153,13,port,n*2,0,0,136])
+            else sendI2C([255,249,64,2,port,n*2])
+        }
+        if (op=="I" && !nearWall(20)) i+=3*n
+        if (op=="J" || (op=="T" && !test) || (op=="U" && test)) i+=3*n
+        if (op=="W" || op=="N") {
+            if (op=="N") {
+                music.ringTone(notes[n])
+                n=2
+            }
+            let until = input.runningTime()+n*100
+            while (!cancelRun && !input.buttonIsPressed(Button.B) && input.runningTime()<until && input.runningTime()-startTime<30000) basic.pause(15)
+            if (op=="N") {
+                music.stopAllSounds()
+                peakSound=0
+            }
+        }
+        basic.pause(5)
+    }
+    wheels(0,0)
+    music.stopAllSounds()
+    if (busError) {
+        wheels(0,0)
+        picture(4)
+    }
+    running = false
+})

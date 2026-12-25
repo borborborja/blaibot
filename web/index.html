@@ -1,0 +1,66 @@
+<!doctype html><html lang="ca"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BlaiBot · Taller de robots</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172856;background:#eff3ff;font:16px system-ui;display:flex;flex-direction:column;height:100dvh}
+header,footer{display:flex;align-items:center;gap:10px;padding:12px 20px;flex-wrap:wrap}
+header{background:#192858;color:white}strong{font-size:24px;margin-right:auto}button,a{font:inherit;font-weight:650;cursor:pointer}
+button{color:#192858;background:white;border:none;border-radius:12px;padding:11px 16px}
+#test{background:#70ecc8}#send{background:#ffcf56}button:disabled{opacity:.6}
+main{flex:1;display:grid;grid-template-columns:1fr 290px;min-height:0}
+#editor{min-width:0;min-height:0;position:relative}aside{padding:18px;overflow:auto}
+h2{font-size:18px;margin:6px 0 14px}p{line-height:1.55}a{color:#3549bc}
+.track{border-radius:18px;display:grid;place-items:center;height:170px;background:repeating-linear-gradient(45deg,#d4e4ff 0 12px,#dceaff 12px 24px);margin-bottom:12px}
+#car{background:#ffbd27;border:3px solid #192858;box-shadow:0 6px #192858,0 -6px #192858;border-radius:10px;padding:3px 4px 3px 18px;font-weight:bold}
+footer{background:white;border-top:1px solid #ddd;font-weight:600;min-height:56px}
+@media(max-width:800px){main{grid-template-columns:1fr;grid-template-rows:1fr auto}header,footer{padding:7px;gap:6px;font-size:14px}button{padding:8px}strong{font-size:18px}aside{display:flex;align-items:center;justify-content:space-around;gap:8px;font-size:13px;padding:5px}aside h2,aside p{display:none}.track{height:74px;width:180px;overflow:hidden;flex-shrink:0;margin:0}#car{scale:.54}#editor{min-height:240px}}@media(max-width:540px){#editor{zoom:.74}}
+#car{position:relative}#car i{position:absolute;right:-7px;width:13px;height:13px;border:2px solid #172856;border-radius:50%;background:#26334e}#left{top:-3px}#right{bottom:-3px}
+.inputs{display:grid;gap:10px}.inputs input[type=range]{display:block;width:100%}.inputs label{cursor:pointer}
+dialog{border:0;border-radius:20px;max-width:94vw;color:#192858;padding:24px}dialog::backdrop{background:#13234b99}
+#choose{display:grid;gap:12px}#entry{font:700 25px system-ui;width:100%;text-align:center;padding:8px;border:2px solid #465d9d;border-radius:12px}
+#entry[aria-invalid=true]{background:#fff2ee;border-color:#c32800}#entry[aria-invalid=true]~#help{color:#a12100}
+#accept{background:#70ecc8}#slider{width:100%}#help{min-height:26px}
+@media(max-width:800px){.track{width:36%;margin:0}.inputs{gap:3px}.inputs input{margin:2px}.inputs label{white-space:nowrap}}
+select{font:inherit;font-weight:700;color:#182854;background:#fff;border:0;padding:11px 7px;border-radius:10px;max-width:150px}
+#level{background:#c8cdff}#halt{color:#bd2940}
+#outside:not(:empty){background:#fff2b3;padding:5px 10px;font-size:13px;max-height:45px;overflow:auto}
+#matrix{display:grid;grid-template-columns:repeat(5,1fr);background:#192858;padding:5px;gap:3px;border-radius:7px;width:60px;height:60px}
+#matrix i{background:#445584;border-radius:3px}#matrix .on{background:#ff5059;box-shadow:0 0 3px #ff4040}
+.outputs{display:flex;gap:5px;align-items:center;justify-content:space-between;margin-bottom:12px}#simulate,#closeSim{background:#ccdaff}
+#closeSim{float:right;position:sticky;top:0}#sliders,#gestures{display:grid;grid-template-columns:repeat(2,minmax(100px,1fr));gap:10px;margin-top:20px}#sliders input{display:block;width:100%}
+#sensors{max-height:85dvh;width:530px}#sensors output{color:#503abd;font-weight:bold}
+@media(max-width:920px){header{gap:5px;padding:6px}select,button{padding:7px;font-size:14px}#examples{max-width:105px}}
+@media(max-width:800px){aside{flex-wrap:wrap}.outputs{flex-direction:column;margin:0;gap:2px}.track{width:28%;height:94px}#matrix{width:45px;height:45px}#effect{font-size:11px}.inputs{font-size:12px;max-width:47%}#simulate{padding:5px}header{justify-content:center}}
+@media(max-width:390px){header,header select,header button{font-size:12px}.track{width:24%}#sliders{font-size:13px}}
+#car b{position:absolute;left:3px;width:9px;height:9px;border:1px solid #fff;background:#26334e;border-radius:50%}#under1{top:3px}#under2{bottom:3px}
+</style>
+<header><strong>⚙ BlaiBot</strong>
+<select id="level" aria-label="Nivell"><option value="0">Principiant</option><option value="1">Mitjà</option><option value="2">Avançat</option></select>
+<select id="examples" aria-label="Exemples"><option value="">Exemples</option><option value="walk">Primer viatge</option><option value="lights">Llums i so</option><option value="clap">Palmada</option><option value="line">Pista de línia</option><option value="obstacle">Obstacle</option><option value="wheel">Una volta</option></select>
+<button id="undo">Desfés</button><button id="test">▶ Prova</button><button id="halt" aria-label="Atura la simulació">■</button><button id="send">Enviar per Bluetooth</button></header>
+<div id="outside" role="status"></div>
+<main><div id="editor"></div><aside>
+<h2>Pista de proves</h2><div class="track"><div id="car"><b id="under1"></b><b id="under2"></b><i id="left"></i>▶<i id="right"></i></div></div>
+<div class="outputs"><div id="matrix" aria-label="Matriu de LED"></div><output id="effect"></output><button id="simulate">Simula</button></div>
+<div class="inputs">
+<label>Sonar · <output id="cm">Sense eco</output><input type="range" min="2" max="100" value="100" id="distance"></label>
+<div>Línia
+<label><input type="checkbox" id="ch1">1</label>
+<label><input type="checkbox" id="ch2">2</label>
+<label><input type="checkbox" id="ch3">3</label>
+<label><input type="checkbox" id="ch4">4</label>
+</div>
+<a title="Si tens la v1 o la v2, actualitza per USB abans d’enviar" href="BlaiBot.hex" download>Receptor v3 USB ↓</a>
+</div>
+<p>Arrossega els blocs i encaixa’ls sota el groc. Toca els números per canviar-los.</p>
+<p>El motor continua en marxa durant les esperes. Prova una velocitat de l’1 al 60 %.</p>
+<p><b>A</b> inicia el programa al robot.<br><b>B</b> atura els motors.</p>
+
+</aside></main><footer id="status" role="status">Prem Prova i mira com avança el robot durant un segon.</footer>
+<dialog id="sensors"><button id="closeSim">Fet</button><h2>Sensors simulats</h2>
+<div id="sliders"></div><div id="gestures"></div></dialog>
+<dialog id="numberDialog"><form id="choose">
+<label for="entry" id="range"></label><input id="entry" autocomplete="off" maxlength="12" aria-describedby="help">
+<input id="slider" type="range" aria-label="Tria el valor"><span id="help" role="status"></span>
+<div><button type="button" id="cancel">Cancel·la</button><button id="accept">Fet</button></div>
+</form></dialog>
+<script src="app.js"></script></html>

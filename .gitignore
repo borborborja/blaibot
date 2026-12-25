@@ -1,0 +1,12 @@
+node_modules/
+dist/
+firmware/built/
+firmware/pxt_modules/
+*.log
+*.part
+screen*.png
+demo*.png
+.env*
+.DS_Store
+firmware/tsconfig.json
+advanced*.png

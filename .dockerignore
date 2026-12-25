@@ -1,0 +1,8 @@
+*
+!web/
+!web/**
+!package*.json
+!app.mjs
+!core.mjs
+!build.sh
+!ca.mjs

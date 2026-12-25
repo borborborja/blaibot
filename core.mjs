@@ -1,0 +1,166 @@
+// Each row describes a block, its palette tier and the opcode understood by the receiver.
+export const specs={
+  flash:[0,'Q','fars %1',['vermell','verd','blau','groc','lila','cian','blanc','apagat']],
+  face:[0,'E','pantalla %1',['buida','cor','somriu','fletxa','creu','plena']],
+  note:[0,'N','toca %1',['do','re','mi','fa','sol','la','si','do agut']],
+  volume:[1,'V','volum %1 %%','PCT',35],
+  hear:[1,'a','so ≥ %1 %%?','PCT',50],
+  bright:[1,'b','llum ≥ %1 %%?','PCT',40],
+  touch:[1,'q','%1?',['A premut','logo tocat','sacsejada','a l’esquerra','a la dreta','cara amunt','cara avall']],
+  heat:[2,'c','placa ≥ %1 °C?','TEMP',25],
+  pitch:[2,'d','capcineig ≥ %1 °?','TILT',25],
+  roll:[2,'e','inclinació lateral ≥ %1 °?','TILT',25],
+  strength:[2,'f','acceleració ≥ %1 g?','FORCE',1.5],
+  heading:[2,'g','rumb %1?',['nord','est','sud','oest']],
+  pattern:[2,'h','línia 1234 %1?',Array.from({length:16},(_,i)=>[1,2,4,8].map(m=>i&m?'●':'○').join(''))],
+  offset:[2,'r','desviació ≥ %1 × 100?','OFFSET',5],
+  zero:[2,'X','posa els girs a zero'],
+  pixel:[2,'P','punt x %1 y %2','X',2],
+  ...Object.fromEntries(['esq.','dreta'].flatMap((label,i)=>[
+    ['speed'+i,[2,'ij'[i],'roda '+label+' ≥ %1 cm/s?','SPEED',15]],
+    ['angle'+i,[2,'kl'[i],'gir '+label+' ≥ %1 × 10°?','TURN',36]]
+  ])),
+  ...Object.fromEntries([0,1,2,3].flatMap(i=>[
+    ['gray'+i,[2,'mnop'[i],'gris '+(i+1)+' ≥ %1 %%?','PCT',50]],
+    ['servo'+i,[2,'uvwx'[i],'servo S'+(i+1)+' a %1 × 2°','SERVO',45]]
+  ]))
+}
+export const isSensor=op=>/^[a-r]$/.test(op)
+export const icons=['0000000000000000000000000','0101011111111110111000100','0000001010000001000101110','0010000110111110011000100','1000101010001000101010001','1111111111111111111111111']
+export const limits={
+  OFFSET:[1,30,1,'Desviació absoluta × 100'],PCT:[1,99,1,'Percentatge'],TEMP:[1,99,1,'Graus de placa'],TILT:[1,90,1,'Inclinació absoluta'],
+  FORCE:[0.1,2,10,'Acceleració (g)'],SPEED:[1,99,1,'Velocitat (cm/s)'],TURN:[1,99,1,'Desenes de graus'],
+  SERVO:[0,90,1,'Parells de graus (× 2)'],X:[0,4,1,'Columna'],Y:[0,4,1,'Fila'],
+  POWER:[1,60,1,'Velocitat (%)'],
+  DURATION:[0.1,9.9,10,'Espera (segons)'],
+  TIMES:[1,10,1,'Repeticions'],
+  CM:[2,99,1,'Distància (cm)']
+}
+export function validNumber(name,raw) {
+  const [min,max,scale]=limits[name]
+  const value=String(raw).trim().replace(',','.')
+  if(!/^\d+(?:\.\d+)?$/.test(value))return null
+  const n=Number(value)
+  return n>=min&&n<=max&&Number.isInteger(n*scale)?n:null
+}
+export function hint(name){
+  const [min,max,scale,title]=limits[name]
+  return title+' · '+min+' – '+max+(scale===1?' · nombres enters':' · passos de 0,1')
+}
+export function compile(ws) {
+  function fail(msg) { throw Error(msg) }
+  const roots = ws.getTopBlocks(false)
+  if (roots.length !== 1 || roots[0].type !== 'go') fail('Uneix tots els blocs sota un únic inici amb A.')
+  function seq(block, depth=0) {
+    if (!block) fail('Afegeix blocs dins de cada inici, repeteix o si.')
+    if (depth>8) fail('Hi ha massa blocs encaixats.')
+    let code = ''
+    for(let b=block; b; b=b.getNextBlock()) {
+      const field = name=>b.getInputTargetBlock(name)
+      function num(name,owner=b) {
+        const v=owner.getInputTargetBlock(name)
+        const n=validNumber(name,v?.getFieldValue('NUM'))
+        if(v?.type!=='num_'+name||n===null)fail(hint(name))
+        return n*limits[name][2]
+      }
+      function choice(owner,key,max){
+        const raw=owner.getFieldValue(key)
+        if(!/^[0-9]$/.test(raw)||Number(raw)>max)fail('Tria una opció de la llista.')
+        return Number(raw)
+      }
+      const arg=n=>String(n).padStart(2,'0')
+      function instruction(owner,spec){
+        const [,op,,key]=spec
+        if(!key)return op+'00'
+        if(op==='P')return op+num('X',owner)+num('Y',owner)
+        if(Array.isArray(key)){
+          const raw=owner.getFieldValue('OPTION')
+          if(!/^(0|[1-9][0-9]?)$/.test(raw)||Number(raw)>=key.length)fail('Tria una opció vàlida.')
+          return op+arg(op==='Q'?[1,2,4,3,5,6,7,0][raw]:Number(raw))
+        }
+        return op+arg(num(key,owner))
+      }
+      switch(b.type){
+        case 'F': case 'B': case 'L': case 'R': case 'G': case 'H': code+=b.type+arg(num('POWER')); break
+        case 'effect': code+=['M11M24W02M14M21W02Q00','Q01W02Q02W02Q04W02Q00','Q07W01Q00W01Q07W01Q00'][choice(b,'STYLE',2)];break
+        case 'signal': code+=['N00N04N02N07','N05W01N02N03N00'][choice(b,'STYLE',1)];break
+        case 'S': code+='S00'; break
+        case 'control_wait': code+='W'+arg(num('DURATION')); break
+        case 'control_repeat': code+=seq(field('SUBSTACK'),depth+1).repeat(num('TIMES')); break
+        case 'under': code+='Y'+choice(b,'SIDE',2)+choice(b,'RGB',7);break
+        case 'lights': code+='M'+choice(b,'SIDE',2)+choice(b,'RGB',7); break
+        case 'control_if_else':
+        case 'control_if': {
+          let sensor=field('CONDITION')
+          const invert=sensor?.type==='negate'
+          if(invert)sensor=sensor.getInputTargetBlock('BOOL')
+          let prefix
+          if(sensor?.type==='near')prefix=invert?'D20T':'I'
+          else if(Object.hasOwn(specs,sensor?.type)&&isSensor(specs[sensor.type][1]))prefix=instruction(sensor,specs[sensor.type])+'T'
+          else if(sensor?.type==='sonar')prefix='D'+arg(num('CM',sensor))+'T'
+          else if(sensor?.type==='line'){
+            const ch=choice(sensor,'CHANNEL',4)
+            if(!ch)fail('Tria un canal de l’1 al 4.')
+            prefix='C'+arg(ch)+'T'
+          } else fail('Encaixa el sensor al forat del si.')
+          if(invert)prefix=prefix.slice(0,-1)+'U'
+          const body=seq(field('SUBSTACK'),depth+1)
+          const other=b.type==='control_if_else'?seq(field('SUBSTACK2'),depth+1):''
+          code+=prefix+arg(body.length/3+(other?1:0))+body+(other?'J'+arg(other.length/3)+other:'')
+          break
+        }
+        default:
+          if(!Object.hasOwn(specs,b.type)||isSensor(specs[b.type][1]))fail('Aquest bloc no es pot enviar.')
+          code+=instruction(b,specs[b.type])
+      }
+      if(code.length>297) fail('Redueix el programa a 99 ordres comptant les repeticions.')
+    }
+    return code
+  }
+  const code=seq(roots[0].getNextBlock())
+  const ticks=code.match(/[WN]../g)?.reduce((sum,s)=>sum+(s[0]==='N'?2:Number(s.slice(1))),0) || 0
+  if(ticks>290) fail('Redueix les esperes i notes a 29 segons en total.')
+  return code
+}
+
+export const service='6e400001-b5a3-f393-e0a9-e50e24dcca9e'
+export async function upload(code, bluetooth) {
+  const device=await bluetooth.requestDevice({filters:[{namePrefix:'BBC micro:bit'},{services:[service]}],optionalServices:[service]})
+  let tx,listen
+  try {
+    const server=await device.gatt.connect()
+    const uart=await server.getPrimaryService(service)
+    const chars=await uart.getCharacteristics()
+    const rx=chars.find(c=>c.properties.write||c.properties.writeWithoutResponse)
+    tx=chars.find(c=>c.properties.indicate||c.properties.notify)
+    if(!rx||!tx) throw Error('Falta el servei UART. Instal·la el receptor.')
+    await tx.startNotifications()
+    for(const line of ['BEGIN3',...code.match(/.{1,15}/g).map(s=>'+'+s),'END'+code.length]) {
+      let timer
+      try {
+        await new Promise((resolve,reject)=>{
+          let data='',sent=false,confirmed=false
+          timer=setTimeout(()=>reject(Error('Sense confirmació. Torna a enviar el programa.')),5000)
+          listen=e=>{
+            data+=new TextDecoder().decode(e.target.value)
+            if(!data.includes('\n'))return
+            if(data!==line+'\n'){
+              const reason=data==='BUSY\n'?'El robot està en marxa. Prem B i torna-ho a provar.':line==='BEGIN3'?'Receptor antic o incompatible. Descarrega el receptor v3 i instal·la’l per USB.':'El robot no ha confirmat el programa. Torna-ho a provar.'
+              reject(Error(reason))
+              return
+            }
+            confirmed=true
+            if(sent)resolve()
+          }
+          tx.addEventListener('characteristicvaluechanged',listen)
+          const bytes=new TextEncoder().encode(line+'\n')
+          const write=rx.properties.write?rx.writeValueWithResponse(bytes):rx.writeValueWithoutResponse(bytes)
+          write.then(()=>{sent=true;if(confirmed)resolve()},reject)
+        })
+      } finally {
+        clearTimeout(timer)
+        tx.removeEventListener('characteristicvaluechanged',listen)
+      }
+    }
+  } finally { if(device.gatt.connected) device.gatt.disconnect() }
+}

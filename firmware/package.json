@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "pxt": "0.5.1",
+    "pxt-microbit": "9.1.3"
+  }
+}
