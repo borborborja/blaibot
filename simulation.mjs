@@ -36,7 +36,9 @@ function sense(op,n){
  return reading>=('kl'.includes(op)?10*n:n)
 }
 const dots=Array.from({length:25},()=> $('matrix').appendChild(document.createElement('i')))
-function showIcon(n){dots.forEach((d,i)=>d.classList.toggle('on',icons[n][i]==='1'))}
+function showIcon(n){
+ $('matrix').setAttribute('aria-label','Pantalla · '+specs.face[3][n])
+ dots.forEach((d,i)=>d.classList.toggle('on',icons[n][i]==='1'))}
 let audio,voice,volume=.35
 function stopTone(){
  if(voice){voice.stop();voice=null}
@@ -58,8 +60,15 @@ function playNote(n){
 let run=0
 
 let running=false
+let highlighted
+function highlightNext(block){
+ highlighted?.getSvgRoot()?.classList.remove('litBlock')
+ highlighted=block
+ block?.getSvgRoot()?.classList.add('litBlock')
+}
 export function stop(){
  ++run
+ highlightNext()
  running=false
  stopTone()
  $('stage').classList.remove('running')
@@ -123,7 +132,8 @@ export async function simulate(ws,completed,failed){
  $('effect').textContent=''
  const start=performance.now()
  try {
-   const code=compile(ws)
+   const source=[]
+   const code=compile(ws,source)
    let test=false,x=0,y=0,a=0,op='S',p=0
 
    function paint(){
@@ -136,6 +146,7 @@ export async function simulate(ws,completed,failed){
      const cmd=code[i]
      let n=Number(code.slice(i+1,i+3))
      if(run!==token||performance.now()-start>=30000)break
+     if(!'JTU'.includes(cmd))highlightNext(source[i/3])
      if(isSensor(cmd)){test=sense(cmd,n);continue}
      if(cmd==='Y'){
        for(const i of [1,2])if(n<10||Math.floor(n/10)===i)$('under'+i).style.backgroundColor=colours[n%10]
@@ -143,7 +154,7 @@ export async function simulate(ws,completed,failed){
      }
      if(cmd==='Q'){lights(n);continue}
      if(cmd==='E'){showIcon(n);continue}
-     if(cmd==='P'){dots[Math.floor(n/10)+5*(n%10)].classList.add('on');continue}
+     if(cmd==='P'){dots[Math.floor(n/10)+5*(n%10)].classList.add('on');$('matrix').setAttribute('aria-label','Punts encesos · '+dots.filter(d=>d.classList.contains('on')).length);continue}
      if(cmd==='V'){volume=n/100;continue}
      if(cmd==='X'){
        for(const key of ['k','l']){const el=$('sim'+key);el.value=0;el.oninput()}

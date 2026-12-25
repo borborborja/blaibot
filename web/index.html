@@ -47,6 +47,8 @@
     <section id="desk" class="panel" aria-label="Editor de blocs">
       <div class="bar">
         <h2>El teu programa</h2>
+        <button id="paletteToggle" class="quiet" aria-expanded="true" aria-controls="editor"><i data-icon="blocks"></i>Blocs</button>
+        <button id="liveStart" class="quiet"><span class="dot"></span>En directe</button>
         <button id="undo" class="quiet"><i data-icon="undo"></i>Desfés</button>
         <button id="fit" class="quiet square" title="Centra els blocs" aria-label="Centra els blocs"><i data-icon="expand"></i></button>
       </div>
@@ -83,9 +85,24 @@
         <span id="status" role="status">Prem Prova per començar.</span>
       </div>
     </section>
+    <section class="panel" id="monitor" aria-labelledby="liveTitle" hidden>
+      <div class="bar"><h2 id="liveTitle">Robot en directe</h2><button class="outline" id="exitLive">Tanca</button></div>
+      <button id="stopLive"><i data-icon="stop"></i>Atura el robot</button>
+      <p id="liveState" role="status"></p>
+      <div class="measures">
+        <div><small>Bloc</small><strong id="activeBlock">—</strong></div>
+        <div><small>Ordre de motor</small><strong id="motors">—</strong></div>
+        <div><small>Temps de la placa</small><strong id="timer">—</strong></div>
+        <div><small>Temperatura de la placa</small><strong id="boardTemp">—</strong></div>
+        <div><small>Última lectura</small><strong id="lastReading">—</strong></div>
+      </div>
+      <h3 id="eventsHeading">Passos confirmats</h3>
+      <ol id="events" aria-label="Ordres més recents primer"></ol>
+      <p class="note">La placa confirma les ordres. La velocitat i la posició reals poden variar. El botó B també atura els motors.</p>
+    </section>
     <section id="freeHelp" class="panel">
       <h2>Com es juga?</h2>
-      <p>Encaixa els blocs sota el groc. Toca els nombres per canviar-los. Per esborrar un bloc, torna’l a la paleta.</p>
+      <p>Prem «Blocs» per veure la paleta. Encaixa els blocs sota el groc. Toca els nombres per canviar-los. Per esborrar un bloc, torna’l a la paleta.</p>
       <p>Fes servir una espera perquè el moviment duri. Mentre el robot espera, les rodes continuen girant.</p>
       <button class="outline" id="fromFree"><i data-icon="bluetooth"></i>Envia al robot</button>
     </section>
@@ -98,7 +115,7 @@
   <p>Per a micro:bit V2 i Cutebot Pro. Per jugar al simulador no cal connectar res.</p>
   <div class="box">
     <h3>1. Prepara la placa</h3>
-    <p>Si és el primer cop o tens un receptor antic, instal·la el receptor BlaiBot v3 amb un cable USB.</p>
+    <p>Si és el primer cop o tens un receptor antic, instal·la el receptor BlaiBot v4 amb un cable USB.</p>
     <button id="openUsb" class="outline"><i data-icon="usb"></i>Actualitza el firmware</button>
   </div>
   <div class="box">
@@ -107,13 +124,32 @@
     <button id="send" class="primary"><i data-icon="bluetooth"></i>Envia per Bluetooth</button>
     <p id="btStatus" role="status"></p>
   </div>
+  <div class="box">
+    <h3>Segueix els blocs en directe</h3>
+    <p>Amb el receptor v4 pots executar el programa des de la web i llegir les respostes del robot. Conservaràs el programa del botó A.</p>
+    <button id="fromRobot" class="outline"><span class="dot"></span>En directe</button>
+  </div>
   <details><summary>Com puc vincular la placa?</summary>
   <p>Amb el receptor instal·lat, mantén A i B premuts, prem RESET un moment i deixa anar A i B quan vegis el símbol de Bluetooth. Vincula la placa des del sistema i torna al mode normal. Després d’apagar-la cal reenviar els blocs.</p></details>
+</dialog>
+<dialog id="liveDialog" aria-labelledby="liveHeading">
+  <button class="close" aria-label="Tanca" data-close><i data-icon="close"></i></button>
+  <p class="kicker">Robot real · Receptor v4</p>
+  <h2 id="liveHeading">Execució en directe</h2>
+  <p>La micro:bit rebrà les ordres una a una. <b>En triar la placa, el programa començarà sense prémer A.</b> El programa del botó A quedarà desat.</p>
+  <p>Els motors giren durant les esperes i les notes. Entre ordres hi pot haver pauses. Mantén aquesta pestanya oberta i a la vista.</p>
+  <p>Prem <b>B</b> per aturar els motors. Si no responen, apaga el robot. B no desconnecta els servos.</p>
+  <div class="box">
+    <label><input id="readyLive" type="checkbox"> Soc amb un adult, les rodes estan aixecades i tenim l’interruptor a mà.</label>
+    <label id="paceOption"><input id="slow" type="checkbox"> Deixa mig segon per llegir cada bloc curt.</label>
+    <p id="liveError" role="status"></p>
+    <button id="runLive" class="primary" disabled><i data-icon="bluetooth"></i>Tria la placa i executa</button>
+  </div>
 </dialog>
 <dialog id="firmware" aria-labelledby="usbTitle">
   <button id="closeUsb" class="close" aria-label="Tanca l’actualització"><i data-icon="close"></i></button>
   <p class="kicker">USB · Només per a adults</p>
-  <h2 id="usbTitle">Receptor BlaiBot v3</h2>
+  <h2 id="usbTitle">Receptor BlaiBot v4</h2>
   <p>Aquesta instal·lació <b>substitueix el programa actual</b> de la micro:bit V2. Guarda’n una còpia si el vols recuperar. No actualitza DAPLink.</p>
   <ol>
     <li>Apaga el Cutebot, treu la placa i connecta-la per USB amb un cable de dades.</li>
@@ -124,7 +160,7 @@
     <button class="primary" id="usbConnect"><i data-icon="usb"></i>Tria la micro:bit</button>
     <div id="usbConfirm" hidden>
       <label><input type="checkbox" id="agree"> Vull substituir el programa de la placa seleccionada.</label>
-      <button class="primary" id="usbInstall" disabled>Instal·la el receptor v3</button>
+      <button class="primary" id="usbInstall" disabled>Instal·la el receptor v4</button>
     </div>
     <progress id="usbProgress" aria-label="Instal·lació del receptor" max="100" hidden></progress>
   </div>

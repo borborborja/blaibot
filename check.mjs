@@ -1,3 +1,4 @@
+import {stream,readingText} from './live.mjs'
 import {chromium} from 'playwright'
 import {readFileSync} from 'node:fs'
 import {transformSync} from 'esbuild'
@@ -5,6 +6,7 @@ import assert from 'node:assert/strict'
 import {compile,upload,service,validNumber,limits,specs,isSensor} from './core.mjs'
 import vm from 'node:vm'
 const errors=[]
+if(!process.env.ONLY_VM){
 const browser=await chromium.launch({executablePath:process.env.CHROME})
 try {
  const p=await browser.newPage()
@@ -45,6 +47,10 @@ try {
    assert.deepEqual(errors,[])
    await p.screenshot({path:'screen'+width+'.png'})
    await p.locator('#board').scrollIntoViewIfNeeded()
+   if(width<940){
+     await p.click('#paletteToggle')
+     await p.waitForTimeout(150)
+   }
    const board=await p.locator('#board').boundingBox()
    const from=await p.locator(".blocklyFlyout .blocklyDraggable").first().boundingBox()
    await p.mouse.move(from.x+15,from.y+18)
@@ -55,6 +61,7 @@ try {
    await p.click("#test")
    assert.match(await p.innerText("#status"),/Uneix/)
    await p.click("#undo")
+   if(width<940)await p.click('#paletteToggle')
    await p.waitForTimeout(300)
    assert.deepEqual(errors,[])
    const value=txt=>p.locator('#editor .blocklyWorkspace:not(.blocklyFlyout) > .blocklyBlockCanvas').first().getByText(txt,{exact:true}).first()
@@ -156,13 +163,16 @@ try {
  }
 } finally {await browser.close()}
 
+}
 const block=(type,fields={},next)=>({type,getNextBlock:()=>next,getInputTargetBlock:k=>fields[k]})
 const number=(n,key="POWER")=>({type:"num_"+key,getFieldValue:()=>n})
 const workspace=b=>({getTopBlocks:()=>[block('go',{},b)]})
 const walk=block('F',{POWER:number(35)},block('control_wait',{DURATION:number(1,"DURATION")},block('S')))
 assert.equal(compile(workspace(walk)),'F35W10S00')
 const seq=block('control_repeat',{TIMES:number(2,"TIMES"),SUBSTACK:block('control_if',{CONDITION:block('near'),SUBSTACK:walk})})
-assert.equal(compile(workspace(seq)),'I03F35W10S00'.repeat(2))
+const mapped=[]
+assert.equal(compile(workspace(seq),mapped),'I03F35W10S00'.repeat(2))
+assert.deepEqual(mapped.map(b=>b.type),['near','F','control_wait','S','near','F','control_wait','S'])
 assert.throws(()=>compile(workspace(block('unknown'))))
 assert.throws(()=>compile(workspace(block('B',{POWER:number(61)}))))
 assert.throws(()=>compile(workspace(block('control_repeat',{TIMES:number(11,"TIMES"),SUBSTACK:seq}))))
@@ -212,7 +222,8 @@ for(const version of [1,2]){
    this.connected=true
    return {async getPrimaryService(id){assert.equal(id,service);return {async getCharacteristics(){return [rx,tx]}}}}
  }}
- const ble={async requestDevice(){return {gatt}}}
+ const device=Object.assign(new EventTarget(),{gatt})
+ const ble={async requestDevice(){return device}}
  await upload(compile(workspace(walk)),ble)
  assert.equal(gatt.connected,false)
  commands=[]
@@ -354,5 +365,106 @@ for(const version of [1,2]){
  old=true
  await assert.rejects(upload('S00',ble),/Receptor antic.*USB/)
  assert.equal(gatt.connected,false)
- console.log('Firmware simulat OK',version)
+ await assert.rejects(stream('S00',ble,new AbortController().signal,()=>{}),/receptor v4/)
+ old=false
+ const before=vm.runInNewContext('program',ctx)
+ const get=name=>vm.runInNewContext(name,ctx)
+ const stopped=version===1?[153,9,3,0,0,0,136]:[255,249,16,4,2,0,0,0]
+ const sendLine=s=>{line=s;onLine()}
+ const liveState=()=>get('live')
+ const begin=()=>{sendLine('LIVE4');assert.ok(liveState());assert.ok(get('running'))}
+ const checkStop=()=>{
+   assert.ok(!liveState())
+   assert.ok(!get('running'))
+   assert.equal(playing,false)
+   assert.deepEqual(commands.at(-1),stopped)
+   assert.equal(get('program'),before)
+ }
+ vm.runInNewContext('busError=false;compassReady=false',ctx)
+ await assert.rejects(stream('F35W01g00T01E02',ble,new AbortController().signal,()=>{}),/calibrar/)
+ assert.equal(liveState(),false)
+ for(const invalid of [':00F61',':00F00',':00D01',':00J01',':00T01',':00U01',':00I01',':00q07',':xxF01',':99S00',':00W00',':00g02',':00F35X','DONE4','BEGIN3']){
+   begin()
+   sendLine(invalid)
+   checkStop()
+ }
+ begin()
+ sendLine(':00F35')
+ assert.deepEqual(commands.at(-1),stopped) // motion is armed, not started
+ sendLine(':01W99')
+ assert.ok(get('liveUntil')>clock)
+ clock+=1001
+ watchdog()
+ checkStop()
+ begin()
+ sendLine(':00F60')
+ sendLine(':01W50')
+ buttons[2]()
+ checkStop()
+ begin()
+ sendLine(':00F60')
+ sendLine(':01N00')
+ assert.ok(playing)
+ onClose()
+ checkStop()
+ begin()
+ sendLine(':00W50')
+ sendLine(':01F35')
+ checkStop()
+ begin()
+ sendLine(':00F31')
+ sendLine(':00F31')
+ checkStop()
+ begin()
+ clock+=30010
+ sendLine('!')
+ checkStop()
+ begin()
+ sendLine(':00S00')
+ const writeFailed=ctx.pins.i2cWriteBuffer
+ ctx.pins.i2cWriteBuffer=(addr,b)=>{writeFailed(addr,b);return -1}
+ sendLine(':01F31')
+ sendLine(':02W05')
+ checkStop()
+ ctx.pins.i2cWriteBuffer=writeFailed
+ const ticker=setInterval(()=>{if(liveState())watchdog()},6)
+ try{
+   const events=[]
+   const runStream=async code=>{events.length=0;await stream(code,ble,new AbortController().signal,e=>events.push(e));checkStop()}
+   echo=500
+   await runStream(demo)
+   assert.deepEqual(events.filter(e=>e.type==='ack').map(e=>e.index),[0,2,3])
+   assert.equal(events.find(e=>e.op==='D').value,88)
+   assert.equal(events.find(e=>e.op==='D').result,true)
+   assert.match(readingText('D',25,events.find(e=>e.op==='D').value),/8.8 cm/)
+   echo=0
+   bits=1
+   await runStream(demo)
+   assert.deepEqual(events.filter(e=>e.type==='ack').map(e=>e.index),[0,5,6,8,11,12])
+   assert.equal(events.find(e=>e.op==='D').value,-1)
+   assert.ok(events.some(e=>e.type==='pulse'&&e.temperature===25))
+   assert.ok(events.some(e=>e.type==='during'&&e.op==='W'))
+   assert.equal(events.at(-1).type,'done')
+   bits=0
+   await runStream(demo)
+   assert.ok(events.some(e=>e.op==='H'))
+   await runStream('I01E01E04')
+   assert.deepEqual(events.filter(e=>e.type==='ack').map(e=>e.index),[0,2])
+   await runStream('b40U01Q03')
+   assert.ok(!events.some(e=>e.op==='Q'))
+   await runStream('b85U01Q03')
+   assert.ok(events.some(e=>e.op==='Q'))
+   await runStream('F35N00W02S00')
+   assert.deepEqual(events.filter(e=>e.type==='during').map(e=>e.op),['N','W'])
+   const abort=new AbortController()
+   await assert.rejects(stream('F35W99',ble,abort.signal,e=>{if(e.type==='during')abort.abort()}),/aturada/)
+   checkStop()
+   await assert.rejects(stream('F35W99',ble,new AbortController().signal,e=>{if(e.type==='during')setTimeout(()=>buttons[2](),30)}),/aturada/)
+   checkStop()
+   await assert.rejects(stream('F35W99',ble,new AbortController().signal,e=>{
+     if(e.type==='during')setTimeout(()=>{gatt.disconnect();device.dispatchEvent(new Event('gattserverdisconnected'))},30)
+   }),/contacte/)
+   checkStop()
+ }finally{clearInterval(ticker)}
+ console.log('Firmware autònom i en directe OK',version)
 }

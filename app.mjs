@@ -1,3 +1,4 @@
+import {setupMonitor} from './monitor.mjs'
 import {compile,upload} from './core.mjs'
 import {editor,openEditor} from './editor.mjs'
 import {projects,pieces} from './lessons.mjs'
@@ -44,6 +45,7 @@ for(const el of document.querySelectorAll('[data-close]'))el.onclick=()=>el.clos
 $('logo').innerHTML=brand
 $('openHelp').onclick=()=>$('family').showModal()
 setupUsb()
+setupMonitor()
 
 let project,state,filter=-1,freeSensors=inputs()
 const step=()=>project?.steps[state.index]
@@ -276,6 +278,7 @@ $('openRobot').onclick=$('fromFree').onclick=()=>{
   cancelOnEdit()
   $('btStatus').textContent=$('lab').hidden?'Obre un projecte o el taller lliure per enviar els blocs.':''
   $('send').disabled=$('lab').hidden
+  $('fromRobot').disabled=$('lab').hidden
   $('robot').showModal()
 }
 $('send').onclick=async()=>{
@@ -283,15 +286,15 @@ $('send').onclick=async()=>{
   try{
     const code=compile(editor.workspace)
     if(!isSecureContext||!navigator.bluetooth)throw Error('Cal un navegador amb Web Bluetooth i HTTPS o localhost.')
-    $('send').disabled=$('openUsb').disabled=true
+    $('send').disabled=$('fromRobot').disabled=$('openUsb').disabled=true
     $('robot').querySelector('.close').disabled=true
     $('robot').oncancel=e=>e.preventDefault()
-    report('Tria la micro:bit. Primer comprovarem si té el receptor v3.')
+    report('Tria la micro:bit. Primer comprovarem si té un receptor compatible.')
     await upload(code,navigator.bluetooth)
     report(code.includes('g')?'Rebut! El primer A després d’engegar calibra la brúixola. Després, A inicia i B atura.':'Rebut! Ja pots tancar el navegador. Prem A per començar i B per parar.')
   }catch(e){report(e.name==='NotFoundError'?'No s’ha confirmat l’enviament. Revisa l’aparellament i el receptor.':e.message)}
   finally{
-    $('send').disabled=$('openUsb').disabled=false
+    $('send').disabled=$('fromRobot').disabled=$('openUsb').disabled=false
     $('robot').querySelector('.close').disabled=false
     $('robot').oncancel=null
   }

@@ -150,6 +150,11 @@ function fit(){
  frame=requestAnimationFrame(()=>{
    if(!ws||$('lab').hidden)return
    S.svgResize(ws)
+   if(ws===free){
+     const left=ws.getMetricsManager().getAbsoluteMetrics().left
+     $('editor').style.setProperty('--palette',left+'px')
+     S.svgResize(ws)
+   }
    const area=ws.getMetricsManager().getViewMetrics()
    const bounds=ws.getBlocksBoundingBox()
    if(!Number.isFinite(bounds.left))return
@@ -236,3 +241,13 @@ export const editor={snapshot,append,edit,fit,levels,load,example,
  get workspace(){return ws},
  setLevel(n){$('level').value=String(n);$('level').onchange()}
 }
+
+function setPalette(visible){
+ $('paletteToggle').setAttribute('aria-expanded',String(visible))
+ $('board').classList.toggle('no-palette',!visible)
+ if(ws===free&&ws)fit()
+}
+const compact=matchMedia('(max-width:940px)')
+setPalette(!compact.matches)
+compact.addEventListener('change',()=>setPalette(!compact.matches))
+$('paletteToggle').onclick=()=>setPalette($('paletteToggle').getAttribute('aria-expanded')!=='true')

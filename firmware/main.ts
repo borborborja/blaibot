@@ -19,6 +19,7 @@ function wheels(l: number, r: number) {
         sendI2C([153,1,2,r>0?1:0,Math.abs(r),0,136])
     }
 }
+let reading = 0
 function nearWall(cm: number) {
     pins.setPull(DigitalPin.P8, PinPullMode.PullNone)
     pins.digitalWritePin(DigitalPin.P8,0)
@@ -27,6 +28,7 @@ function nearWall(cm: number) {
     control.waitMicros(10)
     pins.digitalWritePin(DigitalPin.P8,0)
     let pulse = pins.pulseIn(DigitalPin.P12,PulseValue.High,25000)
+    reading = pulse > 0 ? Math.floor(pulse*17/96) : -1
     return pulse > 0 && pulse * 17 < 960 * cm
 }
 // Channel numbering and bit order follow trackbitChannelState.
@@ -79,26 +81,45 @@ let lastShake = -1000
 input.onGesture(Gesture.Shake,function(){lastShake=input.runningTime()})
 function sense(op:string,n:number):boolean {
     if (op=="D") return nearWall(n)
-    if (op=="C") return (lineBits() & (1<<(n-1)))!=0
+    if (op=="C") {
+        reading = lineBits() & 15
+        return (reading & (1<<(n-1)))!=0
+    }
     if (op=="a") {
         let peak=Math.max(peakSound,input.soundLevel())
         peakSound=0
+        reading = Math.floor(peak*1000/255)
         return peak*100 >= n*255
     }
-    if (op=="b") return input.lightLevel()*100 >= n*255
-    if (op=="c") return input.temperature()>=n
-    if (op=="d") return Math.abs(input.rotation(Rotation.Pitch))>=n
-    if (op=="e") return Math.abs(input.rotation(Rotation.Roll))>=n
-    if (op=="f") return input.acceleration(Dimension.Strength)>=n*100
-    if (op=="g") return compassReady && Math.floor(((input.compassHeading()+45)%360)/90)==n
-    if (op=="h") return (lineBits() & 15)==n
-    if (op=="i" || op=="j") return wheelValue(op=="i"?1:2,false)>=n
-    if (op=="k" || op=="l") return Math.abs(wheelValue(op=="k"?1:2,true))>=10*n
+    if (op=="b") {
+        let lightLevel = input.lightLevel()
+        reading = Math.floor(lightLevel*1000/255)
+        return lightLevel*100 >= n*255
+    }
+    if (op=="c") reading = input.temperature()
+    if (op=="d") reading = Math.abs(input.rotation(Rotation.Pitch))
+    if (op=="e") reading = Math.abs(input.rotation(Rotation.Roll))
+    if (op=="f") reading = input.acceleration(Dimension.Strength)
+    if (op=="g") {
+        reading = compassReady ? input.compassHeading() : -1
+        return compassReady && Math.floor(((reading+45)%360)/90)==n
+    }
+    if (op=="h") {
+        reading = lineBits() & 15
+        return reading==n
+    }
+    if (op=="i" || op=="j") reading = wheelValue(op=="i"?1:2,false)
+    if (op=="k" || op=="l") reading = Math.abs(wheelValue(op=="k"?1:2,true))
+    if (op=="f") return reading>=n*100
+    if (op=="k" || op=="l") return reading>=n*10
+    if ("cdeij".indexOf(op)>=0) return reading>=n
     let gray="mnop".indexOf(op)
     if (gray>=0) {
         if (legacy) sendI2C([153,17,gray+1,0,0,0,136])
         else sendI2C([255,249,96,2,2,gray])
-        return pins.i2cReadNumber(16,NumberFormat.UInt8LE,false)*100>=255*n
+        let level = pins.i2cReadNumber(16,NumberFormat.UInt8LE,false)
+        reading = Math.floor(level*1000/255)
+        return level*100>=255*n
     }
     if (op=="r") {
         let value = 0
@@ -112,7 +133,8 @@ function sense(op:string,n:number):boolean {
             let data = pins.i2cReadBuffer(16,2)
             value = data[0]*256+data[1]
         }
-        return Math.abs(value-3000)>=n*100
+        reading = Math.abs(value-3000)
+        return reading>=n*100
     }
     if (n==0) return input.buttonIsPressed(Button.A)
     if (n==1) return input.logoIsPressed()
@@ -147,15 +169,74 @@ function underglow(n:number) {
     }
     light.sendWS2812Buffer(strip,DigitalPin.P15)
 }
+function move(op: string, n: number) {
+    if (op=="F") wheels(n,n)
+    if (op=="B") wheels(-n,-n)
+    if (op=="L") wheels(-n,n)
+    if (op=="R") wheels(n,-n)
+    if (op=="S") wheels(0,0)
+    if (op=="G") wheels(Math.max(1,Math.floor(n/2)),n)
+    if (op=="H") wheels(n,Math.max(1,Math.floor(n/2)))
+}
+function output(op: string, n: number) {
+    if (op=="M") lights(n)
+    if (op=="Y") underglow(n)
+    if (op=="X") zeroWheels()
+    if (op=="Q") lights(n)
+    if (op=="E") picture(n)
+    if (op=="P") led.plot(Math.floor(n/10),n%10)
+    if (op=="V") music.setVolume(Math.floor(n*2.55))
+    let port=servos.indexOf(op)+1
+    if (port>0) {
+        if (legacy) sendI2C([153,13,port,n*2,0,0,136])
+        else sendI2C([255,249,64,2,port,n*2])
+    }
+}
 let program = ""
 let incoming = ""
 let receiving = false
 let running = false
 let cancelRun = false
 let started = 0
+// Connected mode keeps the autonomous program intact. Motor power is only
+// applied during a bounded wait or note, never while waiting for the browser.
+let live = false
+let lastBeat = 0
+let liveUntil = 0
+let liveTicks = 0
+let lastIndex = -1
+let activeId = ""
+let liveMotion = "S"
+let livePower = 0
+let liveNote = false
+function finishLive(result:string) {
+    if (!live) return
+    live = false
+    cancelRun = true
+    liveUntil = 0
+    wheels(0,0)
+    music.stopAllSounds()
+    listenSound = false
+    running = false
+    if (result.length) bluetooth.uartWriteString((busError ? "I2C" : result)+"\n")
+}
 // Independent cooperative deadline in addition to each instruction check.
 basic.forever(function () {
-    if (running && !cancelRun && (input.buttonIsPressed(Button.B) || input.runningTime()-started>=30000)) {
+    if (live) {
+        let elapsed = input.runningTime()
+        if (cancelRun || input.buttonIsPressed(Button.B)) finishLive("STOPPED")
+        else if (elapsed-started>=30000 || elapsed-lastBeat>=1000) finishLive("TIMEOUT")
+        else if (liveUntil && elapsed>=liveUntil) {
+            liveUntil = 0
+            wheels(0,0)
+            if (liveNote) {
+                music.stopAllSounds()
+                peakSound = 0
+            }
+            if (busError) finishLive("I2C")
+            else bluetooth.uartWriteString("="+activeId+"\n")
+        }
+    } else if (running && !cancelRun && (input.buttonIsPressed(Button.B) || input.runningTime()-started>=30000)) {
         cancelRun = true
         wheels(0,0)
         music.stopAllSounds()
@@ -215,12 +296,50 @@ music.setVolume(90)
 input.lightLevel()
 bluetooth.startUartService()
 bluetooth.onBluetoothDisconnected(function () {
+    if (live) finishLive("")
     receiving = false
     incoming = ""
 })
 // Each fragment is echoed before the sender can commit the program.
 bluetooth.onUartDataReceived("\n",function () {
     let line = bluetooth.uartReadUntil("\n")
+    if (line=="STOP4" && live) {
+        finishLive("STOPPED")
+        return
+    }
+    if (line=="LIVE4" || line=="LIVE4C") {
+        if (running || receiving) bluetooth.uartWriteString("BUSY\n")
+        else if (bootError) bluetooth.uartWriteString("I2C\n")
+        else if (line=="LIVE4C" && !compassReady) bluetooth.uartWriteString("COMPASS\n")
+        else {
+            busError=false
+            wheels(0,0)
+            if (busError) {
+                bluetooth.uartWriteString("I2C\n")
+                return
+            }
+            cancelRun=false
+            running=true
+            live=true
+            lastIndex=-1
+            liveUntil=0
+            liveTicks=0
+            liveMotion="S"
+            livePower=0
+            listenSound=true
+            peakSound=0
+            picture(0)
+            music.setVolume(90)
+            started=input.runningTime()
+            lastBeat=started
+            bluetooth.uartWriteString("READY4\n")
+        }
+        return
+    }
+    if (live) {
+        liveCommand(line)
+        return
+    }
     if (running && line == "BEGIN3") {
         bluetooth.uartWriteString("BUSY\n")
         return
@@ -244,6 +363,10 @@ bluetooth.onUartDataReceived("\n",function () {
     bluetooth.uartWriteString(ok ? line+"\n" : "ERR\n")
 })
 input.onButtonPressed(Button.B,function () {
+    if (live) {
+        finishLive("STOPPED")
+        return
+    }
     cancelRun = true
     wheels(0,0)
     music.stopAllSounds()
@@ -276,26 +399,9 @@ input.onButtonPressed(Button.A,function () {
         if (busError || cancelRun || input.buttonIsPressed(Button.B) || input.runningTime()-startTime>=30000) break
         let op = program.charAt(i)
         let n = parseInt(program.substr(i+1,2))
-        if (op=="F") wheels(n,n)
-        if (op=="B") wheels(-n,-n)
-        if (op=="L") wheels(-n,n)
-        if (op=="R") wheels(n,-n)
-        if (op=="S") wheels(0,0)
-        if (op=="G") wheels(Math.max(1,Math.floor(n/2)),n)
-        if (op=="H") wheels(n,Math.max(1,Math.floor(n/2)))
-        if (op=="M") lights(n)
-        if (op=="Y") underglow(n)
+        move(op,n)
+        output(op,n)
         if (tests.indexOf(op)>=0) test=sense(op,n)
-        if (op=="X") zeroWheels()
-        if (op=="Q") lights(n)
-        if (op=="E") picture(n)
-        if (op=="P") led.plot(Math.floor(n/10),n%10)
-        if (op=="V") music.setVolume(Math.floor(n*2.55))
-        let port=servos.indexOf(op)+1
-        if (port>0) {
-            if (legacy) sendI2C([153,13,port,n*2,0,0,136])
-            else sendI2C([255,249,64,2,port,n*2])
-        }
         if (op=="I" && !nearWall(20)) i+=3*n
         if (op=="J" || (op=="T" && !test) || (op=="U" && test)) i+=3*n
         if (op=="W" || op=="N") {
@@ -320,3 +426,67 @@ input.onButtonPressed(Button.A,function () {
     }
     running = false
 })
+
+
+// One command at a time. Reject duplicate/out-of-order frames, unknown
+// operations and jumps. The browser handles control flow from sensor replies.
+function liveCommand(line:string) {
+    let now=input.runningTime()
+    if (cancelRun || input.buttonIsPressed(Button.B)) {
+        finishLive("STOPPED")
+        return
+    }
+    if (now-started>=30000 || now-lastBeat>=1000) {
+        finishLive("TIMEOUT")
+        return
+    }
+    if (line=="!") {
+        lastBeat=now
+        bluetooth.uartWriteString("~"+(now-started)+":"+input.temperature()+"\n")
+        return
+    }
+    if (liveUntil || line.length!=6 || line.charAt(0)!=":" ||
+        "0123456789".indexOf(line.charAt(1))<0 || "0123456789".indexOf(line.charAt(2))<0) {
+        if (line=="DONE4" && !liveUntil && lastIndex>=0) finishLive("DONE")
+        else finishLive("ERR")
+        return
+    }
+    let id=line.substr(1,2)
+    let pos=parseInt(id)
+    let cmd=line.substr(3,3)
+    let op=cmd.charAt(0)
+    let n=parseInt(cmd.substr(1,2))
+    let sensor=tests.indexOf(op)>=0
+    if (pos<=lastIndex || pos>=99 || "ITJU".indexOf(op)>=0 ||
+        !valid(sensor ? cmd+"T01S00" : cmd) || (op=="g" && !compassReady)) {
+        finishLive("ERR")
+        return
+    }
+    lastIndex=pos
+    lastBeat=now
+    activeId=id
+    let response="="+id
+    if ("FBLRGHS".indexOf(op)>=0) {
+        liveMotion=op
+        livePower=n
+        if (op=="S") wheels(0,0)
+    } else if (sensor) {
+        let result=sense(op,n)
+        if (op=="q") reading=result ? 1 : 0
+        response+=":"+(result ? "1" : "0")+":"+reading
+    } else if (op=="W" || op=="N") {
+        liveNote=op=="N"
+        let ticks=liveNote ? 2 : n
+        liveTicks+=ticks
+        if (liveTicks>290) {
+            finishLive("ERR")
+            return
+        }
+        liveUntil=input.runningTime()+ticks*100
+        move(liveMotion,livePower)
+        if (liveNote && !busError && live) music.ringTone(notes[n])
+        response="@"+id
+    } else output(op,n)
+    if (busError) finishLive("I2C")
+    else if (live) bluetooth.uartWriteString(response+"\n")
+}
