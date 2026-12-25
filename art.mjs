@@ -8,6 +8,7 @@ const paths={
   clock:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2',
   next:'M4 12h16m-7-7 7 7-7 7',back:'M20 12H4m7-7-7 7 7 7',
   play:'M6 4v16l14-8z', stop:'M5 5h14v14H5z', close:'m6 6 12 12M6 18 18 6',
+  pause:'M7 5h2v14H7zM15 5h2v14h-2z', step:'M4 5v14l11-7zM19 5v14',
   plus:'M5 12h14M12 5v14',undo:'M4 4v7h7M4 11c5-10 17-6 17 2 0 5-4 8-9 8',
   reset:'M4 3v6h6M4 9a9 9 0 1 1 0 7',
   check:'m4 12 5 5L20 6',

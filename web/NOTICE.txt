@@ -1,4 +1,4 @@
-BlaiBot v4 · Projecte independent, sense afiliació amb els fabricants.
+BlaiBot v4.1 · Projecte independent, sense afiliació amb els fabricants.
 
 Scratch Blocks 2.2.27, MIT i Scratch Foundation
 https://github.com/scratchfoundation/scratch-blocks

@@ -49,11 +49,13 @@ export function hint(name){
 }
 // Optionally keep the source block for each 3-byte instruction, including
 // expanded loops, both conditional branches and multi-command effects.
-export function compile(ws,source=[]) {
+// parts distinguishes repeated visits to the same block from internal orders
+// in a single light or sound effect. Jumps never need a separate user action.
+export function compile(ws,source=[],parts=[]) {
   function fail(msg) { throw Error(msg) }
   const roots = ws.getTopBlocks(false)
   if (roots.length !== 1 || roots[0].type !== 'go') fail('Uneix tots els blocs sota un únic inici amb A.')
-  function seq(block, depth=0, map=source) {
+  function seq(block, depth=0, map=source, detail=parts) {
     if (!block) fail('Afegeix blocs dins de cada inici, repeteix o si.')
     if (depth>8) fail('Hi ha massa blocs encaixats.')
     let code = ''
@@ -90,10 +92,13 @@ export function compile(ws,source=[]) {
         case 'S': code+='S00'; break
         case 'control_wait': code+='W'+arg(num('DURATION')); break
         case 'control_repeat': {
-          const nested=[]
+          const nested=[],inner=[]
           const count=num('TIMES')
-          code+=seq(field('SUBSTACK'),depth+1,nested).repeat(count)
-          for(let i=0;i<count;i++)map.push(...nested)
+          code+=seq(field('SUBSTACK'),depth+1,nested,inner).repeat(count)
+          for(let i=0;i<count;i++){
+            map.push(...nested)
+            for(const item of inner)detail.push(item&&{...item,loops:[{cycle:i+1,total:count},...item.loops]})
+          }
           break
         }
         case 'under': code+='Y'+choice(b,'SIDE',2)+choice(b,'RGB',7);break
@@ -114,10 +119,11 @@ export function compile(ws,source=[]) {
           } else fail('Encaixa el sensor al forat del si.')
           if(invert)prefix=prefix.slice(0,-1)+'U'
           map.push(sensor)
-          if(prefix.length>1)map.push(b)
-          const body=seq(field('SUBSTACK'),depth+1,map)
-          if(b.type==='control_if_else')map.push(b)
-          const other=b.type==='control_if_else'?seq(field('SUBSTACK2'),depth+1,map):''
+          detail.push({offset:0,size:1,loops:[],invert,hasElse:b.type==='control_if_else'})
+          if(prefix.length>1){map.push(b);detail.push(null)}
+          const body=seq(field('SUBSTACK'),depth+1,map,detail)
+          if(b.type==='control_if_else'){map.push(b);detail.push(null)}
+          const other=b.type==='control_if_else'?seq(field('SUBSTACK2'),depth+1,map,detail):''
           code+=prefix+arg(body.length/3+(other?1:0))+body+(other?'J'+arg(other.length/3)+other:'')
           break
         }
@@ -125,7 +131,13 @@ export function compile(ws,source=[]) {
           if(!Object.hasOwn(specs,b.type)||isSensor(specs[b.type][1]))fail('Aquest bloc no es pot enviar.')
           code+=instruction(b,specs[b.type])
       }
-      if(map.length===previous)for(let i=start;i<code.length;i+=3)map.push(b)
+      if(map.length===previous){
+        const size=(code.length-start)/3
+        for(let offset=0;offset<size;offset++){
+          map.push(b)
+          detail.push({offset,size,loops:[]})
+        }
+      }
       if(code.length>297) fail('Redueix el programa a 99 ordres comptant les repeticions.')
     }
     return code
@@ -158,7 +170,7 @@ export async function upload(code, bluetooth) {
             data+=new TextDecoder().decode(e.target.value)
             if(!data.includes('\n'))return
             if(data!==line+'\n'){
-              const reason=data==='BUSY\n'?'El robot està en marxa. Prem B i torna-ho a provar.':line==='BEGIN3'?'Receptor antic o incompatible. Instal·la el receptor v4 per USB.':'El robot no ha confirmat el programa. Torna-ho a provar.'
+              const reason=data==='BUSY\n'?'El robot està en marxa. Prem B i torna-ho a provar.':line==='BEGIN3'?'Receptor antic o incompatible. Instal·la el receptor v4.1 per USB.':'El robot no ha confirmat el programa. Torna-ho a provar.'
               reject(Error(reason))
               return
             }

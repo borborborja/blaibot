@@ -7,7 +7,7 @@ const decoders={D:v=>v<0?'Sense eco':v/10+' cm',I:v=>decoders.D(v),C:bits,h:bits
 function bits(value){return [1,2,4,8].map(n=>value&n?'●':'○').join(' ')}
 export function readingText(op,n,value){
   const label={D:'Sonar',I:'Sonar',C:'Línia',a:'So',b:'Llum',c:'Placa',d:'Capcineig',e:'Inclinació',f:'Acceleració',g:'Rumb',h:'Línia',i:'Roda esquerra',j:'Roda dreta',k:'Gir esquerre',l:'Gir dret',m:'Gris 1',n:'Gris 2',o:'Gris 3',p:'Gris 4',q:specs.touch[3][n],r:'Desviació'}[op]
-  return label+' · '+(decoders[op]||decoders.a)(value)
+  return label+' · '+(decoders[op]||decoders.a)(value).replace('.',',')
 }
 export const motion={F:'Endavant',B:'Enrere',L:'Esquerra',R:'Dreta',G:'Corba esquerra',H:'Corba dreta',S:'Aturat'}
 const errors={
@@ -18,23 +18,28 @@ const errors={
   ERR:'La placa ha rebutjat una ordre.',
   STOPPED:'La placa ha confirmat l’aturada.'
 }
-const old='El mode en directe necessita el receptor v4. Instal·la’l a «El meu robot» amb el cable USB.'
+const old='Instal·la el receptor v4.1 des d’«El meu robot» amb el cable USB per seguir els blocs en directe.'
 const lost='S’ha perdut el contacte amb la placa. Prem B i comprova els motors.'
+const unexpected='Resposta inesperada de la placa.'
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 
-// One in-flight command per session. Board acknowledgements drive the program
-// counter. The 250 ms heartbeat shares a serialized writer with STOP and steps.
-export async function stream(code,bluetooth,signal,notify,pace=0){
+// Commands and heartbeats share a serialized writer. Only a board confirmation
+// can advance the program or enable the child's controls after a pause.
+export async function stream(code,bluetooth,signal,notify,pace=0,controls){
   if(!code||code.length>297||code.length%3)throw Error('Programa no vàlid.')
   const device=await bluetooth.requestDevice({filters:[{namePrefix:'BBC micro:bit'},{services:[service]}],optionalServices:[service]})
   const gatt=device.gatt
-  let tx,rx,buffer='',pending,heartbeat,ready=false,finished=false,fault,closing=false
-  let lastReply=0,tail=Promise.resolve()
-  const send=line=>{
+  let tx,rx,buffer='',waiter,heartbeat,ready=false,finished=false,fault,closing=false
+  let lastReply=0,tail=Promise.resolve(),replies=0
+  let interactive=!!controls,manual=!!controls?.manual,held=false,pausing=false,playing=false
+  let choice,wakeDelay,pauseTimer
+  const inbox=[]
+  const send=(line,count=1)=>{
     const task=tail.then(()=>{
       if((closing||signal.aborted||fault)&&line!=='STOP4')throw Error('Aturada sol·licitada.')
       const bytes=new TextEncoder().encode(line+'\n')
       if(!gatt.connected)throw Error(lost)
+      if(line!=='!')replies+=count
       return rx.properties.write?rx.writeValueWithResponse(bytes):rx.writeValueWithoutResponse(bytes)
     })
     tail=task.catch(()=>{})
@@ -43,7 +48,9 @@ export async function stream(code,bluetooth,signal,notify,pace=0){
   function fail(error){
     if(finished||fault)return
     fault=error
-    pending?.reject(error)
+    waiter?.reject(error)
+    choice?.reject(error)
+    wakeDelay?.()
   }
   const abort=()=>fail(Error('Has demanat l’aturada. Comprova el robot.'))
   const disconnect=()=>fail(Error(lost))
@@ -53,38 +60,82 @@ export async function stream(code,bluetooth,signal,notify,pace=0){
       const cut=buffer.indexOf('\n')
       const line=buffer.slice(0,cut)
       buffer=buffer.slice(cut+1)
+      if(fault||finished)continue
       if(line==='STOPPED'){
+        fail(Error(errors.STOPPED))
         finished=true
-        pending?.reject(Error(errors.STOPPED))
-        fault=Error(errors.STOPPED)
         return
       }
-      if(fault||finished)continue
-      const beat=/^~(\d{1,5}):(-?\d{1,3})$/.exec(line)
+      const beat=/^~(\d{1,5}):(-?\d{1,3})(?::(\d\d):(\d{1,4}))?$/.exec(line)
       if(beat&&ready){
         lastReply=Date.now()
-        notify({type:'pulse',ms:Number(beat[1]),temperature:Number(beat[2])})
+        const pulse={type:'pulse',ms:Number(beat[1]),temperature:Number(beat[2])}
+        if(beat[3]){pulse.index=Number(beat[3]);pulse.remaining=Number(beat[4])}
+        notify(pulse)
         continue
       }
-      if(Object.hasOwn(errors,line)){fail(Error(line==='ERR'&&!ready?old:errors[line]));return}
-      if(!pending||!pending.match(line)){fail(Error(ready?'Resposta inesperada de la placa.':old));return}
+      if(Object.hasOwn(errors,line)&&(line!=='ERR'||ready)){fail(Error(errors[line]));return}
+      // A single notification may contain both the end of a block and HELD.
+      // No reply is accepted before its request, or while waiting for a click.
+      if(!replies||choice||line.length>32){fail(Error(ready?unexpected:old));return}
+      replies--
       lastReply=Date.now()
+      if(waiter)waiter.resolve(line)
+      else inbox.push(line)
     }
     if(buffer.length>32)fail(Error('Resposta massa llarga de la placa.'))
   }
-  async function exchange(line,match,timeout=1700){
+  async function read(timeout=1700){
+    if(fault)throw fault
+    if(inbox.length)return inbox.shift()
+    return new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>fail(Error(ready?lost:old)),timeout)
+      function end(fn,value){clearTimeout(timer);waiter=null;fn(value)}
+      waiter={resolve:s=>end(resolve,s),reject:e=>end(reject,e)}
+    })
+  }
+  function issue(line,count=1){
     if(fault)throw fault
     if(signal.aborted)throw Error('Aturada sol·licitada.')
-    let timer
-    try{
-      return await new Promise((resolve,reject)=>{
-        timer=setTimeout(()=>reject(Error(ready?lost:old)),timeout)
-        pending={match:s=>match(s,resolve),reject}
-        send(line).catch(reject)
-      })
-    }finally{clearTimeout(timer);pending=null}
+    send(line,count).catch(fail)
   }
-  const expect=reply=>(s,resolve)=>{if(s!==reply)return false;resolve();return true}
+  async function expect(expected){
+    if(await read()!==expected)throw Error(unexpected)
+  }
+  function pause(){
+    if(!interactive||!playing||pausing||fault||closing)return
+    pausing=true
+    issue('PAUSE4')
+    // A reply to a heartbeat is not a confirmation that the wheels stopped.
+    // If the pause itself is lost, abort even during a long wait.
+    pauseTimer=setTimeout(()=>fail(Error('La placa no ha confirmat la pausa. Prem B o apaga el robot.')),900)
+    notify({type:'pausing'})
+    wakeDelay?.()
+  }
+  function choose(single){
+    if(!choice||fault)return
+    const action=choice
+    choice=null
+    manual=single
+    action.resolve()
+    notify({type:'resuming',manual})
+  }
+  async function waitForChild(event,remaining=0){
+    clearTimeout(pauseTimer)
+    held=true
+    playing=pausing=false
+    if(fault)throw fault
+    await new Promise((resolve,reject)=>{
+      choice={resolve,reject}
+      notify({type:'paused',...event,remaining})
+    })
+  }
+  async function resume(){
+    issue('RESUME4')
+    await expect('PLAY')
+    held=false
+    playing=true
+  }
   try{
     if(signal.aborted)throw Error('Connexió cancel·lada.')
     signal.addEventListener('abort',abort)
@@ -97,15 +148,30 @@ export async function stream(code,bluetooth,signal,notify,pace=0){
     if(!rx||!tx)throw Error(old)
     tx.addEventListener('characteristicvaluechanged',receive)
     await tx.startNotifications()
-    await exchange(code.includes('g')?'LIVE4C':'LIVE4',expect('READY4'),4500)
+    const compass=code.includes('g')?'C':''
+    issue((interactive?'LIVE4P':'LIVE4')+compass)
+    let reply=await read(4500)
+    // Only an explicitly continuous run may fall back to a v4.0 receiver.
+    if(reply==='ERR'&&interactive&&!manual){
+      interactive=false
+      issue('LIVE4'+compass)
+      reply=await read(4500)
+    }
+    if(reply!==(interactive?'READY4P':'READY4'))throw Error(old)
+    held=interactive
     ready=true
-    send('!').catch(fail)
+    if(interactive){
+      controls.pause=pause
+      controls.step=()=>choose(true)
+      controls.resume=()=>choose(false)
+    }
+    issue('!')
     heartbeat=setInterval(()=>{
       if(fault||finished||closing)return
       if(Date.now()-lastReply>950){fail(Error(lost));return}
       send('!').catch(fail)
     },250)
-    notify({type:'ready'})
+    notify({type:'ready',interactive})
     let condition=false
     for(let i=0;i<code.length/3;i++){
       const cmd=code.slice(3*i,3*i+3)
@@ -117,42 +183,64 @@ export async function stream(code,bluetooth,signal,notify,pace=0){
       const id=String(i).padStart(2,'0')
       const sensor=sensors.has(op)||isSensor(op)
       const timed=op==='N'||op==='W'
-      let began=false
       const event={index:i,op,n}
-      const ack=await exchange(':'+id+(op==='I'?'D20':cmd),(s,resolve)=>{
-        if(timed&&s==='@'+id&&!began){
-          began=true
-          notify({type:'during',...event})
-          return true
+      const part=controls?.parts?.[i]
+      // Effects consist of multiple commands. Stop once per visible block,
+      // including each visit to a repeated block, after resolving any jumps.
+      if(manual&&!held&&!part?.offset)pause()
+      if(pausing){
+        await expect('HELD')
+        await waitForChild(event)
+      }else if(held&&manual)await waitForChild(event)
+      const starting=held
+      if(held)await resume()
+      issue(':'+id+(op==='I'?'D20':cmd),timed?2:1)
+      if(starting)notify({type:'playing',manual})
+      let line=await read()
+      if(timed){
+        if(line!=='@'+id)throw Error(unexpected)
+        let duration=op==='W'?n*100:200
+        for(;;){
+          notify({type:'during',...event,duration})
+          line=await read(duration+1700)
+          if(line==='='+id)break
+          const match=/^HELD:(\d\d):(\d{1,4})$/.exec(line)
+          if(!pausing||!match||match[1]!==id||+match[2]<1||+match[2]>duration)throw Error(unexpected)
+          duration=Number(match[2])
+          // The original =nn remains outstanding. Do not send the block again.
+          await waitForChild(event,duration)
+          await resume()
+          notify({type:'playing',manual})
         }
-        if(sensor){
-          const fields=/^=(\d\d):([01]):(-?\d{1,10})$/.exec(s)
-          if(!fields||fields[1]!==id)return false
-          resolve({value:Number(fields[3]),result:fields[2]==='1'})
-        }else{
-          if(s!=='='+id||timed&&!began)return false
-          resolve({})
-        }
-        return true
-      },1700+(op==='W'?n*100:0))
+      }
       if(fault)throw fault
-      notify({type:'ack',...event,...ack})
-      if(sensor)condition=ack.result
+      if(sensor){
+        const fields=/^=(\d\d):([01]):(-?\d{1,10})$/.exec(line)
+        if(!fields||fields[1]!==id)throw Error(unexpected)
+        event.value=Number(fields[3])
+        event.result=condition=fields[2]==='1'
+      }else if(line!=='='+id)throw Error(unexpected)
+      notify({type:'ack',...event})
       if(op==='I'&&!condition)i+=n
-      // Only pause when the firmware has confirmed the instruction is over.
-      // Abort immediately even when the child is reading the previous block.
-      if(pace && i+1<code.length/3 && !timed)await new Promise((resolve,reject)=>{
-        const timer=setTimeout(()=>{pending=null;resolve()},pace)
-        pending={match:()=>false,reject:e=>{clearTimeout(timer);pending=null;reject(e)}}
+      if(pace&&!manual&&!pausing&&!fault&&i+1<code.length/3&&!timed)await new Promise(resolve=>{
+        const timer=setTimeout(()=>wakeDelay(),pace)
+        wakeDelay=()=>{clearTimeout(timer);wakeDelay=null;resolve()}
       })
     }
+    playing=false
+    if(pausing)await expect('HELD')
+    clearTimeout(pauseTimer)
     clearInterval(heartbeat)
-    await exchange('DONE4',expect('DONE'))
+    issue('DONE4')
+    await expect('DONE')
+    if(fault)throw fault
     finished=true
     notify({type:'done'})
   }finally{
     closing=true
+    clearTimeout(pauseTimer)
     clearInterval(heartbeat)
+    if(controls)controls.step=controls.resume=controls.pause=undefined
     if(ready&&!finished&&gatt.connected){
       try{await Promise.race([send('STOP4'),sleep(550)])}catch{}
     }

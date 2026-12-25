@@ -4,14 +4,18 @@ import {editor} from './editor.mjs'
 import {cancelOnEdit} from './simulation.mjs'
 const $=id=>document.getElementById(id)
 const monitor=$('monitor'),dialog=$('liveDialog'),lab=$('lab')
-let controller,lastBlock
+let controller,lastBlock,preview,canSlow
 const text=(id,value)=>$(id).textContent=value
-function highlight(block){
+const seconds=ms=>(ms/1000).toLocaleString('ca',{maximumFractionDigits:3})+' s'
+function highlight(block,next){
   lastBlock?.getSvgRoot()?.classList.remove('litBlock')
+  preview?.getSvgRoot()?.classList.remove('nextBlock')
   lastBlock=block
+  preview=next
   if(!block)return
   const group=block.getSvgRoot()
   group.classList.add('litBlock')
+  if(next&&block!==next)next.getSvgRoot().classList.add('nextBlock')
   const box=group.querySelector('.blocklyPath')?.getBoundingClientRect()
   const canvas=$('board').getBoundingClientRect()
   if(box&&(box.top<canvas.top||box.bottom>canvas.bottom||box.left<canvas.left||box.right>canvas.right))
@@ -21,14 +25,23 @@ function lock(on){
   for(const area of document.querySelectorAll('header,.lab-title,#desk'))area.inert=on
   $('exitLive').hidden=on
   $('stopLive').hidden=!on
+  $('liveControls').hidden=true
 }
 function exit(){
-  if(controller){controller.abort();return}
+  if(controller){stop();return}
   highlight()
   $('events').replaceChildren()
   monitor.hidden=true
   lab.classList.remove('monitoring')
   editor.fit()
+}
+function mode(){
+  const manual=$('stepMode').checked
+  $('paceOption').hidden=manual||!canSlow
+  text('runLabel',manual?'Connecta en pausa':'Tria la placa i executa')
+  text('modeInfo',manual
+    ?'El robot esperarà fins que premis «Bloc següent». Amb «Continua» farà la resta del programa tot seguit.'
+    :'En triar la placa, el programa començarà sense prémer A. Amb el receptor v4.1 podràs fer una pausa.')
 }
 function open(){
   cancelOnEdit()
@@ -36,86 +49,190 @@ function open(){
   $('runLive').disabled=true
   $('readyLive').disabled=false
   $('slow').checked=false
+  canSlow=false
   try{
     const code=compile(editor.workspace)
     const duration=code.match(/.../g).reduce((t,s)=>t+(s[0]==='W'?Number(s.slice(1))*100:s[0]==='N'?200:500),0)
-    $('paceOption').hidden=duration>22000
+    canSlow=duration<=22000
     if(!isSecureContext||!navigator.bluetooth)throw Error('Cal un navegador amb Web Bluetooth en un context segur, com HTTPS o localhost.')
     text('liveError','')
   }catch(e){text('liveError',e.message);$('readyLive').disabled=true}
+  mode()
   dialog.showModal()
 }
-function stop(){controller?.abort()}
-function labelOf(block){return block.toString(66).replaceAll('\u00a0',' ')}
+function stop(){
+  if(!controller)return
+  $('liveControls').hidden=true
+  controller.abort()
+}
+function buttons(state,midBlock=false){
+  const paused=state==='paused'
+  $('pauseLive').hidden=paused
+  $('resumeLive').hidden=!paused
+  $('stepLive').disabled=$('resumeLive').disabled=!paused
+  $('pauseLive').disabled=state!=='playing'
+  text('stepLabel',midBlock?'Acaba el bloc':'Bloc següent')
+}
+function explain(e,block,part,drive){
+  if(e.result!==undefined){
+    const yes=part.invert?!e.result:e.result
+    const action=yes?'Entrem al «si».':part.hasElse?'Anem al «si no».':'Saltem els blocs del «si».'
+    const answer=e.result?'sí':'no'
+    const inverse=part.invert?'El «no» canvia el '+answer+' per un '+(yes?'sí':'no')+'. ':''
+    const read=readingText(e.op,e.n,e.value).split(' · ').at(-1)
+    if(e.op==='D'||e.op==='I'){
+      const sonar=e.value<0?'El sonar no ha rebut cap eco.':'El sonar marca '+read+'. La resposta és '+answer+'.'
+      return sonar+' '+inverse+action
+    }
+    return 'El sensor diu que '+answer+'. '+inverse+action
+  }
+  if(block.type==='effect')return 'Els fars han fet tota la seqüència de llums.'
+  if(block.type==='signal')return 'Ja han sonat totes les notes del bloc.'
+  if(e.op==='S')return 'Ara les rodes quedaran quietes fins a una altra ordre de moviment.'
+  if(Object.hasOwn(motion,e.op))return 'Moviment preparat. Les rodes giraran durant una espera o una nota.'
+  if(e.op==='W')return drive==='Aturat'?'El robot ha esperat sense moure les rodes.':'Ha acabat el temps de moviment. Les rodes tornen a estar quietes.'
+  if(e.op==='N')return 'Ha sonat la nota '+specs.note[3][e.n]+'.'
+  if(e.op==='E')return e.n?'Mira el dibuix a la pantalla de la micro:bit.':'S’ha esborrat la pantalla de la micro:bit.'
+  if(e.op==='P')return 'S’ha encès un punt a la columna '+Math.floor(e.n/10)+' i la fila '+e.n%10+'.'
+  if(e.op==='Y')return 'Mira els llums de sota el robot.'
+  if(e.op==='M'||e.op==='Q')return 'Mira els fars de davant. Què ha canviat?'
+  if(e.op==='X')return 'Tornem a comptar els girs de les rodes des de zero.'
+  if(e.op==='V')return 'La propera nota sonarà amb aquest volum.'
+  return 'La placa ha demanat al servo que es posi a '+e.n*2+'°.'
+}
 async function start(){
   if(controller||!$('readyLive').checked||$('readyLive').disabled)return
-  const source=[]
+  const source=[],parts=[]
   let code
-  try{code=compile(editor.workspace,source)}
+  try{code=compile(editor.workspace,source,parts)}
   catch(e){text('liveError',e.message);return}
+  const controls={parts,manual:$('stepMode').checked}
+  const pace=$('slow').checked&&!$('paceOption').hidden?500:0
   dialog.close()
   controller=new AbortController()
   const route=location.hash
   lock(true)
   lab.classList.add('monitoring')
   monitor.hidden=false
+  monitor.scrollTop=0
   editor.fit()
   window.scrollTo(0,0)
-  $('stopLive').disabled=false
   $('stopLive').focus({preventScroll:true})
   const log=$('events')
   log.replaceChildren()
   text('eventsHeading','Passos confirmats')
   for(const id of ['timer','lastReading','boardTemp','motors','activeBlock'])text(id,'—')
-  text('liveState','Tria la micro:bit amb el receptor v4.')
-  let drive='Aturat',active=false
+  text('liveState','Tria la micro:bit amb el receptor v4.1.')
+  $('liveLesson').hidden=$('nextPreview').hidden=true
+  $('stepLive').onclick=e=>{if(e.detail<=1)controls.step?.()}
+  $('resumeLive').onclick=e=>{if(e.detail<=1)controls.resume?.()}
+  $('pauseLive').onclick=()=>controls.pause?.()
+  buttons('busy')
+  let drive='Aturat',active=false,previous,timing,interactive
+  const label=i=>source[i].toString(66).replaceAll('\u00a0',' ').replace(/(\d)\.(\d)/g,'$1,$2')
+  const loops=i=>parts[i].loops.map(({cycle,total})=>' · Volta '+cycle+' de '+total).join('')
+  function countdown(e,ms,paused=false){
+    if(!interactive||e.op!=='W'||!ms||e.n<5&&!paused)return
+    const bar=$('timeLeft')
+    bar.max=e.n*100
+    bar.value=ms
+    bar.setAttribute('aria-valuetext',seconds(ms))
+    const rest=paused?ms:Math.ceil(ms/100)*100
+    text('secondsLeft',(rest===1000?'Falta ':'Falten ')+seconds(rest))
+    $('countdown').hidden=false
+    if(!paused)timing=e
+  }
+  function show(index,number,caption,why,next){
+    timing=null
+    $('countdown').hidden=true
+    $('liveLesson').hidden=false
+    text('stepCaption','Pas '+number+' · '+caption+loops(index))
+    text('activeBlock',label(index))
+    text('explainLive',why)
+    $('nextPreview').hidden=next===undefined
+    if(next!==undefined)text('nextBlock',label(next)+loops(next))
+    highlight(source[index],source[next])
+  }
   function notify(e){
     if(e.type==='ready'){
       active=true
-      text('liveState','Connectat. Rebo les confirmacions de la placa.')
+      interactive=e.interactive
+      $('liveControls').hidden=!e.interactive
+      text('liveState',e.interactive?'Connectat.':'Receptor v4.0. Actualitza’l per poder fer pauses.')
       text('motors','Aturat')
       return
     }
     if(e.type==='pulse'){
       text('timer',(e.ms/1000).toFixed(1).replace('.',',')+' s')
       text('boardTemp',e.temperature+' °C')
+      if(timing&&e.index===timing.index&&e.remaining<=$('timeLeft').value)countdown(timing,e.remaining)
       return
     }
     if(e.type==='done'){
       text('motors','Aturat')
-      text('liveState','Programa acabat. La placa ha confirmat l’ordre d’aturada.')
+      text('liveState','Programa acabat. La placa ha confirmat l’aturada.')
       return
     }
-    const block=source[e.index]
-    const description=labelOf(block)
-    text('activeBlock',description)
-    highlight(block)
+    if(e.type==='pausing'||e.type==='resuming'){
+      buttons('busy')
+      text('liveState',e.type==='pausing'?'Demanem una pausa…':'Reprenem el programa…')
+      return
+    }
+    if(e.type==='playing'){
+      buttons('playing')
+      text('liveState',e.manual?'Fem un sol bloc.':'En marxa')
+      $('nextPreview').hidden=true
+      return
+    }
+    const i=e.index,block=source[i],part=parts[i],step=log.children.length+1
+    if(e.type==='paused'){
+      const mid=!!(e.remaining||part.offset)
+      text('liveState',mid?'En pausa dins del bloc':'En pausa · Tu tries quan seguim')
+      text('motors','Aturat')
+      buttons('paused',mid)
+      if(mid){
+        const left=e.remaining?(e.op==='N'?'Queden '+seconds(e.remaining)+' de la nota.':'L’espera continuarà des d’aquí.'):'Encara queden ordres dins d’aquest bloc.'
+        show(i,step,'En pausa','Les rodes estan quietes. '+left)
+        countdown(e,e.remaining,true)
+      }else if(previous){
+        show(previous.index,step-1,'Fet',previous.why,i)
+      }else{
+        show(i,1,'A punt','Què creus que farà? Prem «Bloc següent» per provar-ho.')
+      }
+      return
+    }
     if(e.type==='during'){
       text('motors',drive)
-      if(e.op==='N')text('activeBlock','Toca '+specs.note[3][e.n])
+      const now=e.op==='N'?'Sona la nota '+specs.note[3][e.n]+'.':e.duration<e.n*100?'El robot reprèn l’espera.':'El robot espera '+seconds(e.duration)+'.'
+      show(i,step,'Ara',now+(drive==='Aturat'?' Les rodes estan quietes.':' Les rodes giren.'))
+      countdown(e,e.duration)
       return
     }
-    let entry=description
     if(Object.hasOwn(motion,e.op)){
       drive=motion[e.op]+(e.n?' · '+e.n+' %':'')
       text('motors',e.op==='S'?drive:'Preparat · '+drive)
     }
-    if(e.op==='W'||e.op==='N'){
-      text('motors','Aturat')
-      if(drive!=='Aturat')entry+=' · '+drive
+    if(e.op==='W'||e.op==='N')text('motors','Aturat')
+    if(part.offset+1<part.size){
+      show(i,step,'Ara','El robot està fent la seqüència d’aquest bloc.')
+      return
     }
+    let entry=label(i)
+    if((e.op==='W'||e.op==='N')&&drive!=='Aturat')entry+=' · '+drive
     if(e.result!==undefined){
       const reading=readingText(e.op,e.n,e.value)+' · '+(e.result?'Sí':'No')
       text('lastReading',reading)
       entry=reading
     }
+    const why=explain(e,block,part,drive)
+    previous={index:i,why}
+    show(i,step,'Fet',why)
     const row=document.createElement('li')
     const review=document.createElement('button')
-    review.textContent=entry
+    review.textContent=step+'. '+entry+loops(i)
     review.disabled=true
     review.onclick=()=>{
-      highlight(block)
-      text('activeBlock',description)
+      show(i,step,'Revisió',why)
       for(const b of log.querySelectorAll('button'))b.removeAttribute('aria-current')
       review.setAttribute('aria-current','step')
     }
@@ -123,21 +240,24 @@ async function start(){
     log.prepend(row)
   }
   try{
-    await stream(code,navigator.bluetooth,controller.signal,notify,$('slow').checked?500:0)
+    await stream(code,navigator.bluetooth,controller.signal,notify,pace,controls)
   }catch(e){
     text('liveState',e.name==='NotFoundError'?'No has triat cap placa.':e.message)
     text('motors',active?'Comprova el robot. Si cal, prem B o apaga’l.':'—')
+    if(previous)show(previous.index,log.children.length,'Últim pas fet',previous.why)
+    else{highlight();$('liveLesson').hidden=true}
   }finally{
     controller=null
     lock(false)
     for(const b of log.querySelectorAll('button'))b.disabled=false
-    if(log.children.length)$('eventsHeading').textContent='Toca un pas per veure el bloc'
+    if(log.children.length)text('eventsHeading','Toca un pas per veure el bloc')
     if(location.hash!==route)exit()
   }
 }
 export function setupMonitor(){
   $('liveStart').onclick=open
   $('fromRobot').onclick=()=>{$('robot').close();open()}
+  $('liveModes').onchange=mode
   $('readyLive').onchange=()=>{$('runLive').disabled=!$('readyLive').checked}
   $('runLive').onclick=start
   $('exitLive').onclick=exit

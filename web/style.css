@@ -309,35 +309,75 @@ dialog progress{width:100%}
 #hint.quiet{color:#684300;padding-inline:11px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#02816b;box-shadow:0 0 0 3px #c5f3e7;margin:0 2px}
 #liveStart{color:var(--green)}
-#runLive{margin-top:14px}
+#runLive{margin-top:14px;width:100%}
+#liveDialog .box label{display:block}
 #liveError{color:#8e2235}
+#liveModes{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+#liveModes legend{font-weight:850;margin-bottom:8px}
+#liveModes label{cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;border:2px solid var(--line);font-weight:850}
+#liveModes label:has(:checked){background:var(--mint);border-color:#148572;color:var(--green)}
+#liveModes input{margin:0;accent-color:var(--green);height:18px;width:18px;flex-shrink:0}
+#modeInfo{font-weight:800;color:#214b65}
 .monitoring :is(#guide,#stage,#freeHelp,#parts){display:none}
 .monitoring #desk .bar button{visibility:hidden}
+.monitoring #board :is(.blocklyTrash,.blocklyZoom){display:none}
 .monitoring .panels{grid-template-areas:'desk monitor' 'desk monitor';grid-template-columns:minmax(0,1fr) clamp(340px,35%,470px)}
-#monitor{grid-area:monitor;min-height:0;display:flex;flex-direction:column;gap:12px;padding:17px 20px;overflow:auto}
-#monitor .bar{padding:0;min-height:42px}
-#stopLive{background:#bd243a;color:white;font-size:19px;min-height:53px;box-shadow:0 3px #82162a;position:sticky;top:0;z-index:2}
-#liveState{font-weight:800;color:#225568}
+#monitor{grid-area:monitor;min-height:0;display:flex;flex-direction:column;gap:11px;padding:0 18px 15px;overflow:auto}
+#monitor>*:not(#events){flex-shrink:0}
+#monitor .bar{padding:14px 0 7px;background:white;position:sticky;top:0;z-index:2}
+#stopLive{background:#bd243a;color:white;font-size:17px;min-height:47px;box-shadow:0 3px #82162a}
+#stopLive:hover{background:#a01a30}
+#liveState{font-weight:850;color:#225568}
+#liveControls{display:grid;grid-template-columns:1.15fr 1fr;gap:10px;margin-bottom:4px}
+#liveControls button{font-size:16px;padding:10px 6px;min-height:46px}
+#pauseLive{color:#573500;background:#ffdd79;border-color:#ffc33e;box-shadow:0 3px #bf850b}
+#pauseLive:hover{background:#ffd250}
+#resumeLive{color:var(--green);border-color:#86c5b5;box-shadow:0 3px #c5e1d8}
+#liveLesson{background:#fff7d9;border:1px solid #f6db87;border-radius:15px;padding:12px 14px;overflow-wrap:anywhere}
+#stepCaption{color:#815300}
+#activeBlock{display:block;font-size:20px;margin:4px 0}
+#explainLive{line-height:1.35}
+#nextPreview{display:flex;align-items:center;gap:6px;border-top:1px solid #ecd89c;margin-top:8px;padding-top:8px;color:#684510;font-size:15px}
+#nextPreview b{color:var(--ink)}
+#countdown{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:15px;font-weight:850;font-variant-numeric:tabular-nums}
+#timeLeft{display:block;flex:1;min-width:0;width:0;height:15px}
+#secondsLeft{white-space:nowrap;min-width:6.7em;text-align:right}
 .measures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.measures div{background:#edf5f5;border-radius:12px;padding:10px}
-.measures div:last-child{grid-column:span 2}
+.measures div{background:#edf5f5;border-radius:12px;padding:7px 10px}
 .measures small{color:#4b6178;display:block}
 .measures strong{font-size:16px;overflow-wrap:anywhere;display:block}
-#events{margin:0;flex:1;min-height:90px;overflow:auto;padding:0;list-style:none}
+#events{margin:0;flex:1;min-height:76px;overflow:auto;padding:0;list-style:none}
 #events li{border-top:1px solid #e6eaed;padding:6px;font-size:15px}
 #events li:first-child{color:var(--green);font-weight:850}
 .note{font-size:14px;color:var(--sub)}
 .litBlock>.blocklyPath{stroke:#052553!important;stroke-width:4px!important;filter:drop-shadow(0 0 5px #ffda44)}
+.nextBlock>.blocklyPath{stroke:#19425e!important;stroke-width:3px!important;stroke-dasharray:6 5}
+@media(min-width:761px) and (max-width:1070px){
+  #monitor{padding-inline:13px}
+  #liveControls button{font-size:15px}
+}
 @media(max-width:760px){
   #monitor{order:2;min-height:300px;gap:8px;padding:10px 12px}
-  #monitor .bar{min-height:34px}
+  #monitor .bar{min-height:28px;padding:0;position:static}
+  #monitor .bar:has(#exitLive[hidden]) h2{display:none}
+  #monitor .bar:has(#exitLive[hidden]){position:fixed;inset:auto 0 0;background:white;z-index:20;border-top:1px solid var(--line);padding:9px 5% max(14px,env(safe-area-inset-bottom))}
+  #liveLesson{padding:10px 12px}
+  #liveControls button{font-size:15px}
+  #activeBlock{font-size:18px}
   #monitor #events{max-height:160px}
   #monitor .measures div{padding:6px}
   .monitoring #desk{min-height:0;height:32dvh;max-height:310px}
   .monitoring #desk .bar,.monitoring .lab-title,.working:has(.monitoring) header{display:none}
   #lab.monitoring{padding-top:8px}
-  .monitoring #stopLive{position:fixed;bottom:15px;inset-inline:5%}
-  #lab.monitoring{padding-bottom:85px}
+  #lab.monitoring:has(#exitLive[hidden]){padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+}
+@media(max-width:420px){
+  #liveModes label{padding:10px 6px;gap:5px;font-size:15px}
+  #liveDialog{padding:19px}
+}
+@media(max-width:355px){
+  #liveControls .icon{display:none}
+  #liveModes{grid-template-columns:1fr}
 }
 @media(max-width:465px){
   #desk .bar{gap:0;padding:5px 7px}
@@ -356,7 +396,7 @@ dialog progress{width:100%}
   .free #desk .bar{justify-content:space-between}
 }
 @media(max-width:760px){
-  #monitor #stopLive{top:auto;height:54px;z-index:20}
+  #monitor #stopLive{height:52px;width:100%}
   #monitor .note{font-size:13px}
   .monitoring #desk{flex-shrink:0}
   .monitoring .panels{width:100%}

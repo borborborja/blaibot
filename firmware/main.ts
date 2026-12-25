@@ -209,9 +209,58 @@ let activeId = ""
 let liveMotion = "S"
 let livePower = 0
 let liveNote = false
+let noteIndex = 0
+// v4.1 adds pause-aware sessions. Legacy LIVE4 and button A keep their old semantics.
+let pausable = false
+let held = false
+let heldAt = 0
+let remaining = 0
+function activeTime(now:number) {
+    return (held ? heldAt : now)-started
+}
+function completeTimedBlock() {
+    liveUntil=0
+    wheels(0,0)
+    if (liveNote) {
+        music.stopAllSounds()
+        peakSound=0
+    }
+    if (busError) finishLive("I2C")
+    else if (live) bluetooth.uartWriteString("="+activeId+"\n")
+}
+function holdLive(now:number) {
+    // At the deadline the block has completed. Confirm that before the pause.
+    if (liveUntil && liveUntil<=now) completeTimedBlock()
+    if (!live) return
+    held=true
+    heldAt=now
+    remaining=liveUntil ? liveUntil-now : 0
+    liveUntil=0
+    wheels(0,0)
+    music.stopAllSounds()
+    // Keep an earlier clap for the next sensor block. Ignore the speaker.
+    if (liveNote && remaining) peakSound=0
+    if (busError) finishLive("I2C")
+    else if (live) bluetooth.uartWriteString(remaining ? "HELD:"+activeId+":"+remaining+"\n" : "HELD\n")
+}
+function resumeLive(now:number) {
+    started+=now-heldAt
+    held=false
+    if (remaining>0) {
+        liveUntil=now+remaining
+        remaining=0
+        move(liveMotion,livePower)
+        if (liveNote && live && !busError) music.ringTone(notes[noteIndex])
+    }
+    if (busError) finishLive("I2C")
+    else if (live) bluetooth.uartWriteString("PLAY\n")
+}
 function finishLive(result:string) {
     if (!live) return
     live = false
+    held = false
+    pausable = false
+    remaining = 0
     cancelRun = true
     liveUntil = 0
     wheels(0,0)
@@ -225,23 +274,14 @@ basic.forever(function () {
     if (live) {
         let elapsed = input.runningTime()
         if (cancelRun || input.buttonIsPressed(Button.B)) finishLive("STOPPED")
-        else if (elapsed-started>=30000 || elapsed-lastBeat>=1000) finishLive("TIMEOUT")
-        else if (liveUntil && elapsed>=liveUntil) {
-            liveUntil = 0
-            wheels(0,0)
-            if (liveNote) {
-                music.stopAllSounds()
-                peakSound = 0
-            }
-            if (busError) finishLive("I2C")
-            else bluetooth.uartWriteString("="+activeId+"\n")
-        }
+        else if (activeTime(elapsed)>=30000 || elapsed-lastBeat>=1000) finishLive("TIMEOUT")
+        else if (!held && liveUntil && elapsed>=liveUntil) completeTimedBlock()
     } else if (running && !cancelRun && (input.buttonIsPressed(Button.B) || input.runningTime()-started>=30000)) {
         cancelRun = true
         wheels(0,0)
         music.stopAllSounds()
     }
-    if (running && listenSound && !cancelRun) peakSound=Math.max(peakSound,input.soundLevel())
+    if (running && !held && listenSound && !cancelRun) peakSound=Math.max(peakSound,input.soundLevel())
     basic.pause(10)
 })
 function valid(s: string) {
@@ -307,10 +347,11 @@ bluetooth.onUartDataReceived("\n",function () {
         finishLive("STOPPED")
         return
     }
-    if (line=="LIVE4" || line=="LIVE4C") {
+    let interactive=line=="LIVE4P" || line=="LIVE4PC"
+    if (line=="LIVE4" || line=="LIVE4C" || interactive) {
         if (running || receiving) bluetooth.uartWriteString("BUSY\n")
         else if (bootError) bluetooth.uartWriteString("I2C\n")
-        else if (line=="LIVE4C" && !compassReady) bluetooth.uartWriteString("COMPASS\n")
+        else if ((line=="LIVE4C" || line=="LIVE4PC") && !compassReady) bluetooth.uartWriteString("COMPASS\n")
         else {
             busError=false
             wheels(0,0)
@@ -320,7 +361,9 @@ bluetooth.onUartDataReceived("\n",function () {
             }
             cancelRun=false
             running=true
-            live=true
+            pausable=interactive
+            held=interactive
+            remaining=0
             lastIndex=-1
             liveUntil=0
             liveTicks=0
@@ -332,7 +375,9 @@ bluetooth.onUartDataReceived("\n",function () {
             music.setVolume(90)
             started=input.runningTime()
             lastBeat=started
-            bluetooth.uartWriteString("READY4\n")
+            heldAt=started
+            live=true
+            bluetooth.uartWriteString(pausable ? "READY4P\n" : "READY4\n")
         }
         return
     }
@@ -436,19 +481,36 @@ function liveCommand(line:string) {
         finishLive("STOPPED")
         return
     }
-    if (now-started>=30000 || now-lastBeat>=1000) {
+    if (activeTime(now)>=30000 || now-lastBeat>=1000) {
         finishLive("TIMEOUT")
         return
     }
     if (line=="!") {
         lastBeat=now
-        bluetooth.uartWriteString("~"+(now-started)+":"+input.temperature()+"\n")
+        let pulse="~"+activeTime(now)+":"+input.temperature()
+        // Include the board's own countdown only while a timed order runs.
+        // The id lets the browser ignore late updates from a previous block.
+        if (pausable && liveUntil>now) pulse+=":"+activeId+":"+(liveUntil-now)
+        bluetooth.uartWriteString(pulse+"\n")
         return
     }
-    if (liveUntil || line.length!=6 || line.charAt(0)!=":" ||
+    if (pausable && line=="PAUSE4" && !held) {
+        lastBeat=now
+        holdLive(now)
+        return
+    }
+    if (pausable && line=="RESUME4" && held) {
+        lastBeat=now
+        resumeLive(now)
+        return
+    }
+    if (line=="DONE4" && !liveUntil && !remaining && lastIndex>=0) {
+        finishLive("DONE")
+        return
+    }
+    if (held || liveUntil || line.length!=6 || line.charAt(0)!=":" ||
         "0123456789".indexOf(line.charAt(1))<0 || "0123456789".indexOf(line.charAt(2))<0) {
-        if (line=="DONE4" && !liveUntil && lastIndex>=0) finishLive("DONE")
-        else finishLive("ERR")
+        finishLive("ERR")
         return
     }
     let id=line.substr(1,2)
@@ -476,6 +538,7 @@ function liveCommand(line:string) {
         response+=":"+(result ? "1" : "0")+":"+reading
     } else if (op=="W" || op=="N") {
         liveNote=op=="N"
+        noteIndex=n
         let ticks=liveNote ? 2 : n
         liveTicks+=ticks
         if (liveTicks>290) {

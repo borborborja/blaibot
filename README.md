@@ -41,7 +41,7 @@ Per acompanyar un infant, abans de cada prova pregunteu «Què creus que passar�
 | --- | --- | --- | --- |
 | **Prova** | Simulador del navegador, amb entrades manuals | Prem Prova | Quadrat vermell de la pista |
 | **Envia per Bluetooth** | A la placa, amb el programa a la RAM | Després de «Rebut!», prem A. Pots tancar el navegador | Botó B |
-| **En directe** | El navegador envia cada ordre i la placa en confirma el resultat | En triar la placa després de confirmar, sense prémer A | **Atura el robot** o B |
+| **En directe** | El navegador envia cada ordre i la placa en confirma el resultat | **Tot seguit** comença en triar la placa. **Bloc a bloc** espera que premis **Bloc següent** | **Pausa** per reprendre, **Atura el robot** o B per acabar |
 
 **Robot real.** Feu les primeres proves amb un adult, les rodes aixecades i l’interruptor a mà. Si el robot no respon, talleu l’alimentació. Els servos poden quedar alimentats després de prémer B. La lectura del sonar només es fa quan el programa la demana. El simulador és orientatiu.
 
@@ -52,13 +52,17 @@ Per acompanyar un infant, abans de cada prova pregunteu «Què creus que passar�
 3. Si no hi ha WebUSB, usa **Descàrrega i còpia manual** i copia [BlaiBot.hex](https://github.com/borborborja/blaibot/releases/latest/download/BlaiBot.hex) a **MICROBIT**. Evita la unitat MAINTENANCE. Aquesta instal·lació actualitza l’aplicació receptora i conserva la [interfície USB DAPLink](https://tech.microbit.org/firmware/daplink-interface/).
 4. Espera que deixi de parpellejar. Torna a muntar la placa amb el robot apagat, vincula-la si cal i segueix la [guia de primera prova](docs/taller.md#primera-installació-i-prova-amb-el-robot).
 
-El receptor **v4** conserva la càrrega autònoma del protocol v3. Per al mode en directe cal el receptor v4. El navegador ha de permetre Web Bluetooth. Si les funcions de dispositiu no estan disponibles en un fitxer local, obre el taller des de localhost o HTTPS. El suport USB i Bluetooth és independent.
+El receptor **v4.1** conserva la càrrega autònoma del protocol v3. El receptor v4.0 permet executar el programa tot seguit. Actualitza’l a v4.1 per fer pauses i avançar bloc a bloc. El navegador ha de permetre Web Bluetooth. Si les funcions de dispositiu no estan disponibles en un fitxer local, obre el taller des de localhost o HTTPS. El suport USB i Bluetooth és independent.
 
-### En directe
+### En directe, al ritme de l’infant
 
-El monitor ressalta el bloc actiu, mostra la darrera lectura del sensor i conserva els passos confirmats. Toca’n un després de la prova per tornar al bloc. Les ordres de motor són consignes. La posició del robot i la velocitat real no s’infereixen a partir d’aquestes ordres.
+1. Obre **El radar de colors → En directe → Bloc a bloc**. Confirma les precaucions i prem **Connecta en pausa**. Deixa que l’infant llegeixi la pregunta del primer bloc.
+2. Poseu un objecte davant del sonar. Abans de prémer **Bloc següent**, pregunteu «Quin color creus que s’encendrà?». El monitor mostra la distància que ha llegit el robot i destaca amb una línia discontínua el bloc que vindrà després.
+3. Torna a prémer **Bloc següent** per provar la predicció. En acabar, toca un pas de l’historial per tornar a veure el bloc i l’explicació. Repetiu la prova amb l’objecte a l’altra banda del límit de 25 cm.
 
-![Monitor en directe amb una placa simulada i l’espera destacada](docs/directe.png)
+![El radar en pausa amb una placa simulada. El sonar ha llegit 45 cm i el bloc següent encendrà els fars verds](docs/directe.png)
+
+**Continua** executa la resta del programa tot seguit. **Pausa** demana a la placa que pari les rodes i el so. Si encara falta una part de l’espera o de la nota, el monitor indica quant en queda. **Acaba el bloc** completa només el bloc interromput. Els efectes amb diverses ordres compten com un sol bloc. En una repetició, el monitor indica la volta actual. El temps en pausa queda fora del límit de 30 segons, sempre que es mantingui la connexió.
 
 En directe, el robot aplica el moviment durant les esperes i les notes i para entre ordres temporitzades. Hi pot haver petites pauses. Per a moviments continus o lectures de velocitat mentre les rodes giren, utilitza el mode autònom. Consulta els [límits i el protocol](docs/directe.md).
 
@@ -71,7 +75,19 @@ npm ci --ignore-scripts
 npm start
 ```
 
-Obre [localhost:8080](http://localhost:8080). Per generar únicament els fitxers estàtics i el paquet autònom `dist/BlaiBot.html`, executa `npm run build`. També hi ha la configuració opcional de Docker Compose amb `docker compose up --build` i `docker compose down`. Només publica el port a 127.0.0.1. El Bluetooth pertany al dispositiu del navegador.
+Obre [localhost:8080](http://localhost:8080). Per generar únicament els fitxers estàtics i el paquet autònom `dist/BlaiBot.html`, executa `npm run build`.
+
+### Com es genera cada fitxer
+
+La compilació i la publicació d’aquesta versió són manuals. El repositori no té cap flux de GitHub Actions. Un `git push` per si sol no crea una imatge ni actualitza les descàrregues.
+
+| Resultat | Com es genera |
+| --- | --- |
+| Receptor `web/BlaiBot.hex` | `sh firmware/build.sh` compila [main.ts](firmware/main.ts) per a micro:bit V2. El repositori ja inclou el HEX verificat |
+| Web i HTML autònom | `npm ci --ignore-scripts` i `npm run build` verifiquen el HEX i l’incorporen a la web |
+| Imatge Docker local | `docker compose build` construeix la web amb Node i en copia el resultat a Nginx. Utilitza el HEX inclòs al repositori |
+
+Per construir i iniciar la web amb Docker en una sola ordre, executa `docker compose up --build`. Obre [127.0.0.1:8080](http://127.0.0.1:8080) i utilitza `docker compose down` per tancar-la. El port només s’exposa a la màquina local. Les connexions USB i Bluetooth les gestiona el navegador.
 
 ### Proves
 
@@ -84,6 +100,6 @@ També pots indicar un executable Chromium local amb la variable `CHROME`. Les p
 
 Per recompilar el receptor, executa `sh firmware/build.sh`. El procés comprova les sumes de cada registre Intel HEX. Si canvies el firmware, revisa el binari, actualitza la mida i el SHA-256 de [receiver.mjs](receiver.mjs) i torna a executar les proves. La web rebutja una imatge que no coincideixi amb aquests valors.
 
-**Estat de la v4.** S’han provat el simulador, els projectes guiats, la descàrrega, els fluxos WebUSB i Bluetooth amb dispositius simulats i les dues famílies de protocol I²C. Queden pendents les proves amb maquinari físic i Docker. Vegeu la [llista de comprovació](docs/directe.md#primera-prova-física).
+**Estat de la v4.1.** S’han provat el simulador, els projectes guiats, la descàrrega, els fluxos WebUSB i Bluetooth amb dispositius simulats i les dues famílies de protocol I²C. Queden pendents les proves amb maquinari físic i Docker. Vegeu la [llista de comprovació](docs/directe.md#primera-prova-física).
 
 Projecte independent. [Fonts i atribucions](docs/taller.md#fonts-i-atribució) · [Llicències de tercers](web/NOTICE.txt).

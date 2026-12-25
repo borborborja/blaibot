@@ -171,8 +171,14 @@ const walk=block('F',{POWER:number(35)},block('control_wait',{DURATION:number(1,
 assert.equal(compile(workspace(walk)),'F35W10S00')
 const seq=block('control_repeat',{TIMES:number(2,"TIMES"),SUBSTACK:block('control_if',{CONDITION:block('near'),SUBSTACK:walk})})
 const mapped=[]
-assert.equal(compile(workspace(seq),mapped),'I03F35W10S00'.repeat(2))
+const parts=[]
+assert.equal(compile(workspace(seq),mapped,parts),'I03F35W10S00'.repeat(2))
 assert.deepEqual(mapped.map(b=>b.type),['near','F','control_wait','S','near','F','control_wait','S'])
+assert.deepEqual(parts.map(p=>p.loops[0].cycle),[1,1,1,1,2,2,2,2])
+const nestedParts=[]
+const nestedLoop=block('control_repeat',{TIMES:number(2,'TIMES'),SUBSTACK:seq})
+compile(workspace(nestedLoop),[],nestedParts)
+assert.deepEqual(nestedParts[8].loops,[{cycle:2,total:2},{cycle:1,total:2}])
 assert.throws(()=>compile(workspace(block('unknown'))))
 assert.throws(()=>compile(workspace(block('B',{POWER:number(61)}))))
 assert.throws(()=>compile(workspace(block('control_repeat',{TIMES:number(11,"TIMES"),SUBSTACK:seq}))))
@@ -427,6 +433,118 @@ for(const version of [1,2]){
  sendLine(':02W05')
  checkStop()
  ctx.pins.i2cWriteBuffer=writeFailed
+ const response=()=>new TextDecoder().decode(tx.value).trim()
+ const openPaused=()=>{
+   sendLine('LIVE4P')
+   assert.equal(response(),'READY4P')
+   assert.ok(get('held'))
+   assert.deepEqual(commands.at(-1),stopped)
+ }
+ const keepAlive=ms=>{
+   const active=get('activeTime(input.runningTime())')
+   while(ms>0){
+     clock+=500
+     sendLine('!')
+     assert.equal(response(),'~'+active+':25')
+     ms-=500
+   }
+ }
+ // The child can take as long as needed to read while the link stays alive.
+ openPaused()
+ keepAlive(41000)
+ sendLine('RESUME4')
+ assert.equal(response(),'PLAY')
+ sendLine(':00F35')
+ sendLine(':01W10')
+ assert.equal(response(),'@01')
+ const moving=commands.at(-1)
+ assert.notDeepEqual(moving,stopped)
+ clock+=300
+ sendLine('!')
+ assert.equal(response(),'~300:25:01:700')
+ sendLine('PAUSE4')
+ assert.equal(response(),'HELD:01:700')
+ assert.deepEqual(commands.at(-1),stopped)
+ keepAlive(35000)
+ sendLine('RESUME4')
+ assert.equal(get('liveUntil'),clock+700)
+ assert.deepEqual(commands.at(-1),moving)
+ clock+=499
+ sendLine('!')
+ assert.equal(response(),'~799:25:01:201')
+ sendLine('PAUSE4')
+ assert.equal(response(),'HELD:01:201')
+ keepAlive(1500)
+ sendLine('RESUME4')
+ clock+=200
+ watchdog()
+ assert.deepEqual(commands.at(-1),moving)
+ watchdog()
+ assert.equal(response(),'=01')
+ assert.deepEqual(commands.at(-1),stopped)
+ sendLine(':02N02')
+ assert.ok(playing)
+ clock+=85
+ sendLine('PAUSE4')
+ assert.equal(response(),'HELD:02:115')
+ assert.ok(!playing)
+ keepAlive(2000)
+ sendLine('RESUME4')
+ assert.ok(playing)
+ assert.equal(tones.at(-1),330)
+ clock+=115
+ sendLine('PAUSE4')
+ assert.equal(response(),'HELD')
+ assert.equal(get('remaining'),0)
+ assert.ok(!playing)
+ sendLine('DONE4')
+ assert.equal(response(),'DONE')
+ checkStop()
+ for(const action of [()=>buttons[2](),onClose,()=>sendLine('STOP4'),()=>{clock+=1001;watchdog()},
+   ()=>sendLine('PAUSE4'),()=>sendLine('DONE4'),()=>sendLine(':01F55')]){
+   openPaused()
+   sendLine('RESUME4')
+   sendLine(':00N01')
+   sendLine('PAUSE4')
+   action()
+   checkStop()
+   assert.equal(get('remaining'),0)
+   sendLine('RESUME4')
+   assert.equal(response(),'ERR')
+   checkStop()
+ }
+ openPaused()
+ sendLine(':00F35')
+ checkStop()
+ openPaused()
+ sendLine('RESUME4')
+ sendLine('RESUME4')
+ checkStop()
+ openPaused()
+ keepAlive(30500)
+ sendLine('RESUME4')
+ for(let i=0;i<60;i++){clock+=500;sendLine('!')}
+ assert.equal(response(),'TIMEOUT')
+ checkStop()
+ sendLine('LIVE4PC')
+ assert.equal(response(),'COMPASS')
+ checkStop()
+ openPaused()
+ sendLine('RESUME4')
+ sendLine(':00W01')
+ ctx.input.soundLevel=()=>160
+ watchdog()
+ clock+=100
+ watchdog()
+ sendLine('PAUSE4')
+ ctx.input.soundLevel=()=>255
+ watchdog()
+ ctx.input.soundLevel=()=>0
+ sendLine('RESUME4')
+ sendLine(':01a45')
+ assert.equal(response(),'=01:1:627')
+ sendLine('DONE4')
+ checkStop()
  const ticker=setInterval(()=>{if(liveState())watchdog()},6)
  try{
    const events=[]
@@ -456,6 +574,70 @@ for(const version of [1,2]){
    assert.ok(events.some(e=>e.op==='Q'))
    await runStream('F35N00W02S00')
    assert.deepEqual(events.filter(e=>e.type==='during').map(e=>e.op),['N','W'])
+   // Real stream code, real receiver code, simulated time and radio.
+   const steps=async (code,controls,onEvent)=>{
+     events.length=0
+     await stream(code,ble,new AbortController().signal,e=>{
+       events.push(e)
+       onEvent(e)
+     },0,controls)
+     assert.ok(!controls.step&&!controls.pause&&!controls.resume)
+     checkStop()
+   }
+   const positions=()=>events.filter(e=>e.type==='paused').map(e=>e.index)
+   const acked=()=>events.filter(e=>e.type==='ack').map(e=>e.index)
+   const controls={manual:true,parts:[]}
+   const repeatEffect=block('control_repeat',{TIMES:number(2,'TIMES'),SUBSTACK:{...block('effect'),getFieldValue:()=>'0'}})
+   const expanded=compile(workspace(repeatEffect),[],controls.parts)
+   await steps(expanded,controls,e=>{
+     if(e.type==='paused'){controls.step();controls.step();controls.resume()}
+   })
+   assert.deepEqual(positions(),[0,7])
+   assert.deepEqual(acked(),Array.from({length:14},(_,i)=>i))
+   controls.parts=[]
+   for(const [cm,expected] of [[0,[0,5,6,10,11,12]],[500,[0,2,3]]]){
+     echo=cm
+     await steps(demo,controls,e=>{if(e.type==='paused')controls.step()})
+     assert.deepEqual(positions(),expected)
+     assert.deepEqual(acked(),expected)
+   }
+   controls.manual=false
+   let interrupted=false
+   await steps('F35W10S00',controls,e=>{
+     if(e.type==='during'&&!interrupted){
+       interrupted=true
+       clock+=250
+       controls.pause()
+       controls.pause()
+     }
+     if(e.type==='paused'){
+       assert.deepEqual(commands.at(-1),stopped)
+       if(e.remaining){
+         assert.equal(e.remaining,750)
+         controls.step()
+       }else controls.resume()
+     }
+   })
+   assert.deepEqual(positions(),[1,2])
+   assert.deepEqual(acked(),[0,1,2])
+   assert.deepEqual(events.filter(e=>e.type==='during').map(e=>e.duration),[1000,750])
+   const timerEvents=[]
+   await stream('W08',ble,new AbortController().signal,e=>timerEvents.push(e),0,{manual:false})
+   assert.ok(timerEvents.some(e=>e.type==='pulse'&&e.index===0&&e.remaining>0&&e.remaining<800))
+   checkStop()
+   await steps('W01S00',controls,e=>{
+     if(e.type==='during'){clock+=100;controls.pause()}
+     if(e.type==='paused')controls.resume()
+   })
+   assert.deepEqual(positions(),[1])
+   assert.deepEqual(acked(),[0,1])
+   for(const physical of [true,false]){
+     const stop=new AbortController()
+     await assert.rejects(stream('F35W10',ble,stop.signal,e=>{
+       if(e.type==='paused')physical?buttons[2]():stop.abort()
+     },0,{manual:true}),/aturada/)
+     checkStop()
+   }
    const abort=new AbortController()
    await assert.rejects(stream('F35W99',ble,abort.signal,e=>{if(e.type==='during')abort.abort()}),/aturada/)
    checkStop()
