@@ -20,3 +20,10 @@ https://github.com/lancaster-university/microbit-dal
 Protocol I2C i sonar adaptats d'ELECFREAKS pxt-cutebot-pro 2.1.2
 https://github.com/elecfreaks/pxt-cutebot-pro
 Copyright (c) 2022 ELECFREAKS (MIT, ELECFREAKS.txt).
+
+WebUSB · @microbit/microbit-connection 1.0.3 (MIT, microbit-connection.txt)
+https://github.com/microbit-foundation/microbit-connection
+nrf-intel-hex (BSD, nrf-intel-hex.txt)
+https://github.com/NordicSemiconductor/nrf-intel-hex
+Nunito (SIL Open Font License, Nunito.txt), distribuïda amb Fontsource.
+https://fontsource.org/fonts/nunito

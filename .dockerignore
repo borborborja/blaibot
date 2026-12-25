@@ -2,7 +2,5 @@
 !web/
 !web/**
 !package*.json
-!app.mjs
-!core.mjs
+!*.mjs
 !build.sh
-!ca.mjs

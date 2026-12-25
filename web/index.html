@@ -1,66 +1,158 @@
-<!doctype html><html lang="ca"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BlaiBot · Taller de robots</title>
-<style>
-*{box-sizing:border-box}body{margin:0;color:#172856;background:#eff3ff;font:16px system-ui;display:flex;flex-direction:column;height:100dvh}
-header,footer{display:flex;align-items:center;gap:10px;padding:12px 20px;flex-wrap:wrap}
-header{background:#192858;color:white}strong{font-size:24px;margin-right:auto}button,a{font:inherit;font-weight:650;cursor:pointer}
-button{color:#192858;background:white;border:none;border-radius:12px;padding:11px 16px}
-#test{background:#70ecc8}#send{background:#ffcf56}button:disabled{opacity:.6}
-main{flex:1;display:grid;grid-template-columns:1fr 290px;min-height:0}
-#editor{min-width:0;min-height:0;position:relative}aside{padding:18px;overflow:auto}
-h2{font-size:18px;margin:6px 0 14px}p{line-height:1.55}a{color:#3549bc}
-.track{border-radius:18px;display:grid;place-items:center;height:170px;background:repeating-linear-gradient(45deg,#d4e4ff 0 12px,#dceaff 12px 24px);margin-bottom:12px}
-#car{background:#ffbd27;border:3px solid #192858;box-shadow:0 6px #192858,0 -6px #192858;border-radius:10px;padding:3px 4px 3px 18px;font-weight:bold}
-footer{background:white;border-top:1px solid #ddd;font-weight:600;min-height:56px}
-@media(max-width:800px){main{grid-template-columns:1fr;grid-template-rows:1fr auto}header,footer{padding:7px;gap:6px;font-size:14px}button{padding:8px}strong{font-size:18px}aside{display:flex;align-items:center;justify-content:space-around;gap:8px;font-size:13px;padding:5px}aside h2,aside p{display:none}.track{height:74px;width:180px;overflow:hidden;flex-shrink:0;margin:0}#car{scale:.54}#editor{min-height:240px}}@media(max-width:540px){#editor{zoom:.74}}
-#car{position:relative}#car i{position:absolute;right:-7px;width:13px;height:13px;border:2px solid #172856;border-radius:50%;background:#26334e}#left{top:-3px}#right{bottom:-3px}
-.inputs{display:grid;gap:10px}.inputs input[type=range]{display:block;width:100%}.inputs label{cursor:pointer}
-dialog{border:0;border-radius:20px;max-width:94vw;color:#192858;padding:24px}dialog::backdrop{background:#13234b99}
-#choose{display:grid;gap:12px}#entry{font:700 25px system-ui;width:100%;text-align:center;padding:8px;border:2px solid #465d9d;border-radius:12px}
-#entry[aria-invalid=true]{background:#fff2ee;border-color:#c32800}#entry[aria-invalid=true]~#help{color:#a12100}
-#accept{background:#70ecc8}#slider{width:100%}#help{min-height:26px}
-@media(max-width:800px){.track{width:36%;margin:0}.inputs{gap:3px}.inputs input{margin:2px}.inputs label{white-space:nowrap}}
-select{font:inherit;font-weight:700;color:#182854;background:#fff;border:0;padding:11px 7px;border-radius:10px;max-width:150px}
-#level{background:#c8cdff}#halt{color:#bd2940}
-#outside:not(:empty){background:#fff2b3;padding:5px 10px;font-size:13px;max-height:45px;overflow:auto}
-#matrix{display:grid;grid-template-columns:repeat(5,1fr);background:#192858;padding:5px;gap:3px;border-radius:7px;width:60px;height:60px}
-#matrix i{background:#445584;border-radius:3px}#matrix .on{background:#ff5059;box-shadow:0 0 3px #ff4040}
-.outputs{display:flex;gap:5px;align-items:center;justify-content:space-between;margin-bottom:12px}#simulate,#closeSim{background:#ccdaff}
-#closeSim{float:right;position:sticky;top:0}#sliders,#gestures{display:grid;grid-template-columns:repeat(2,minmax(100px,1fr));gap:10px;margin-top:20px}#sliders input{display:block;width:100%}
-#sensors{max-height:85dvh;width:530px}#sensors output{color:#503abd;font-weight:bold}
-@media(max-width:920px){header{gap:5px;padding:6px}select,button{padding:7px;font-size:14px}#examples{max-width:105px}}
-@media(max-width:800px){aside{flex-wrap:wrap}.outputs{flex-direction:column;margin:0;gap:2px}.track{width:28%;height:94px}#matrix{width:45px;height:45px}#effect{font-size:11px}.inputs{font-size:12px;max-width:47%}#simulate{padding:5px}header{justify-content:center}}
-@media(max-width:390px){header,header select,header button{font-size:12px}.track{width:24%}#sliders{font-size:13px}}
-#car b{position:absolute;left:3px;width:9px;height:9px;border:1px solid #fff;background:#26334e;border-radius:50%}#under1{top:3px}#under2{bottom:3px}
-</style>
-<header><strong>⚙ BlaiBot</strong>
-<select id="level" aria-label="Nivell"><option value="0">Principiant</option><option value="1">Mitjà</option><option value="2">Avançat</option></select>
-<select id="examples" aria-label="Exemples"><option value="">Exemples</option><option value="walk">Primer viatge</option><option value="lights">Llums i so</option><option value="clap">Palmada</option><option value="line">Pista de línia</option><option value="obstacle">Obstacle</option><option value="wheel">Una volta</option></select>
-<button id="undo">Desfés</button><button id="test">▶ Prova</button><button id="halt" aria-label="Atura la simulació">■</button><button id="send">Enviar per Bluetooth</button></header>
-<div id="outside" role="status"></div>
-<main><div id="editor"></div><aside>
-<h2>Pista de proves</h2><div class="track"><div id="car"><b id="under1"></b><b id="under2"></b><i id="left"></i>▶<i id="right"></i></div></div>
-<div class="outputs"><div id="matrix" aria-label="Matriu de LED"></div><output id="effect"></output><button id="simulate">Simula</button></div>
-<div class="inputs">
-<label>Sonar · <output id="cm">Sense eco</output><input type="range" min="2" max="100" value="100" id="distance"></label>
-<div>Línia
-<label><input type="checkbox" id="ch1">1</label>
-<label><input type="checkbox" id="ch2">2</label>
-<label><input type="checkbox" id="ch3">3</label>
-<label><input type="checkbox" id="ch4">4</label>
-</div>
-<a title="Si tens la v1 o la v2, actualitza per USB abans d’enviar" href="BlaiBot.hex" download>Receptor v3 USB ↓</a>
-</div>
-<p>Arrossega els blocs i encaixa’ls sota el groc. Toca els números per canviar-los.</p>
-<p>El motor continua en marxa durant les esperes. Prova una velocitat de l’1 al 60 %.</p>
-<p><b>A</b> inicia el programa al robot.<br><b>B</b> atura els motors.</p>
-
-</aside></main><footer id="status" role="status">Prem Prova i mira com avança el robot durant un segon.</footer>
-<dialog id="sensors"><button id="closeSim">Fet</button><h2>Sensors simulats</h2>
-<div id="sliders"></div><div id="gestures"></div></dialog>
-<dialog id="numberDialog"><form id="choose">
-<label for="entry" id="range"></label><input id="entry" autocomplete="off" maxlength="12" aria-describedby="help">
-<input id="slider" type="range" aria-label="Tria el valor"><span id="help" role="status"></span>
-<div><button type="button" id="cancel">Cancel·la</button><button id="accept">Fet</button></div>
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fcfbf6">
+  <title>BlaiBot · Projectes de robòtica</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="top">
+    <a class="brand" href="#projectes" aria-label="BlaiBot, inici"><span id="logo"></span>BlaiBot</a>
+    <nav aria-label="Seccions">
+      <a id="toProjects" href="#projectes"><i data-icon="grid"></i>Projectes</a>
+      <a id="toFree" href="#taller"><i data-icon="blocks"></i>Taller lliure</a>
+    </nav>
+    <span id="stars" title="Projectes superats"></span>
+    <button id="openRobot" class="outline" aria-label="El meu robot, Bluetooth i firmware"><i data-icon="chip"></i><span>El meu robot</span></button>
+  </div>
+</header>
+<div id="storageWarning" role="status" hidden>El navegador no permet desar els canvis. Si tanques la pàgina, pots perdre el progrés.</div>
+<main id="home" hidden>
+  <section id="hero" aria-labelledby="featured"></section>
+  <div class="shelf">
+    <h2>Projectes guiats</h2>
+    <div id="filters" role="group" aria-label="Filtra per nivell"></div>
+  </div>
+  <section id="cards" aria-label="Tria un projecte"></section>
+  <footer>BlaiBot · Pots fer tots els projectes sense tenir robot. <button class="link" id="openHelp">Guia per a famílies</button></footer>
+</main>
+<main id="lab" hidden>
+  <div class="lab-title">
+    <a href="#projectes" aria-label="Torna als projectes" class="outline square"><i data-icon="back"></i></a>
+    <h1 id="labTitle"></h1>
+    <div id="stepProgress"></div>
+    <div id="freeTools">
+      <select id="level" aria-label="Nivell"><option value="0">Principiant</option><option value="1">Mitjà</option><option value="2">Avançat</option></select>
+      <select id="examples" aria-label="Exemples"><option value="">Exemples</option><option value="walk">Primer viatge</option><option value="lights">Llums i so</option><option value="clap">Palmada</option><option value="line">Pista de línia</option><option value="obstacle">Obstacle</option><option value="wheel">Una volta</option></select>
+    </div>
+    <button id="restart" class="quiet" title="Reinicia el projecte" aria-label="Reinicia el projecte"><i data-icon="reset"></i><span>Reinicia</span></button>
+  </div>
+  <div id="outside" role="status"></div>
+  <div class="panels">
+    <section id="guide" class="panel" aria-label="Guia del projecte" aria-live="polite"></section>
+    <section id="desk" class="panel" aria-label="Editor de blocs">
+      <div class="bar">
+        <h2>El teu programa</h2>
+        <button id="undo" class="quiet"><i data-icon="undo"></i>Desfés</button>
+        <button id="fit" class="quiet square" title="Centra els blocs" aria-label="Centra els blocs"><i data-icon="expand"></i></button>
+      </div>
+      <div id="board">
+        <div id="editor" class="canvas"></div>
+        <div id="guidedEditor" class="canvas"></div>
+      </div>
+      <div id="parts"></div>
+    </section>
+    <section class="panel" id="stage" aria-label="Simulador">
+      <div class="bar"><h2>Pista de proves</h2><button id="simulate" class="quiet"><i data-icon="sliders"></i>Sensors</button></div>
+      <div class="track" id="track">
+        <svg id="route" width="100%" height="100%" aria-hidden="true"><path id="trail" fill="none" stroke="#719da5" stroke-dasharray="3 5" stroke-width="3" stroke-linecap="round"/></svg>
+        <div id="finish" aria-hidden="true"></div>
+        <div id="car" aria-label="Robot del simulador">
+          <span class="tyre"></span><span class="tyre bottom"></span><b id="under1"></b><b id="under2"></b>
+          <span class="arrow"></span><i id="left"></i><i id="right"></i>
+        </div>
+        <div class="outputs"><div id="matrix" aria-label="Matriu de LED"></div><output id="effect"></output></div>
+      </div>
+      <div id="guideInputs"></div>
+      <div class="inputs">
+        <label id="sonar">Sonar · <output id="cm">Sense eco</output><input type="range" min="2" max="100" value="100" id="distance"></label>
+        <div id="lineChannels">Línia
+          <label><input type="checkbox" id="ch1">1</label>
+          <label><input type="checkbox" id="ch2">2</label>
+          <label><input type="checkbox" id="ch3">3</label>
+          <label><input type="checkbox" id="ch4">4</label>
+        </div>
+      </div>
+      <div class="play">
+        <button id="test" class="primary"><i data-icon="play"></i>Prova</button>
+        <button id="halt" class="outline square" aria-label="Atura la simulació" title="Atura la simulació"><i data-icon="stop"></i></button>
+        <span id="status" role="status">Prem Prova per començar.</span>
+      </div>
+    </section>
+    <section id="freeHelp" class="panel">
+      <h2>Com es juga?</h2>
+      <p>Encaixa els blocs sota el groc. Toca els nombres per canviar-los. Per esborrar un bloc, torna’l a la paleta.</p>
+      <p>Fes servir una espera perquè el moviment duri. Mentre el robot espera, les rodes continuen girant.</p>
+      <button class="outline" id="fromFree"><i data-icon="bluetooth"></i>Envia al robot</button>
+    </section>
+  </div>
+</main>
+<dialog id="robot" aria-labelledby="robotTitle">
+  <button class="close" aria-label="Tanca" data-close><i data-icon="close"></i></button>
+  <p class="kicker">Amb una persona adulta</p>
+  <h2 id="robotTitle">El meu robot</h2>
+  <p>Per a micro:bit V2 i Cutebot Pro. Per jugar al simulador no cal connectar res.</p>
+  <div class="box">
+    <h3>1. Prepara la placa</h3>
+    <p>Si és el primer cop o tens un receptor antic, instal·la el receptor BlaiBot v3 amb un cable USB.</p>
+    <button id="openUsb" class="outline"><i data-icon="usb"></i>Actualitza el firmware</button>
+  </div>
+  <div class="box">
+    <h3>2. Envia els teus blocs</h3>
+    <p>Vincula la micro:bit per Bluetooth. Aixeca les rodes i tingues l’interruptor a mà. Amb <b>A</b> comença i amb <b>B</b> s’atura. El botó de la web només atura el simulador.</p>
+    <button id="send" class="primary"><i data-icon="bluetooth"></i>Envia per Bluetooth</button>
+    <p id="btStatus" role="status"></p>
+  </div>
+  <details><summary>Com puc vincular la placa?</summary>
+  <p>Amb el receptor instal·lat, mantén A i B premuts, prem RESET un moment i deixa anar A i B quan vegis el símbol de Bluetooth. Vincula la placa des del sistema i torna al mode normal. Després d’apagar-la cal reenviar els blocs.</p></details>
+</dialog>
+<dialog id="firmware" aria-labelledby="usbTitle">
+  <button id="closeUsb" class="close" aria-label="Tanca l’actualització"><i data-icon="close"></i></button>
+  <p class="kicker">USB · Només per a adults</p>
+  <h2 id="usbTitle">Receptor BlaiBot v3</h2>
+  <p>Aquesta instal·lació <b>substitueix el programa actual</b> de la micro:bit V2. Guarda’n una còpia si el vols recuperar. No actualitza DAPLink.</p>
+  <ol>
+    <li>Apaga el Cutebot, treu la placa i connecta-la per USB amb un cable de dades.</li>
+    <li>Tria la placa i confirma la instal·lació. Espera que acabi abans de treure el cable.</li>
+  </ol>
+  <div class="box">
+    <p id="usbMessage" role="status"></p>
+    <button class="primary" id="usbConnect"><i data-icon="usb"></i>Tria la micro:bit</button>
+    <div id="usbConfirm" hidden>
+      <label><input type="checkbox" id="agree"> Vull substituir el programa de la placa seleccionada.</label>
+      <button class="primary" id="usbInstall" disabled>Instal·la el receptor v3</button>
+    </div>
+    <progress id="usbProgress" aria-label="Instal·lació del receptor" max="100" hidden></progress>
+  </div>
+  <details id="manual"><summary>Descàrrega i còpia manual</summary>
+    <p>Només per a micro:bit V2. Copia el fitxer a la unitat <b>MICROBIT</b>. Si veus MAINTENANCE, desconnecta el cable i torna a connectar-lo sense prémer RESET. Espera que acabi el parpelleig i comprova que no hi hagi cap FAIL.TXT.</p>
+    <a id="hex" href="BlaiBot.hex" download="BlaiBot.hex" class="outline"><i data-icon="save"></i>Descarrega BlaiBot.hex</a>
+    <p><a href="https://microbit.org/get-started/user-guide/transfer-code-to-the-microbit/" target="_blank" rel="noopener noreferrer">Guia de micro:bit</a></p>
+  </details>
+</dialog>
+<dialog id="family" aria-labelledby="familyTitle">
+  <button class="close" aria-label="Tanca" data-close><i data-icon="close"></i></button>
+  <p class="kicker">Guia per a famílies</p>
+  <h2 id="familyTitle">Apreneu plegats</h2>
+  <p><b>Abans de prémer Prova</b>, pregunteu «Què creus que passarà?». Deixeu que l’infant triï el bloc i expliqui el resultat amb les seves paraules.</p>
+  <p><b>Si s’encalla</b>, mireu la pista. Podeu desfer l’última acció o tornar a començar només el pas actual.</p>
+  <p><b>Un cop aconseguida l’estrella</b>, canvieu una sola cosa al taller lliure i torneu a provar. Els projectes guiats i el taller es desen per separat en aquest navegador.</p>
+  <p>La simulació és orientativa. El robot real necessita supervisió, rodes aixecades a la primera prova i l’interruptor a mà.</p>
+</dialog>
+<dialog id="sensors" aria-labelledby="sensorTitle">
+  <button id="closeSim" class="close" aria-label="Fet" data-close><i data-icon="close"></i></button>
+  <h2 id="sensorTitle">Sensors simulats</h2>
+  <div id="sliders"></div><div id="gestures"></div>
+  <button class="primary" data-close>Fet</button>
+</dialog>
+<dialog id="numberDialog" aria-labelledby="range"><form id="choose">
+  <label for="entry" id="range"></label><input id="entry" autocomplete="off" maxlength="12" aria-describedby="help">
+  <input id="slider" type="range" aria-label="Tria el valor"><span id="help" role="status"></span>
+  <div><button type="button" class="outline" id="cancel">Cancel·la</button><button class="primary" id="accept">Fet</button></div>
 </form></dialog>
-<script src="app.js"></script></html>
+<script src="app.js"></script>
+</body></html>

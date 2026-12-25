@@ -1,0 +1,184 @@
+import {compile,icons,isSensor,specs} from './core.mjs'
+const $=id=>document.getElementById(id)
+const say=s=>$('status').textContent=s
+const colours=['#26334e','#ff3434','#31e372','#ffed48','#348aff','#cd55ff','#32eeff','#ffffff']
+const lamps=[$('left'),$('right')]
+function lights(n){
+ const side=Math.floor(n/10)
+ lamps.forEach((lamp,i)=>{if(!side||side===i+1)lamp.style.backgroundColor=colours[n%10]})
+}
+$('distance').oninput=()=>{$('cm').textContent=Number($('distance').value)===100?'Sense eco':$('distance').value+' cm'}
+const sources={
+ r:['Desviació × 100',30,0],a:['So %',100,15], b:['Llum %',100,65], c:['Placa °C',99,24],d:['Capcineig °',90,0],e:['Inclinació °',90,0],
+ f:['Acceleració × 0,1 g',20,10],g:['Rumb °',359,0],
+ i:['Velocitat esq. cm/s',99,0],j:['Velocitat dreta cm/s',99,0],
+ k:['Gir esq. °',990,0],l:['Gir dret °',990,0],
+ m:['Gris 1 %',100,50],n:['Gris 2 %',100,50],o:['Gris 3 %',100,50],p:['Gris 4 %',100,50]
+}
+for(const [id,[title,max,value]] of Object.entries(sources)){
+ const label=document.createElement('label')
+ label.innerHTML=title+' <output>'+value+'</output><input type="range" id="sim'+id+'" min="0" max="'+max+'" value="'+value+'">'
+ label.lastChild.oninput=()=>label.querySelector('output').textContent=label.lastChild.value
+ $('sliders').append(label)
+}
+for(const [i,name] of specs.touch[3].entries()){
+ const label=document.createElement('label')
+ label.innerHTML='<input type="checkbox" id="simq'+i+'"> '+name
+ $('gestures').append(label)
+}
+$('simulate').onclick=()=>$('sensors').showModal()
+$('closeSim').onclick=()=>$('sensors').close()
+function sense(op,n){
+ if(op==='q')return $('simq'+n).checked
+ if(op==='h')return [1,2,3,4].reduce((v,i)=>v+($('ch'+i).checked?1<<(i-1):0),0)===n
+ const reading=Number($('sim'+op).value)
+ if(op==='g')return Math.floor(((reading+45)%360)/90)===n
+ return reading>=('kl'.includes(op)?10*n:n)
+}
+const dots=Array.from({length:25},()=> $('matrix').appendChild(document.createElement('i')))
+function showIcon(n){dots.forEach((d,i)=>d.classList.toggle('on',icons[n][i]==='1'))}
+let audio,voice,volume=.35
+function stopTone(){
+ if(voice){voice.stop();voice=null}
+}
+function playNote(n){
+ $('effect').textContent='♪ '+specs.note[3][n]
+ if(!window.AudioContext)return
+ audio??=new AudioContext()
+ audio.resume().catch(()=>{})
+ stopTone()
+ voice=audio.createOscillator()
+ voice.frequency.value=[262,294,330,349,392,440,494,523][n]
+ const gain=audio.createGain()
+ gain.gain.value=volume*.13
+ voice.connect(gain).connect(audio.destination)
+ voice.start()
+ voice.stop(audio.currentTime+.2)
+}
+let run=0
+
+let running=false
+export function stop(){
+ ++run
+ running=false
+ stopTone()
+ $('stage').classList.remove('running')
+ $('test').disabled=false
+}
+export function resetStage(){
+ stop()
+ lights(0)
+ for(const i of [1,2])$('under'+i).style.backgroundColor=colours[0]
+ showIcon(0)
+ $('effect').textContent=''
+ $('car').style.transform=''
+ $('trail').removeAttribute('d')
+ $('matrix').setAttribute('aria-label','Pantalla buida')
+}
+$('halt').onclick=()=>{stop();say('Prova aturada. Al robot, prem B.')}
+export function inputs(){
+ return {
+   distance:Number($('distance').value),sima:Number($('sima').value),simb:Number($('simb').value),
+   line:[1,2,3,4].reduce((v,i)=>v+($('ch'+i).checked?1<<(i-1):0),0)
+ }
+}
+export function setInputs(state){
+ for(const [key,value] of Object.entries(state)){
+   if(key==='line'){
+     for(let i=1;i<=4;i++)$('ch'+i).checked=!!(value&(1<<(i-1)))
+   }else if(['distance','sima','simb'].includes(key)){
+     $(key).value=value
+     $(key).oninput()
+   }
+ }
+}
+const homes={distance:document.querySelector('.inputs'),line:document.querySelector('.inputs'),sima:$('sliders'),simb:$('sliders')}
+const labels={distance:$('sonar'),line:$('lineChannels'),sima:$('sima').parentNode,simb:$('simb').parentNode}
+export function configure(project){
+ for(const [key,node] of Object.entries(labels)){
+   if(key===project?.input)$('guideInputs').append(node)
+   else if(node.parentNode!==homes[key])homes[key].prepend(node)
+ }
+ $('finish').hidden=project?.id!=='viatge'
+ $('track').classList.toggle('display-mode',['cara','punts','palmada'].includes(project?.id))
+ $('simulate').hidden=!!project
+ document.querySelector('.inputs').hidden=!!project
+ resetStage()
+}
+export function cancelOnEdit(){
+ if(running){stop();say('Has fet canvis. Torna a prémer Prova.')}
+}
+export async function simulate(ws,completed,failed){
+ resetStage()
+ const token=run
+ running=true
+ $('stage').classList.add('running')
+ $('test').disabled=true
+ const initial=inputs()
+ const trail=$('trail')
+ const origin=[$('track').clientWidth/2,$('track').clientHeight/2]
+ let path='M'+origin.join(' ')
+ volume=.35
+ showIcon(0)
+ $('effect').textContent=''
+ const start=performance.now()
+ try {
+   const code=compile(ws)
+   let test=false,x=0,y=0,a=0,op='S',p=0
+
+   function paint(){
+     $('car').style.transform='translate('+x+'px,'+y+'px) rotate('+a+'deg)'
+     path+='L'+(origin[0]+x).toFixed(1)+' '+(origin[1]+y).toFixed(1)
+     trail.setAttribute('d',path)
+   }
+   paint()
+   for(let i=0;i<code.length;i+=3){
+     const cmd=code[i]
+     let n=Number(code.slice(i+1,i+3))
+     if(run!==token||performance.now()-start>=30000)break
+     if(isSensor(cmd)){test=sense(cmd,n);continue}
+     if(cmd==='Y'){
+       for(const i of [1,2])if(n<10||Math.floor(n/10)===i)$('under'+i).style.backgroundColor=colours[n%10]
+       continue
+     }
+     if(cmd==='Q'){lights(n);continue}
+     if(cmd==='E'){showIcon(n);continue}
+     if(cmd==='P'){dots[Math.floor(n/10)+5*(n%10)].classList.add('on');continue}
+     if(cmd==='V'){volume=n/100;continue}
+     if(cmd==='X'){
+       for(const key of ['k','l']){const el=$('sim'+key);el.value=0;el.oninput()}
+       continue
+     }
+     if('uvwx'.includes(cmd)){$('effect').textContent='S'+('uvwx'.indexOf(cmd)+1)+' · '+(2*n)+'°';continue}
+     if(cmd==='N'){playNote(n);n=2}
+     if(cmd==='M'){lights(n);continue}
+     if(cmd==='C'){test=$('ch'+n).checked;continue}
+     if(cmd==='D'){test=Number($('distance').value)<n;continue}
+     if(cmd==='I'||cmd==='J'||cmd==='T'||cmd==='U'){
+       if(cmd==='J'||(cmd==='U'&&test)||(cmd==='T'&&!test)||(cmd==='I'&&Number($('distance').value)>=20))i+=3*n
+       continue
+     }
+     if(cmd!=='W'&&cmd!=='N'){op=cmd;p=n;continue}
+     say('Simulació · '+({F:'Endavant',B:'Enrere',L:'Esquerra',R:'Dreta',S:'Aturat',G:'Corba esquerra',H:'Corba dreta'})[op])
+     for(let j=0;j<n*2;j++){
+       await new Promise(r=>setTimeout(r,50))
+       if(run!==token)return
+       if(performance.now()-start>=30000)break
+       if(op==='R'||op==='L')a+=(op==='R'?1:-1)*p*.12
+       const curve=op==='G'||op==='H'
+       const inner=Math.max(1,Math.floor(p/2))
+       if(curve)a+=(op==='G'?-1:1)*(p-inner)*.06
+       const step=curve?(p+inner)*.025:op==='F'?p*.05:op==='B'?-p*.05:0
+       x=Math.max(-85,Math.min(85,x+step*Math.cos(a*Math.PI/180)))
+       y=Math.max(-50,Math.min(50,y+step*Math.sin(a*Math.PI/180)))
+       paint()
+     }
+   }
+
+   if(run!==token)return
+   if(performance.now()-start>=30000){say('S’ha acabat el temps. Fes una prova més curta.');return}
+   say('Prova acabada · motors aturats.')
+   completed?.({code,inputs:initial})
+ }catch(e){say(e.message);failed?.(e.message)}
+ finally{if(token===run)stop()}
+}

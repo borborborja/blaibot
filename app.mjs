@@ -1,305 +1,300 @@
-import * as S from 'scratch-blocks'
-import {compile,upload,validNumber,limits,hint,specs,isSensor,icons} from './core.mjs'
-const $=id=>document.getElementById(id)
-S.ScratchMsgs.setLocale('ca')
-const say=s=>$('status').textContent=s
-const dialog=$('numberDialog'), entry=$('entry'), slider=$('slider')
-function editNumber(field,name){
- const [min,max,scale]=limits[name]
- $('range').textContent=hint(name)
- entry.inputMode=scale===1?'numeric':'decimal'
- Object.assign(slider,{min,max,step:1/scale,value:field.getValue()})
- entry.value=slider.value
- const check=()=>{
-   const n=validNumber(name,entry.value)
-   $('accept').disabled=n===null
-   entry.setAttribute('aria-invalid',String(n===null))
-   $('help').textContent=n===null?'Fora dels límits. Prova la barra.':'Pots escriure o moure la barra.'
-   if(n!==null)slider.value=n
-   return n
- }
- entry.oninput=check
- slider.oninput=()=>{entry.value=slider.value;check()}
- $('choose').onsubmit=e=>{
-   e.preventDefault()
-   const n=check()
-   if(n===null)return
-   field.setValue(String(n))
-   dialog.close()
- }
- check()
- dialog.showModal()
- entry.select()
-}
-$('cancel').onclick=()=>dialog.close()
-for(const name of Object.keys(limits)){
- S.Blocks['num_'+name]={init(){
-   this.jsonInit({message0:'%1',args0:[{type:'field_input',name:'NUM',text:String(limits[name][0])}],
-     output:'Number',outputShape:S.OUTPUT_SHAPE_ROUND,extensions:['colours_textfield']})
-   const field=this.getField('NUM')
-   field.setValidator(raw=>{
-     const n=validNumber(name,raw)
-     if(n===null){say('Valor rebutjat. '+hint(name));return null}
-     return String(n)
-   })
-   field.showEditor_=()=>editNumber(field,name)
- }}
-}
-function define(type,message0,extensions,args0=[]) {
-  S.Blocks[type]={init(){this.jsonInit({type,message0,args0,extensions})}}
-}
-define('go','Quan premi A',['colours_event','shape_hat'])
-for(const [id,title] of Object.entries({F:'avança',B:'retrocedeix',L:'esquerra',R:'dreta',G:'corba ↶',H:'corba ↷'}))
-  define(id,title+' al %1 %%',['colours_motion','shape_statement'],[{type:'input_value',name:'POWER',check:'Number'}])
-define('S','atura els motors',['colours_motion','shape_statement'])
-define('near','obstacle < 20 cm?',['colours_sensing','output_boolean'])
-const dropdown=(name,options)=>({type:'field_dropdown',name,options})
-define('sonar','obstacle < %1 cm?',['colours_sensing','output_boolean'],[{type:'input_value',name:'CM',check:'Number'}])
-define('line','línia %1 activa?',['colours_sensing','output_boolean'],[dropdown('CHANNEL',['1','2','3','4'].map(v=>[v,v]))])
-define('lights','far %1 %2',['colours_looks','shape_statement'],[
- dropdown('SIDE',[['tots','0'],['esq.','1'],['dret','2']]),
- dropdown('RGB',[['vermell','1'],['verd','2'],['blau','4'],['groc','3'],['lila','5'],['cian','6'],['blanc','7'],['apagat','0']])])
-define('under','sota %1 %2',['colours_looks','shape_statement'],[
- dropdown('SIDE',[['tots','0'],['1','1'],['2','2']]),
- dropdown('RGB',[['vermell','1'],['verd','2'],['blau','4'],['groc','3'],['lila','5'],['cian','6'],['blanc','7'],['apagat','0']])])
-const val=(name,n)=>'<value name="'+name+'"><shadow type="num_'+name+'"><field name="NUM">'+n+'</field></shadow></value>'
-const block=(type,content='',next='')=>'<block type="'+type+'">'+content+(next?'<next>'+next+'</next>':'')+'</block>'
-const power=val('POWER',35), wait=block('control_wait',val('DURATION',1))
-const cat=(name,colour,body)=>'<category name="'+name+'" colour="'+colour+'">'+body+'</category>'
-const numeric=name=>({type:'input_value',name,check:'Number'})
-for(const [id,[tier,op,label,key]] of Object.entries(specs)){
- const args=Array.isArray(key)?[dropdown('OPTION',key.map((v,i)=>[v,String(i)]))]:
-   op==='P'?[numeric('X'),numeric('Y')]:key?[numeric(key)]:[]
- define(id,label,isSensor(op)?['colours_sensing','output_boolean']:['colours_looks','shape_statement'],args)
-}
-define('effect','efecte %1',['colours_looks','shape_statement'],[dropdown('STYLE',[['altern','0'],['colors','1'],['flaix','2']])])
-define('signal','melodia %1',['colours_looks','shape_statement'],[dropdown('STYLE',[['sortida','0'],['arribada','1']])])
-define('negate','no %1',['colours_sensing','output_boolean'],[{type:'input_value',name:'BOOL',check:'Boolean'}])
-const levels=['Principiant','Mitjà','Avançat']
-const required=id=>specs[id]?.[0]??(id==='negate'?2:['under','effect','signal','G','H','B','near','sonar','line','lights','control_repeat','control_if','control_if_else'].includes(id)?1:0)
-let tier=0
-try{tier=Number(localStorage.getItem('blaiTier'))||0}catch{}
-if(![0,1,2].includes(tier))tier=0
-$('level').value=String(tier)
-function palette(){
- const group=(ids)=>ids.filter(id=>required(id)<=tier).map(id=>{
-   const [,,label,key,n]=specs[id]||[]
-   let body=typeof key==='string'?val(key,n):''
-   if(id==='pixel')body+=val('Y',2)
-   if(id==='sonar')body=val('CM',20)
-   if(id==='control_repeat')body=val('TIMES',3)
-   if(id==='control_wait')body=val('DURATION',1)
-   if(['F','B','L','R','G','H'].includes(id))body=power
-   return block(id,body)
- }).join('')
- const category=(name,c,ids)=>{const content=group(ids);return content?cat(name,c,content):''}
- return '<xml>'+category('Inici','#ffbf00',['go'])+
- category('Motor','#4c97ff',['F','B','L','R','S','G','H','zero'])+
- category('Control','#ffab19',['control_wait','control_repeat','control_if','control_if_else','negate'])+
- category('Llums','#9966ff',['flash','face','lights','under','effect','pixel'])+
- category('So','#cc59ab',['note','signal','volume','hear'])+
- category('Sensor','#5cb1d6',['sonar','line','near','pattern','offset','gray0','gray1','gray2','gray3'])+
- category('Placa','#4bacbc',['bright','touch','heat','pitch','roll','strength','heading'])+
- category('Rodes','#4c97ff',['speed0','speed1','angle0','angle1'])+
- category('Extres','#9161eb',['servo0','servo1','servo2','servo3'])+'</xml>'
-}
-const toolbox=palette()
-const blockStyles={}
-for(const [id,primary,edge] of [["looks","#9161eb","#7046c1"],["motion","#4c97ff","#3373cc"],["control","#ffab19","#cf8b17"],["event","#ffbf00","#cc9900"],["sensing","#45b3da","#278fb4"],["text","#ffffff","#aaaaaa"],["textField","#ffffff","#aaaaaa"]]) blockStyles[id]={colourPrimary:primary,colourSecondary:edge,colourTertiary:edge}
-const theme=new S.Theme("blai",blockStyles,{},{})
-const ws=S.inject($('editor'),{theme,toolbox,media:'media/',sounds:false,trashcan:true,scrollbars:true,
- zoom:{controls:true,startScale:innerWidth<600?.72:.85,minScale:.35,maxScale:1.5},grid:{spacing:24,length:2,colour:'#d3dbef'}})
-const example='<xml>'+block('go','',block('F',power,block('control_wait',val('DURATION',1),block('S')))).replace('<block ','<block x="38" y="46" ')+'</xml>'
-function load(xml){
- const root=S.utils.xml.textToDom(xml)
- for(const value of root.querySelectorAll('value')){
-   const name=value.getAttribute('name')
-   if(!Object.hasOwn(limits,name))continue
-   const item=value.firstElementChild
-   const raw=item?.querySelector('field[name="NUM"]')?.textContent
-   if(value.children.length!==1||item?.localName!=='shadow'||validNumber(name,raw)===null)throw Error(hint(name))
-   item.setAttribute('type','num_'+name)
- }
- ws.clear()
- S.Xml.domToWorkspace(root,ws)
- if(innerWidth<540)ws.setScale(root.querySelector('block[type="control_if_else"]')?Math.max(.36,Math.min(.59,(innerWidth/.74-315)/380)):.72)
- ws.scrollCenter()
-}
-const attr=(name,v)=>'<field name="'+name+'">'+v+'</field>'
-const lamp=(n,next='')=>block('lights',attr('SIDE',0)+attr('RGB',n),next)
-const conditional=(sensor,yes,no,next='')=>block('control_if_else',
- '<value name="CONDITION">'+sensor+'</value><statement name="SUBSTACK">'+yes+'</statement><statement name="SUBSTACK2">'+no+'</statement>',next)
-const demo='<xml>'+block('go','',conditional(block('sonar',val('CM',25)),lamp(1,block('S')),
- lamp(2,conditional(block('line',attr('CHANNEL',1)),block('G',power),block('H',power),
- block('control_wait',val('DURATION',1),block('S'))))))+'</xml>'
-const opt=(id,n,next='')=>block(id,attr('OPTION',n),next)
-const repeat=(n,body)=>block('control_repeat',val('TIMES',n)+'<statement name="SUBSTACK">'+body+'</statement>')
-const program=body=>'<xml>'+block('go','',body)+'</xml>'
-const pause=(t,after='')=>block('control_wait',val('DURATION',t),after)
-const examples={
- walk:example,
- lights:program(opt('flash',2,opt('face',1,opt('note',0,pause(.2,opt('flash',4,opt('note',4))))))),
- obstacle:demo,
- line:program(repeat(8,conditional(block('line',attr('CHANNEL',2)),block('G',power),block('H',power),pause(.2)))),
- clap:program(repeat(10,conditional(block('hear',val('PCT',45)),opt('face',1,lamp(2)),opt('face',0,lamp(0)),pause(.2)))),
- wheel:program(block('zero','',block('F',power,repeat(9,conditional(block('angle0',val('TURN',36)),block('S'),pause(.1))))))
-}
-function reportLevel(){
- const extra=ws.getAllBlocks(false).filter(b=>required(b.type)>tier)
- const types=[...new Set(extra.map(b=>b.toString(32).split(' ?')[0]))]
- $('outside').textContent=extra.length?'També fas servir '+levels[Math.max(...extra.map(b=>required(b.type)))]+' · '+types.slice(0,2).join(', ')+(types.length>2?'…':''):''
-}
-$('level').onchange=()=>{
- tier=Number($('level').value)
- try{localStorage.setItem('blaiTier',String(tier))}catch{}
- ws.updateToolbox(palette())
- ws.getToolbox().forceRerender()
- ws.scrollCenter()
- reportLevel()
-}
-$('examples').onchange=()=>{
- const key=$('examples').value
- $('examples').value=''
- if(!key||!confirm('Vols substituir els blocs per aquest exemple?'))return
- ++run
- stopTone()
- load(examples[key])
- reportLevel()
- say(({clap:'Ajusta el so a Simula i prem Prova.',obstacle:'Canvia els cm i la línia 1.',line:'Marca i desmarca la línia 2 durant la prova.',wheel:'Ajusta el gir a Simula. El bloc posa els comptadors a zero.'})[key]||'Prem Prova per començar.')
-}
-try {load(localStorage.getItem('blaibot3')||localStorage.getItem('blaibot2')||localStorage.getItem('blaibot1')||example)}
-catch(e){load(example);say('Programa desat rebutjat. S’ha obert l’exemple. '+e.message)}
-new ResizeObserver(()=>S.svgResize(ws)).observe($('editor'))
+import {compile,upload} from './core.mjs'
+import {editor,openEditor} from './editor.mjs'
+import {projects,pieces} from './lessons.mjs'
+import {brand,landscape,tile,icon} from './art.mjs'
+import {simulate,stop,resetStage,configure,inputs,setInputs,cancelOnEdit} from './simulation.mjs'
+import {setupUsb} from './usb.mjs'
 
-ws.addChangeListener(e=>{
- if(e.isUiEvent||e.type===S.Events.FINISHED_LOADING)return
- reportLevel()
- try{localStorage.setItem('blaibot3',S.Xml.domToText(S.Xml.workspaceToDom(ws)))}catch{}
+const $=id=>document.getElementById(id)
+const say=s=>$('status').textContent=s
+const guide=$('guide')
+const number=i=>String(i+1).padStart(2,'0')
+const key=p=>'blaiProject1.'+p.id
+const link=p=>'#projecte/'+p.id
+const session=new Map()
+function read(name){
+  try{return session.get(name)??localStorage.getItem(name)}
+  catch{$('storageWarning').hidden=false;return null}
+}
+function save(name,value){
+  session.set(name,value)
+  try{localStorage.setItem(name,value)}
+  catch{$('storageWarning').hidden=false}
+}
+function record(p){
+  try{
+    const data=JSON.parse(read(key(p)))
+    if(data&&typeof data.xml==='string'&&typeof data.checkpoint==='string'&&
+       Number.isInteger(data.index)&&data.index>=0&&data.index<=p.steps.length)return data
+  }catch{}
+  return null
+}
+function fresh(p){
+  return {index:0,xml:p.start,checkpoint:p.start,values:p.input?{[p.input]:p.initial}:{},solved:false,done:false}
+}
+function saveWork(){
+  const xml=editor.snapshot()
+  if(!project){save('blaibot3',xml);return}
+  state.xml=xml
+  if(project.input)state.values={[project.input]:inputs()[project.input]}
+  save(key(project),JSON.stringify(state))
+}
+for(const el of document.querySelectorAll('[data-icon]'))el.outerHTML=icon(el.dataset.icon)
+for(const el of document.querySelectorAll('[data-close]'))el.onclick=()=>el.closest('dialog').close()
+$('logo').innerHTML=brand
+$('openHelp').onclick=()=>$('family').showModal()
+setupUsb()
+
+let project,state,filter=-1,freeSensors=inputs()
+const step=()=>project?.steps[state.index]
+const earned=p=>record(p)?.done
+function stars(){
+  const count=projects.filter(earned).length
+  $('stars').innerHTML=icon('star')+count+' / '+projects.length
+  $('stars').setAttribute('aria-label',count+' de '+projects.length+' projectes superats')
+  return count
+}
+function cards(){
+  $('filters').innerHTML=['Tots',...editor.levels].map((s,i)=>
+    `<button data-tier="${i-1}" aria-pressed="${filter===i-1}">${s}</button>`).join('')
+  $('cards').innerHTML=projects.map((p,i)=>{
+    if(filter!==-1&&filter!==p.tier)return ''
+    const saved=record(p)
+    const label=saved?.done?icon('star')+' Superat':saved?'Continua · '+(saved.index+1)+'/'+(p.steps.length+1):''
+    return `<a class="card" href="${link(p)}">${tile(p,i)}<span class="num">${number(i)}</span>
+      ${label?'<span class="won">'+label+'</span>':''}
+      <div class="cardBody">
+        <div class="meta"><span class="tier t${p.tier}">${editor.levels[p.tier]}</span>${icon('clock')}${p.mins} min</div>
+        <h3>${p.title}${icon('next')}</h3>
+        <p>${p.goal}</p>
+      </div></a>`
+  }).join('')
+}
+$('filters').onclick=e=>{
+  if(!e.target.matches('[data-tier]'))return
+  filter=Number(e.target.dataset.tier)
+  cards()
+  $('filters').querySelector('[aria-pressed=true]').focus({preventScroll:true})
+}
+function home(){
+  const last=projects.find(p=>p.id===read('blaiLast')&&record(p)&&!earned(p))
+  const p=last||projects.find(p=>!earned(p))
+  const i=projects.indexOf(p)
+  const resume=p&&record(p)
+  $('hero').innerHTML= `<p class="kicker">${p?(resume?'Continua':'Projecte '+number(i))+' · '+p.concept:'Totes les estrelles'}</p>
+    <h1 id="featured">${p?p.title:'Ara et toca inventar!'}</h1>
+    <p>${p?p.goal+' '+(i===0?'Prova-ho sense robot.':''):'Fes servir el que has après per crear el teu propi programa.'}</p>
+    <a class="primary" href="${p?link(p):'#taller'}">${p?resume?'Continua el projecte':'Comença el projecte':'Obre el taller lliure'}${icon('next')}</a>
+    ${landscape}`
+  cards()
+}
+function route(){
+  $('quick')?.remove()
+  stop()
+  const next=projects.find(p=>link(p)===location.hash)
+  const free=location.hash==='#taller'
+  const inLab=!!next||free
+  project=next
+  $('lab').hidden=!inLab
+  $('home').hidden=inLab
+  $('lab').className=free?'free':'guided'
+  document.body.classList.toggle('working',inLab)
+  for(const [id,active] of [['toProjects',!free],['toFree',free]]){
+    if(active)$(id).setAttribute('aria-current','page')
+    else $(id).removeAttribute('aria-current')
+  }
+  window.scrollTo(0,0)
+  stars()
+  document.title=(project?.title||(free?'Taller lliure':'Projectes de robòtica'))+' · BlaiBot'
+  if(!inLab){home();return}
+  for(const id of ['guide','restart','stepProgress','guidedEditor'])$(id).hidden=free
+  for(const id of ['freeHelp','freeTools','editor'])$(id).hidden=!free
+  $('labTitle').textContent=project?.title||'Taller lliure'
+  $('parts').replaceChildren()
+  configure(project)
+  say('Prem Prova per començar.')
+  if(free){
+    setInputs(freeSensors)
+    const xml=read('blaibot3')||read('blaibot2')||read('blaibot1')||editor.example
+    try{openEditor(false,xml,edited)}
+    catch(e){openEditor(false,editor.example,edited);say('Programa desat rebutjat. S’ha obert l’exemple. '+e.message)}
+  }else{
+    state=record(project)||fresh(project)
+    save('blaiLast',project.id)
+    try{openEditor(true,state.xml,edited)}
+    catch{state=fresh(project);openEditor(true,project.start,edited);say('S’ha recuperat l’inici del projecte.')}
+    setInputs(state.values)
+    render()
+    saveWork()
+  }
+}
+function edited(){
+  if($('lab').hidden)return
+  cancelOnEdit()
+  if(project&&state.solved&&step()){state.solved=false;render()}
+  saveWork()
+}
+$('guideInputs').addEventListener('input',edited)
+document.querySelector('.inputs').addEventListener('input',()=>{freeSensors=inputs()})
+$('sliders').addEventListener('input',()=>{freeSensors=inputs()})
+function progress(){
+  const n=project.steps.length+1
+  const p=state.index+1
+  const bars=Array.from({length:n},(_,i)=>'<span class="'+(i<state.index||i===state.index&&(state.solved||state.done)?'passed':i===state.index?'current':'')+'"></span>').join('')
+  $('stepProgress').innerHTML=(state.done?'Superat':'Pas '+p+' de '+n)+'<div class="steps">'+bars+'</div>'
+}
+function render(){
+  const current=step()
+  guide.scrollTop=0
+  guide.classList.toggle('success',!!(state.done||state.solved))
+  $('parts').replaceChildren()
+  $('quick')?.remove()
+  progress()
+  if(state.done){celebrate();return}
+  if(!current){ask();return}
+  if(state.solved){
+    guide.innerHTML=`<p class="kicker">${icon('check')} Pas superat</p>
+      <h2>${current.name}</h2><p>${current.why}</p>
+      <div class="actions"><button id="nextStep" class="primary">${state.index+1===project.steps.length?'Pregunta final':'Pas següent'}${icon('next')}</button></div>`
+    $('nextStep').onclick=advance
+    return
+  }
+  guide.innerHTML=`<p class="kicker">${project.concept}</p>
+    <h2>${current.name}</h2><p>${current.text}</p>
+    <div class="actions">
+      <button id="hint" class="quiet" aria-expanded="false" aria-controls="clue">${icon('hint')}Una pista</button>
+      <button id="retry" class="quiet">${icon('reset')}Torna al pas</button>
+    </div>
+    <p id="clue" hidden></p>`
+  $('hint').onclick=()=>showClue($('clue').hidden)
+  $('retry').onclick=retry
+  const actions=$('parts')
+  for(const k of current.add||[]){
+    const [label,style]=pieces[k]
+    const b=document.createElement('button')
+    b.className='piece '+style
+    b.dataset.piece=k
+    b.innerHTML=icon('plus')+label
+    b.onclick=()=>{try{editor.append(k,current.target);say('Bloc afegit. Prem Prova quan estiguis a punt.')}catch(e){say(e.message)}}
+    actions.append(b)
+  }
+  if(current.edit){
+    actions.innerHTML='<button id="editValue" class="outline">'+icon('sliders')+'Canvia el nombre</button>'
+    $('editValue').onclick=()=>{try{editor.edit(current.edit)}catch(e){say(e.message)}}
+  }
+  if(current.preset!==undefined){
+    const b=document.createElement('button')
+    b.id='quick'
+    b.textContent=current.preset+(project.input==='distance'?' cm':' %')
+    b.onclick=()=>{setInputs({[project.input]:current.preset});edited();say('Ara prem Prova.')}
+    $('guideInputs').append(b)
+  }
+}
+function showClue(show=true,text=step().hint){
+  $('clue').hidden=!show
+  $('clue').textContent=text
+  $('hint').setAttribute('aria-expanded',show)
+  $('hint').innerHTML=icon('hint')+(show?'Amaga la pista':'Una pista')
+  guide.scrollTop=show?guide.scrollHeight:0
+}
+function retry(){
+  stop()
+  editor.load(state.checkpoint)
+  if(project.input)setInputs({[project.input]:state.savedInput??project.initial})
+  resetStage()
+  state.solved=false
+  render()
+  saveWork()
+  say('Torna-ho a provar. Pots demanar una pista.')
+}
+$('restart').onclick=()=>{
+  if(!confirm('Vols tornar al primer pas d’aquest projecte? Se substituiran els seus blocs i el seu progrés.'))return
+  state=fresh(project)
+  save(key(project),JSON.stringify(state))
+  route()
+}
+function advance(){
+  stop()
+  state.index++
+  state.solved=false
+  state.checkpoint=editor.snapshot()
+  state.savedInput=inputs()[project.input]
+  editor.workspace.clearUndo()
+  say(step()?'Prova el canvi a la pista.':'Recorda què has vist a les proves.')
+  render()
+  saveWork()
+}
+function ask(){
+  const quiz=project.quiz
+  guide.innerHTML=`<p class="kicker">Pregunta final</p><h2>${quiz.question}</h2>
+  ${quiz.answers.map((s,i)=>'<button class="outline answer" data-answer="'+i+'">'+s+'</button>').join('')}
+  <p id="mistake"></p>`
+  for(const button of guide.querySelectorAll('.answer'))button.onclick=()=>{
+    if(Number(button.dataset.answer)!==quiz.right){
+      button.setAttribute('aria-pressed','true')
+      $('mistake').textContent=quiz.clue
+      guide.scrollTop=guide.scrollHeight
+      return
+    }
+    state.done=true
+    saveWork()
+    stars()
+    render()
+    say('Has guanyat una estrella!')
+  }
+}
+function celebrate(){
+  const later=projects.slice(projects.indexOf(project)+1).find(p=>!earned(p))||projects.find(p=>!earned(p))
+  guide.innerHTML=`<p class="kicker">${icon('star')} Projecte superat!</p>
+    <h2>Ho has aconseguit!</h2><p>${project.quiz.reason}</p>
+    <p class="remix"><b>Inventa.</b> ${project.remix}</p>
+    <div class="actions"><a class="primary" href="${later?link(later):'#projectes'}">${later?'Següent projecte':'Tots els projectes'}${icon('next')}</a></div>
+    <button class="link" id="remix">Fes-ne una còpia al taller lliure</button>`
+  $('remix').onclick=()=>{
+    if((read('blaibot3')||read('blaibot2')||read('blaibot1'))&&!confirm('Vols substituir els blocs del taller lliure per una còpia del projecte?'))return
+    save('blaibot3',editor.snapshot())
+    const level=project.tier
+    location.hash='taller'
+    window.addEventListener('hashchange',()=>{editor.setLevel(level);editor.fit()},{once:true})
+  }
+}
+function completed(result){
+  if(!step())return
+  const current=step()
+  const times=editor.workspace.getBlocksByType('num_TIMES',true)
+  const loopOk=!current.loop||times.length===1&&Number(times[0].getFieldValue('NUM'))===current.loop
+  state.solved=loopOk&&current.check(result)
+  render()
+  saveWork()
+  if(!state.solved){say('Encara no. Mira la pista i torna-ho a provar.');showClue()}
+  else say('Pas superat! Mira què ha passat.')
+}
+$('test').onclick=()=>simulate(editor.workspace,completed,message=>{
+  if(step()&&!state.solved)showClue(true,message+' '+step().hint)
 })
-reportLevel()
-$('undo').onclick=()=>ws.undo(false)
+$('openRobot').onclick=$('fromFree').onclick=()=>{
+  cancelOnEdit()
+  $('btStatus').textContent=$('lab').hidden?'Obre un projecte o el taller lliure per enviar els blocs.':''
+  $('send').disabled=$('lab').hidden
+  $('robot').showModal()
+}
 $('send').onclick=async()=>{
- try {
-   const code=compile(ws)
-   if(!isSecureContext||!navigator.bluetooth) throw Error('Cal un navegador amb Web Bluetooth i HTTPS o localhost.')
-   $('send').disabled=true
-   say('Tria la micro:bit. Primer comprovarem si té el receptor v3.')
-   await upload(code,navigator.bluetooth)
-   say(code.includes('g')?'Rebut! El primer A després d’engegar calibra la brúixola. Després, A inicia i B atura.':'Rebut! Ja pots tancar el navegador. Prem A per començar i B per parar.')
- } catch(e){say(e.name==='NotFoundError'?'No s’ha confirmat l’enviament. Revisa l’aparellament i el receptor.':e.message)}
- finally{$('send').disabled=false}
+  const report=s=>{$('btStatus').textContent=s;say(s)}
+  try{
+    const code=compile(editor.workspace)
+    if(!isSecureContext||!navigator.bluetooth)throw Error('Cal un navegador amb Web Bluetooth i HTTPS o localhost.')
+    $('send').disabled=$('openUsb').disabled=true
+    $('robot').querySelector('.close').disabled=true
+    $('robot').oncancel=e=>e.preventDefault()
+    report('Tria la micro:bit. Primer comprovarem si té el receptor v3.')
+    await upload(code,navigator.bluetooth)
+    report(code.includes('g')?'Rebut! El primer A després d’engegar calibra la brúixola. Després, A inicia i B atura.':'Rebut! Ja pots tancar el navegador. Prem A per començar i B per parar.')
+  }catch(e){report(e.name==='NotFoundError'?'No s’ha confirmat l’enviament. Revisa l’aparellament i el receptor.':e.message)}
+  finally{
+    $('send').disabled=$('openUsb').disabled=false
+    $('robot').querySelector('.close').disabled=false
+    $('robot').oncancel=null
+  }
 }
-const colours=['#26334e','#ff3434','#31e372','#ffed48','#348aff','#cd55ff','#32eeff','#ffffff']
-const lamps=[$('left'),$('right')]
-function lights(n){
- const side=Math.floor(n/10)
- lamps.forEach((lamp,i)=>{if(!side||side===i+1)lamp.style.backgroundColor=colours[n%10]})
-}
-$('distance').oninput=()=>{$('cm').textContent=Number($('distance').value)===100?'Sense eco':$('distance').value+' cm'}
-const sources={
- r:['Desviació × 100',30,0],a:['So %',100,15], b:['Llum %',100,65], c:['Placa °C',99,24],d:['Capcineig °',90,0],e:['Inclinació °',90,0],
- f:['Acceleració × 0,1 g',20,10],g:['Rumb °',359,0],
- i:['Velocitat esq. cm/s',99,0],j:['Velocitat dreta cm/s',99,0],
- k:['Gir esq. °',990,0],l:['Gir dret °',990,0],
- m:['Gris 1 %',100,50],n:['Gris 2 %',100,50],o:['Gris 3 %',100,50],p:['Gris 4 %',100,50]
-}
-for(const [id,[title,max,value]] of Object.entries(sources)){
- const label=document.createElement('label')
- label.innerHTML=title+' <output>'+value+'</output><input type="range" id="sim'+id+'" min="0" max="'+max+'" value="'+value+'">'
- label.lastChild.oninput=()=>label.querySelector('output').textContent=label.lastChild.value
- $('sliders').append(label)
-}
-for(const [i,name] of specs.touch[3].entries()){
- const label=document.createElement('label')
- label.innerHTML='<input type="checkbox" id="simq'+i+'"> '+name
- $('gestures').append(label)
-}
-$('simulate').onclick=()=>$('sensors').showModal()
-$('closeSim').onclick=()=>$('sensors').close()
-function sense(op,n){
- if(op==='q')return $('simq'+n).checked
- if(op==='h')return [1,2,3,4].reduce((v,i)=>v+($('ch'+i).checked?1<<(i-1):0),0)===n
- const reading=Number($('sim'+op).value)
- if(op==='g')return Math.floor(((reading+45)%360)/90)===n
- return reading>=('kl'.includes(op)?10*n:n)
-}
-const dots=Array.from({length:25},()=> $('matrix').appendChild(document.createElement('i')))
-function showIcon(n){dots.forEach((d,i)=>d.classList.toggle('on',icons[n][i]==='1'))}
-let audio,voice,volume=.35
-function stopTone(){
- if(voice){voice.stop();voice=null}
-}
-function playNote(n){
- $('effect').textContent='♪ '+specs.note[3][n]
- if(!window.AudioContext)return
- audio??=new AudioContext()
- audio.resume().catch(()=>{})
- stopTone()
- voice=audio.createOscillator()
- voice.frequency.value=[262,294,330,349,392,440,494,523][n]
- const gain=audio.createGain()
- gain.gain.value=volume*.13
- voice.connect(gain).connect(audio.destination)
- voice.start()
- voice.stop(audio.currentTime+.2)
-}
-let run=0
-$('test').onclick=async()=>{
- const token=++run
- stopTone()
- volume=.35
- showIcon(0)
- $('effect').textContent=''
- const start=performance.now()
- try {
-   const code=compile(ws)
-   let test=false,x=0,y=0,a=0,op='S',p=0
-   function paint(){$('car').style.transform='translate('+x+'px,'+y+'px) rotate('+a+'deg)'}
-   paint()
-   for(let i=0;i<code.length;i+=3){
-     const cmd=code[i]
-     let n=Number(code.slice(i+1,i+3))
-     if(run!==token||performance.now()-start>=30000)break
-     if(isSensor(cmd)){test=sense(cmd,n);continue}
-     if(cmd==='Y'){
-       for(const i of [1,2])if(n<10||Math.floor(n/10)===i)$('under'+i).style.backgroundColor=colours[n%10]
-       continue
-     }
-     if(cmd==='Q'){lights(n);continue}
-     if(cmd==='E'){showIcon(n);continue}
-     if(cmd==='P'){dots[Math.floor(n/10)+5*(n%10)].classList.add('on');continue}
-     if(cmd==='V'){volume=n/100;continue}
-     if(cmd==='X'){
-       for(const key of ['k','l']){const el=$('sim'+key);el.value=0;el.oninput()}
-       continue
-     }
-     if('uvwx'.includes(cmd)){$('effect').textContent='S'+('uvwx'.indexOf(cmd)+1)+' · '+(2*n)+'°';continue}
-     if(cmd==='N'){playNote(n);n=2}
-     if(cmd==='M'){lights(n);continue}
-     if(cmd==='C'){test=$('ch'+n).checked;continue}
-     if(cmd==='D'){test=Number($('distance').value)<n;continue}
-     if(cmd==='I'||cmd==='J'||cmd==='T'||cmd==='U'){
-       if(cmd==='J'||(cmd==='U'&&test)||(cmd==='T'&&!test)||(cmd==='I'&&Number($('distance').value)>=20))i+=3*n
-       continue
-     }
-     if(cmd!=='W'&&cmd!=='N'){op=cmd;p=n;continue}
-     say('Simulació · '+({F:'Endavant',B:'Enrere',L:'Esquerra',R:'Dreta',S:'Aturat',G:'Corba esquerra',H:'Corba dreta'})[op])
-     for(let j=0;j<n*2;j++){
-       await new Promise(r=>setTimeout(r,50))
-       if(run!==token)return
-       if(performance.now()-start>=30000)break
-       if(op==='R'||op==='L')a+=(op==='R'?1:-1)*p*.12
-       const curve=op==='G'||op==='H'
-       const inner=Math.max(1,Math.floor(p/2))
-       if(curve)a+=(op==='G'?-1:1)*(p-inner)*.06
-       const step=curve?(p+inner)*.025:op==='F'?p*.05:op==='B'?-p*.05:0
-       x=Math.max(-85,Math.min(85,x+step*Math.cos(a*Math.PI/180)))
-       y=Math.max(-50,Math.min(50,y+step*Math.sin(a*Math.PI/180)))
-       paint()
-     }
-   }
-   say('Prova acabada · motors aturats.')
- } catch(e){say(e.message)}
-}
-$('halt').onclick=()=>{++run;stopTone();say('Prova aturada. Al robot, prem B.')}
-$('send').addEventListener('click',()=>{++run;stopTone()},true)
+window.addEventListener('hashchange',route)
+route()
