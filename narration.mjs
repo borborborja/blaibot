@@ -1,0 +1,82 @@
+// Spoken material is generated at authoring time. No speech or microphone API is needed.
+import {projects} from './lessons.mjs'
+import {tutorials,outcomes} from './tutorials.mjs'
+
+export const welcome='Hola! Soc en BlaiBot. Tria un tutorial. Mira els blocs, digues què creus que passarà i fes la prova. Pots escoltar cada pas tantes vegades com vulguis.'
+export const workshop='Prem «Blocs» per veure la paleta. Encaixa els blocs sota el groc. Toca els nombres per canviar-los. Per esborrar un bloc, torna’l a la paleta. Fes servir una espera perquè el moviment duri. Mentre el robot espera, les rodes continuen girant.'
+export const family=[
+  ['Fem una predicció','Abans de tocar res, pregunteu «Què creus que farà el robot?». Accepteu qualsevol idea. Feu la prova i compareu-la amb la predicció.'],
+  ['Programem en parella','Una persona tria els blocs i l’altra segueix les ordres amb el dit i les explica. Després de cada prova, canvieu de paper.'],
+  ['Fem de detectius','Si el resultat us sorprèn, avanceu bloc a bloc al tutorial. On passa la primera cosa inesperada? Canvieu només un detall i torneu a provar.'],
+  ['Expliquem i inventem','Que l’infant acabi la frase «Ha passat això perquè…». Proposeu un altre repte, proveu-lo al taller i deixeu que us ensenyi com funciona.']
+]
+export const modes=[
+  ['Prova a la pantalla','Prem «Prova» per veure què fan els blocs al simulador. Dins d’un tutorial també pots prémer «Bloc següent» per avançar a poc a poc. Pots fer-ho sense tenir cap robot.'],
+  ['En directe','Amb una persona adulta, obre «En directe» dins d’un projecte o del taller. Tria «Bloc a bloc». Amb el robot connectat pots fer un pas, mirar què ha passat i continuar. El navegador ha de quedar obert.'],
+  ['Envia al robot','Amb una persona adulta, obre «El meu robot» i envia el programa a la placa. Després pots tancar el navegador. El botó A comença i el botó B atura. Si apagues la placa, torna a enviar el programa.']
+]
+export const tour=[
+  ['freeTools','Per on començo?','Tria el nivell Principiant per veure pocs blocs. Vols una idea? A «Exemples» trobaràs programes per provar. Abans de substituir el teu, et demanarem permís.'],
+  ['paletteToggle','On són els blocs?','Prem «Blocs» per obrir o amagar la paleta. Tria una família de blocs. Per exemple, a «Motor» hi ha les ordres per moure el robot.'],
+  ['board','Com els enganxo?','Arrossega un bloc fins que encaixi sota l’inici groc. El robot els llegeix de dalt a baix. Per fer-lo avançar, posa una espera sota el bloc de moviment.'],
+  ['board','Puc canviar una ordre?','Toca un nombre del bloc, escriu el valor nou i prem «Fet». Prova de canviar el temps abans de tocar la velocitat. Què creus que passarà?'],
+  ['undo','I si m’equivoco?','Amb «Desfés» pots tornar enrere un canvi. Per treure un bloc, arrossega’l de tornada a la paleta.'],
+  ['test','Com ho comprovo?','Prem «Prova» i segueix el bloc que s’il·lumina. El quadrat vermell atura la simulació. Aquí pots provar tantes idees com vulguis sense connectar cap robot.'],
+  ['simulate','Com provem un sensor?','Fes servir les barres per imaginar què detecta el robot. A «Sensors» pots canviar la llum o el so. Prova el mateix programa amb dos valors i compara què fa.'],
+  ['liveStart','I amb el robot real?','Amb una persona adulta, tria «En directe» per seguir cada bloc a la pantalla. Si vols guardar el programa a la placa fins que l’apaguis, fes servir «El meu robot».']
+]
+const options=answers=>answers.map(s=>s.replace(/[.?!]$/,'')+'.').join(' ')
+export const blocks={
+  go:['Quan premi A','Aquest és l’inici. A la pista prem «Prova» per començar aquí. Quan el programa ja és a la placa, el botó A el posa en marxa.'],
+  F:['Avança','Les dues rodes giren cap endavant. El nombre diu amb quina força. Afegeix una espera per donar-li temps de moure’s.'],
+  S:['Atura els motors','Les dues rodes es paren. Els blocs que venen després encara es faran. Per exemple, podries dibuixar un cor amb el robot quiet.'],
+  L:['Gir a l’esquerra','Les rodes giren en sentits oposats i el robot gira sobre si mateix cap a l’esquerra. Com més llarga és l’espera, més gira.'],
+  R:['Gir a la dreta','El robot gira sobre si mateix cap a la dreta. Imagina que ets al seient del robot per trobar la seva dreta.'],
+  G:['Corba a l’esquerra','La roda de l’esquerra gira més a poc a poc. Això fa que el robot avanci i giri cap a l’esquerra alhora.'],
+  H:['Corba a la dreta','La roda de la dreta gira més a poc a poc. Això fa que el robot avanci tot fent una corba a la dreta.'],
+  control_wait:['Espera','El programa espera abans de llegir el bloc següent. El robot continua fent el que li havies demanat. Si avançava, encara avança.'],
+  control_repeat:['Repeteix','Mira el nombre de dalt. El robot fa tots els blocs de dins tantes vegades com diu aquest nombre. Després surt de la repetició.'],
+  control_if_else:['Si i si no','Hi ha dos camins. Si la resposta del sensor és sí, segueix els blocs de dalt. Si és no, segueix els de baix. Només en tria un.'],
+  negate:['No','Aquesta peça canvia la resposta d’una pregunta. Si la resposta era sí, ara és no. I si era no, ara és sí.'],
+  flash:['Fars','Aquests són els dos llums del davant. El color queda encès fins que arriba una altra ordre per als fars.'],
+  face:['Pantalla','Els puntets de la pantalla s’encenen per fer un dibuix. Si tries una altra imatge, la nova substitueix l’anterior.'],
+  note:['Toca una nota','El robot fa un so curt. A la pista també pots llegir el nom de la nota. Mira quin bloc hi ha just abans del so.'],
+  pixel:['Punt','La x diu quants passos fas cap a la dreta, i la y, quants cap avall. Comença a dalt a l’esquerra. Aquest bloc deixa encesos els altres punts.'],
+  sonar:['Sonar','El sonar calcula la distància fins a un obstacle. El signe del bloc pregunta si és més petita que el nombre escrit. Si són iguals, la resposta és no.'],
+  hear:['So','Compara la intensitat del so amb un límit. Si hi arriba o el supera, la resposta és sí. Aquí el so és simulat.'],
+  line:['Línia','Els sensors de sota el robot busquen la línia. El número del bloc indica a quin dels quatre sensors li fem la pregunta.'],
+  bright:['Llum','Compara la llum que rep la placa amb el límit que has triat. La pregunta és si la llum hi arriba o el supera.']
+}
+export const blockKey=type=>'bloc-'+type.toLowerCase().replaceAll('_','-')
+export const scripts={welcome,workshop}
+tour.forEach(([,title,text],i)=>scripts['tour'+i]=title+' '+text)
+for(const [type,[name,text]] of Object.entries(blocks))scripts[blockKey(type)]=name+'. '+text
+for(const [id,items] of [['family',family],['mode',modes]]){
+  items.forEach(([title,body],i)=>scripts[id+i]=title+'. '+body)
+}
+for(const p of projects){
+  const key='p-'+p.id+'-'
+  p.steps.forEach((step,i)=>{
+    const prefix=key+i+'-'
+    scripts[prefix+'task']=step.name+'. '+step.text
+    scripts[prefix+'hint']='Una pista. '+step.hint
+    scripts[prefix+'why']='Pas superat! '+step.why
+  })
+  scripts[key+'quiz']=p.quiz.question+' '+options(p.quiz.answers)
+  scripts[key+'clue']=p.quiz.clue
+  scripts[key+'end']='Ho has aconseguit! '+p.quiz.reason+' Ara, inventa. '+p.remix
+}
+for(const t of tutorials){
+  const k='t-'+t.id+'-'
+  scripts[k+'predict']=t.intro+' '+t.predict+' '+options(t.answers)
+  scripts[k+'run']=t.run+' Prem «Prova», o bé «Bloc següent» per anar a poc a poc.'
+  scripts[k+'see']=t.see
+  scripts[k+'why']=t.why+' '+options(t.reasons)
+  scripts[k+'hint']=t.hint
+  scripts[k+'explain']=t.explain
+  scripts[k+'change']=t.change+' '+options(t.alternatives)+' Tria un canvi i fes la prova.'
+  t.results.forEach((result,i)=>scripts[k+'result'+i]=result)
+  scripts[k+'make']=t.make+' '+options(t.creations)+' Tria una opció i fes la prova.'
+  t.compare?.forEach((text,i)=>scripts[k+'compare'+i]=text)
+  outcomes[t.id][1].forEach((text,i)=>scripts[k+'end'+i]='Tutorial complet! '+text+' '+t.share)
+}

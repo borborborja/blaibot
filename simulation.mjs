@@ -84,7 +84,7 @@ export function resetStage(){
  $('trail').removeAttribute('d')
  $('matrix').setAttribute('aria-label','Pantalla buida')
 }
-$('halt').onclick=()=>{stop();say('Prova aturada. Al robot, prem B.')}
+$('halt').onclick=()=>{stop();say($('lab').classList.contains('tutorial')?'Prova aturada. Torna a provar quan vulguis.':'Prova aturada. Al robot, prem B.')}
 export function inputs(){
  return {
    distance:Number($('distance').value),sima:Number($('sima').value),simb:Number($('simb').value),
@@ -117,7 +117,7 @@ export function configure(project){
 export function cancelOnEdit(){
  if(running){stop();say('Has fet canvis. Torna a prémer Prova.')}
 }
-export async function simulate(ws,completed,failed){
+export async function simulate(ws,completed,failed,coach){
  resetStage()
  const token=run
  running=true
@@ -130,11 +130,12 @@ export async function simulate(ws,completed,failed){
  volume=.35
  showIcon(0)
  $('effect').textContent=''
- const start=performance.now()
+ let start=performance.now()
  try {
-   const source=[]
-   const code=compile(ws,source)
+   const source=[],parts=[]
+   const code=compile(ws,source,parts)
    let test=false,x=0,y=0,a=0,op='S',p=0
+   let previous
 
    function paint(){
      $('car').style.transform='translate('+x+'px,'+y+'px) rotate('+a+'deg)'
@@ -146,8 +147,22 @@ export async function simulate(ws,completed,failed){
      const cmd=code[i]
      let n=Number(code.slice(i+1,i+3))
      if(run!==token||performance.now()-start>=30000)break
-     if(!'JTU'.includes(cmd))highlightNext(source[i/3])
-     if(isSensor(cmd)){test=sense(cmd,n);continue}
+     const visible=!'JTU'.includes(cmd)
+     if(visible&&coach&&previous){
+       // Reading and thinking time is not part of the simulated program.
+       const reading=performance.now()
+       await coach.between(previous)
+       if(run!==token)return
+       start+=performance.now()-reading
+     }
+     if(visible)highlightNext(source[i/3])
+     const sensor=isSensor(cmd)||cmd==='C'||cmd==='D'
+     if(sensor)test=cmd==='C'?$('ch'+n).checked:cmd==='D'?Number($('distance').value)<n:sense(cmd,n)
+     if(visible&&coach){
+       previous={cmd,n,drive:op,part:parts[i/3],result:sensor?test:undefined}
+       coach.mark(previous,source[i/3])
+     }
+     if(sensor)continue
      if(cmd==='Y'){
        for(const i of [1,2])if(n<10||Math.floor(n/10)===i)$('under'+i).style.backgroundColor=colours[n%10]
        continue
@@ -163,14 +178,12 @@ export async function simulate(ws,completed,failed){
      if('uvwx'.includes(cmd)){$('effect').textContent='S'+('uvwx'.indexOf(cmd)+1)+' · '+(2*n)+'°';continue}
      if(cmd==='N'){playNote(n);n=2}
      if(cmd==='M'){lights(n);continue}
-     if(cmd==='C'){test=$('ch'+n).checked;continue}
-     if(cmd==='D'){test=Number($('distance').value)<n;continue}
      if(cmd==='I'||cmd==='J'||cmd==='T'||cmd==='U'){
        if(cmd==='J'||(cmd==='U'&&test)||(cmd==='T'&&!test)||(cmd==='I'&&Number($('distance').value)>=20))i+=3*n
        continue
      }
      if(cmd!=='W'&&cmd!=='N'){op=cmd;p=n;continue}
-     say('Simulació · '+({F:'Endavant',B:'Enrere',L:'Esquerra',R:'Dreta',S:'Aturat',G:'Corba esquerra',H:'Corba dreta'})[op])
+     if(!coach)say('Simulació · '+({F:'Endavant',B:'Enrere',L:'Esquerra',R:'Dreta',S:'Aturat',G:'Corba esquerra',H:'Corba dreta'})[op])
      for(let j=0;j<n*2;j++){
        await new Promise(r=>setTimeout(r,50))
        if(run!==token)return
@@ -187,7 +200,11 @@ export async function simulate(ws,completed,failed){
    }
 
    if(run!==token)return
-   if(performance.now()-start>=30000){say('S’ha acabat el temps. Fes una prova més curta.');return}
+   if(performance.now()-start>=30000){const message='S’ha acabat el temps. Fes una prova més curta.';say(message);failed?.(message);return}
+   if(coach&&previous){
+     await coach.between(previous,true)
+     if(run!==token)return
+   }
    say('Prova acabada · motors aturats.')
    completed?.({code,inputs:initial})
  }catch(e){say(e.message);failed?.(e.message)}

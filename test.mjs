@@ -5,7 +5,7 @@ import {extname,resolve,sep} from 'node:path'
 import {once} from 'node:events'
 
 const root=resolve('dist')+sep
-const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'}
+const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.mp3':'audio/mpeg'}
 const server=createServer(async (req,res)=>{
   try{
     const path=resolve(root,'.'+new URL(req.url,'http://localhost').pathname)
@@ -23,6 +23,7 @@ try{
   await import('./usb.check.mjs')
   await import('./live.check.mjs')
   await import('./learning.check.mjs')
+  await import('./tutorials.check.mjs')
 }finally{
   server.close()
 }

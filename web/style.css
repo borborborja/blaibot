@@ -408,3 +408,320 @@ dialog progress{width:100%}
 #events li button:disabled{opacity:1}
 #events li button[aria-current],#events li button:enabled:hover{background:#d6f4e9}
 #eventsHeading{font-size:17px}
+
+/* Spoken guidance and the practice library */
+.heroActions,.guideHead,.speaker,.lessonFoot,.stageName{display:flex;align-items:center}
+.heroActions{gap:12px;flex-wrap:wrap}
+.heroActions .primary{min-height:48px}
+#discover{font-size:16px;min-height:48px;color:var(--green);box-shadow:0 3px 0 #40827930}
+#discover:hover{background:#f6fffb}
+.guideHead{justify-content:space-between;gap:8px;flex-wrap:wrap}
+.guideHead .kicker{flex:1}
+.speaker{display:inline-flex;flex-wrap:wrap;max-width:100%;border-radius:11px;background:#e8f0ff;color:#214f94}
+.speaker button,#freeHelp .speaker button{font-size:14px;min-height:36px;margin:0;padding:7px 9px;border:0;border-radius:10px;gap:6px;color:inherit;background:transparent}
+.speaker button:hover:not(:disabled){background:#d6e5ff}
+.speaker button .icon{width:18px;height:18px}
+.speaker .voiceOptions,.speaker .replay{min-width:36px}
+.speaker .voiceOptions{position:relative}
+.speaker .voiceOptions::before{content:'';position:absolute;left:0;top:21%;bottom:21%;width:1px;background:#bed3ef}
+.speaker[data-mode=playing] .speak{background:#28559a;color:white}
+.speaker[data-mode=playing] .speak:hover:not(:disabled){background:#174683}
+.voiceError{width:100%;padding:5px 10px 8px;font-size:14px;color:#8e2235}
+#voiceDialog label{display:flex;align-items:center;gap:10px;margin:16px 0;font-weight:800}
+#voiceDialog label input{flex-shrink:0}
+#voiceDialog small{display:block;color:var(--sub);margin-top:20px}
+.idea{margin:14px 0;border-top:1px solid var(--line);padding-top:12px}
+.idea h3{margin:0;flex:1;min-width:125px}
+.idea p{margin:6px 0}
+#modeHelp{display:flex;margin-bottom:12px}
+#freeHelp .guideHead{align-items:flex-start}
+#freeHelp .guideHead h2{flex:1;min-width:100px}
+.guided #guide .guideHead{gap:4px}
+.guided #guide .guideHead .kicker{font-size:12px;letter-spacing:.04em}
+.guided #guide .actions{gap:6px}
+#guide .actions .related{color:#29589d;background:#edf3ff;padding-inline:8px}
+#guide .actions .quiet{gap:5px}
+#guide .actions .icon{width:17px}
+#library{max-width:var(--inner);width:92%;margin:30px auto}
+#welcome{position:relative;overflow:hidden;border-radius:28px;background:linear-gradient(112deg,#ddedff,#e2f5fc 62%,#dcf7ed);min-height:250px;display:flex;align-items:center;gap:4.5%;padding:30px 5%}
+#welcome h1{font-size:clamp(28px,3.8vw,42px);margin:4px 0}
+#welcome .intro{max-width:720px}
+#welcome .intro>p:not(.kicker){font-size:18px;color:#2d4960;max-width:675px}
+#welcome .heroActions{margin-top:18px;gap:16px}
+#welcome .speaker{background:white}
+#welcome .speaker button{min-height:46px;font-size:16px;padding-inline:13px}
+#welcome .speaker .voiceOptions{min-width:42px}
+.meetBot{flex:0 0 21%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;background:#ffffffa8;isolation:isolate}
+.meetBot svg{width:78%;transform:rotate(-8deg)}
+.meetBot::before,.meetBot::after{content:'';position:absolute;inset:9%;border:2px solid #d5e7fc;border-radius:50%;z-index:-1}
+.meetBot::after{inset:-5%;border:4px dotted #aecdef}
+#tutorialFilters{display:flex;align-items:center;gap:6px}
+#tutorialFilters button{min-height:37px;border-radius:100px;border:1px solid var(--line);padding:8px 15px}
+#tutorialFilters button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#lessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.lessonTile{border-radius:21px;border:1px solid var(--line);overflow:hidden;background:white;box-shadow:var(--shadow);display:flex;align-items:stretch;color:var(--ink);transition:transform .18s,box-shadow .18s}
+.lessonTile:hover{transform:translateY(-3px);box-shadow:0 6px 16px #16363a15}
+.lessonArt{position:relative;flex:0 0 34%}
+.lessonArt .tile{height:100%}
+.lessonArt .num{top:9px;left:9px;font-size:13px;min-width:30px;height:26px;border-radius:9px}
+.lessonArt svg{height:auto;max-height:120px;margin-top:12px}
+.lessonInfo{flex:1;padding:20px 21px}
+.lessonInfo h3{font-size:22px;margin:9px 0 7px;letter-spacing:-.02em}
+.lessonInfo>span{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:16px;color:var(--sub)}
+.lessonInfo>span .icon{color:var(--green)}
+
+/* Keep the explanation next to the real Scratch blocks and the simulated robot. */
+#lab.tutorial{max-width:1280px}
+.tutorial .panels{grid-template-columns:minmax(385px,41%) minmax(0,1fr);grid-template-areas:'guide desk' 'guide stage';grid-template-rows:minmax(235px,1.15fr) minmax(245px,1fr)}
+.tutorial.collapsed .panels{grid-template-columns:minmax(0,1fr) minmax(375px,43%);grid-template-rows:1fr;grid-template-areas:'desk stage'}
+.tutorial #guide{display:flex;flex-direction:column;max-height:none;min-height:0;overflow:auto;padding:0}
+.tutorial #guide .guideHead{border-bottom:1px solid var(--line);padding:14px 22px;gap:6px;background:#f4faf8;border-radius:21px 21px 0 0}
+.stageName{gap:9px;font-size:18px;font-weight:900;color:var(--green)}
+.stageName b{display:grid;place-items:center;background:var(--green);color:white;width:32px;height:32px;border-radius:50%;font-weight:950}
+.lessonBody{padding:22px 24px;flex:1}
+.tutorial #guide h2{font-size:clamp(23px,2.1vw,29px);line-height:1.13;margin:0 0 14px;text-wrap:balance}
+.tutorial #guide h2:focus{outline:none}
+.tutorial #guide h3{font-size:19px;margin-top:16px}
+.tutorial #guide .lessonBody>p{font-size:18px}
+.lessonBody p+p{margin-top:14px}
+.tutorial #guide .playTip{background:#e6f4ff;padding:12px 14px;border-radius:13px;font-size:16px}
+.thought{background:#eef1fd;padding:12px 15px;margin-bottom:16px;font-weight:850;font-size:18px;border-radius:15px;color:#2c4983}
+.thought small,.customize small{display:block;font-weight:800;color:#52688d;margin-bottom:2px;font-size:14px}
+.choices{display:grid;gap:10px}
+.lessonBody p+.choices,.customize{margin-top:16px}
+.choices button{min-height:51px;justify-content:flex-start;text-align:left;padding:9px 14px;gap:12px;font-size:16px;border:2px solid var(--line)}
+.choices button span{width:28px;height:28px;border-radius:9px;background:#eef3f6;display:grid;place-items:center;color:#435c74;flex-shrink:0;font-size:14px}
+.choices button[aria-pressed=true]{color:var(--green);border-color:#168674;background:#e8f9f2}
+.choices button[aria-pressed=true] span{color:white;background:var(--green)}
+.choices button[aria-pressed=true]:hover{background:#e0f6ed}
+.feedback{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:13px;border-radius:14px;background:#e2f8ee;color:var(--green)}
+.feedback .icon{margin-top:2px}
+.tutorial #guide .feedback p{font-size:16px;color:inherit;font-weight:750}
+.feedback.tip{color:#765107;background:#fff3ce}
+.tutorial #guide .customize .choices{display:flex;gap:7px;flex-wrap:wrap}
+.customize small{margin:14px 0 6px}
+.customize .choices button{min-height:44px;padding:10px 14px;font-size:15px}
+.customize .choices span{display:none}
+.customize .choices button[aria-pressed=true] span{display:grid;width:20px;height:20px;border-radius:6px}
+.customize .choices button .icon{width:15px}
+.continueWith{display:grid;gap:10px;margin-top:18px}
+#guide .continueWith .link{margin:6px 0}
+.lessonFoot{justify-content:space-between;border-top:1px solid var(--line);gap:9px;padding:15px 20px;flex-wrap:wrap}
+.lessonFoot .quiet{padding-inline:5px;color:var(--sub)}
+.lessonFoot .instruction{font-size:15px;color:var(--sub)}
+.lessonFoot .primary{padding-inline:16px}
+.phaseNav{display:flex;gap:5px}
+.phaseNav button{border:1px solid transparent;min-height:33px;width:33px;padding:0;border-radius:50%;color:var(--green);background:var(--mint)}
+.phaseNav button[aria-current]{background:var(--green);color:white}
+.phaseNav button[aria-current]:hover{background:#005748}
+.phaseNav button:disabled{background:#e7edee;opacity:1;color:#596e84}
+.tutorial #desk .bar button{display:none}
+#toggleGuide{padding:8px 11px}
+#trace,#sensorLabel{border-radius:9px;font-size:15px;color:#2e5672;background:#eaf4fb;line-height:1.3;padding:6px 10px;font-weight:850}
+#sensorLabel{background:#e0f6ef;color:#006658}
+.tutorial .play{flex-wrap:wrap}
+.tutorial #status{flex:1;min-width:145px;font-size:15px}
+.tutorial #status .link .icon{transform:rotate(90deg)}
+.tutorial #test{min-width:113px}
+.tutorial #stage{min-height:0}
+.tutorial #stage .bar{min-height:44px}
+.tutorial #desk .bar{min-height:46px;padding:9px 16px}
+.tutorial #guidedEditor .blocklyScrollbarVertical,.tutorial #guidedEditor .blocklyScrollbarHorizontal{display:none}
+@media(max-height:810px) and (min-width:761px){
+  .tutorial #guide .guideHead,.lessonFoot{padding:10px 15px}
+  .lessonBody{padding:16px 19px}
+  .tutorial #guide h2{font-size:23px;margin-bottom:10px}
+  .tutorial #guide .lessonBody>p{font-size:17px}
+  .choices button{min-height:44px;padding:7px 12px}
+  .choices{gap:7px}
+  .feedback{margin-top:12px;padding:10px 12px}
+  .tutorial #guide .feedback p{font-size:15px}
+  .tutorial #stage .bar{min-height:40px;padding-block:5px}
+  .tutorial #stage .play{padding-top:8px}
+  .guided #guide{max-height:max(255px,calc(100dvh - 438px))}
+}
+@media(max-width:1100px){
+  .top,body.working .top{gap:10px}
+  nav{margin-left:3px}
+  nav a,.top button{font-size:15px;padding-inline:11px}
+  .tutorial .panels{grid-template-columns:minmax(354px,41%) minmax(0,1fr)}
+  .tutorial .play{gap:6px}
+  .tutorial .play button{padding-inline:10px}
+  .tutorial #test{min-width:0}
+  .tutorial #status{flex-basis:100%}
+  .tutorial #stage{padding-bottom:10px}
+  .tutorial #guide .guideHead{padding:10px 16px}
+  .lessonFoot{padding:12px 14px}
+  .lessonBody{padding:15px 17px}
+  #hero .heroActions{gap:9px}
+  #hero .primary,#discover{font-size:15px;padding-inline:12px;min-height:44px}
+}
+@media(max-width:940px){
+  .lessonInfo{padding:14px}
+  .lessonInfo h3{font-size:19px}
+  .tutorial .panels{grid-template-columns:minmax(330px,43%) minmax(0,1fr)}
+  .tutorial #labTitle{font-size:21px}
+  .tutorial .phaseNav{display:none}
+  .lessonFoot .primary{padding-inline:10px;font-size:14px}
+  .lessonFoot .quiet{font-size:14px}
+  .lessonFoot .instruction{font-size:14px}
+  #guide .actions .quiet{font-size:13px;gap:4px}
+  .tutorial #guide .guideHead{padding:10px 12px}
+  .stageName{font-size:16px;gap:6px}
+  .tutorial .play button{font-size:14px}
+  .tutorial .play #halt{padding:7px}
+  .tutorial #guide .lessonBody>p{font-size:16px}
+}
+@media(min-width:581px) and (max-width:760px){
+  .top,body.working .top{gap:6px}
+  nav a,.top button{padding-inline:7px;font-size:14px}
+  nav a .icon{display:none}
+  .brand{font-size:22px}
+  #logo,#logo svg{width:37px}
+  #hero .heroActions{max-width:55%}
+}
+@media(max-width:760px){
+  #library{margin-top:18px}
+  #welcome{gap:5%;padding:20px}
+  #welcome .intro>p:not(.kicker){font-size:16px}
+  #welcome .heroActions{gap:10px}
+  #welcome .heroActions .primary,#welcome .speaker button{font-size:15px;padding:9px 10px;min-height:41px}
+  #lessons{grid-template-columns:1fr;gap:12px}
+  .lessonArt{flex-basis:30%}
+  .lessonInfo{padding:15px 18px}
+  .tutorial #desk{height:clamp(210px,32dvh,325px)}
+  .tutorial #guide{overflow:visible}
+  .tutorial #guide .guideHead{padding:9px 13px;border-radius:16px 16px 0 0}
+  .tutorial #guide h2{font-size:21px;margin-bottom:7px}
+  .tutorial #guide .lessonBody>p,.tutorial #guide .feedback p{font-size:16px}
+  .lessonBody{padding:12px 15px}
+  .lessonBody p+.choices,.customize,.feedback,.lessonBody p+p,.continueWith{margin-top:10px}
+  .choices{gap:7px}
+  .choices button{min-height:42px;padding:6px 9px;gap:8px;font-size:15px}
+  .lessonFoot{padding:9px 13px}
+  .lessonFoot .primary{min-height:40px}
+  .thought{margin:0 0 10px;font-size:16px;padding:10px 12px}
+  .tutorial #desk .bar,.tutorial #stage .bar{min-height:36px;padding:5px 12px}
+  .tutorial #stage .bar{padding-inline:0}
+  #trace,#sensorLabel{font-size:13px;padding:4px 8px}
+  .tutorial #status{font-size:14px}
+  .tutorial #status .link{min-height:30px}
+  .tutorial .play{gap:7px}
+  .tutorial .play button{font-size:15px}
+  .tutorial .track{height:clamp(110px,17dvh,165px)}
+  .tutorial #guide .playTip{font-size:15px;padding:7px 9px}
+  #toggleGuide{font-size:14px}
+}
+@media(max-width:580px){
+  nav{gap:4px}
+  nav a{white-space:nowrap;gap:5px;font-size:14px;padding-inline:7px;min-height:37px}
+  nav a .icon{width:17px}
+  .top,body.working .top{gap:6px}
+  #hero .heroActions{gap:7px}
+  #hero .primary,#discover{font-size:14px;min-height:41px;padding:9px 11px;gap:6px}
+  #hero .heroActions .icon{width:17px}
+  #welcome{display:block;border-radius:20px;padding:19px 16px}
+  #welcome h1{font-size:26px;margin:6px 0 10px}
+  #welcome .kicker{font-size:11px;letter-spacing:.04em}
+  #welcome .meetBot{float:right;width:60px;margin:0 0 5px 10px}
+  #welcome .heroActions{margin-top:13px}
+  #welcome .heroActions .primary{gap:6px}
+  #welcome .heroActions .link{margin:4px 0 0}
+  #tutorialFilters{width:100%;justify-content:space-between;gap:4px}
+  #tutorialFilters button{font-size:14px;padding:8px 10px}
+  .lessonArt{flex-basis:32%}
+  .lessonArt svg{margin-top:18px}
+  .lessonArt .num{top:6px;left:6px}
+  .lessonInfo{padding:13px}
+  .lessonInfo h3{margin:6px 0 4px;font-size:18px}
+  .lessonInfo>span{font-size:14px}
+  .guided .guideHead{float:right;margin-left:6px}
+  .guided #guide .actions{clear:both;gap:4px}
+  .guided #guide .guideHead:has(.speaker[data-mode=playing]),.guided #guide .guideHead:has(.speaker[data-mode=paused]){float:none;margin:0 0 5px}
+  .guided #guide .speaker button{min-height:33px;padding:6px;font-size:13px;gap:4px}
+  .guided #guide .speaker .voiceOptions{min-width:32px}
+  .tutorial #labTitle{font-size:18px}
+  .tutorial #stepProgress span{font-size:12px;white-space:nowrap}
+  .tutorial #toggleGuide{padding:6px;font-size:13px;gap:3px}
+  .tutorial #toggleGuide .icon{display:none}
+  .tutorial .lab-title{gap:5px}
+  .tutorial #guide .feedback p{font-size:15px}
+  .customize .choices button{padding:9px;font-size:14px;min-height:40px}
+  .lessonFoot .instruction{max-width:60%;text-align:right}
+}
+@media(max-width:394px){
+  nav a .icon{display:none}
+  .top,body.working .top{gap:6px 3px}
+  .top button{font-size:13px;padding-inline:7px}
+  .heroActions #discover{background:transparent;box-shadow:none;padding-inline:5px}
+  #hero .primary,#discover{font-size:13px}
+  .guided #guide .actions .quiet{font-size:12px;padding:6px 4px}
+  .tutorial #test,.tutorial #tutorialStep{padding:9px;font-size:14px}
+  .stageName b{height:26px;width:26px}
+}
+@media(max-width:360px){
+  #hero .heroActions .icon{display:none}
+  .tutorial .lab-title #stepProgress span{display:none}
+  .tutorial #guide .guideHead{padding:8px}
+  #tutorialFilters button{padding:6px;font-size:13px}
+  .lessonFoot{padding-inline:9px;gap:5px}
+  .lessonFoot .primary,.lessonFoot .quiet{font-size:13px}
+  .lessonFoot .quiet .icon{display:none}
+  #guide .actions .quiet .icon{display:none}
+  .tutorial .play .icon{width:16px}
+  .tutorial .play button{gap:4px}
+}
+/* Explore a specific block without changing the saved program. */
+#blockDialog .actions{margin-top:17px;border-top:1px solid var(--line);padding-top:12px;justify-content:space-between}
+#blockDialog h2{margin-bottom:10px}
+#blockText{border-left:7px solid;border-radius:8px;background:#edf3f7;padding:8px 12px;font-size:18px;font-weight:900}
+#blockMeaning{font-size:18px;line-height:1.45;margin:14px 0}
+#blockAction{font-weight:850;font-size:17px;color:var(--green)}
+#blockDialog::backdrop{background:#15263e40}
+.tutorial #board{cursor:help}
+.tutorial #desk .bar #blockBook{display:inline-flex;color:var(--green);padding:4px 8px;min-height:34px;background:var(--mint)}
+.tutorial #desk .bar #blockBook:hover{background:#bcecdc}
+.studyBlock>.blocklyPath{stroke:#172f4a!important;stroke-width:4px!important;filter:drop-shadow(0 0 7px #ffda44)}
+.choices button[aria-pressed=true]:is([data-choice=prediction],[data-choice=change],[data-choice=make]){background:#eef5ff;color:#214f94;border-color:#4272b9}
+.choices button[aria-pressed=true]:is([data-choice=prediction],[data-choice=change],[data-choice=make]) span{background:#3562a6;color:white}
+.choices button.rethink[aria-pressed=true]{background:#fff4d5;color:#714503;border-color:#e4a126}
+.choices button.rethink[aria-pressed=true] span{background:#fece54;color:#603900}
+@media(min-width:761px){
+  #blockDialog{width:min(42vw,490px);margin:auto auto auto max(2vw,calc((100vw - 1280px)/2))}
+}
+@media(max-width:940px){
+  .tutorial #desk .bar{flex-wrap:wrap;gap:6px;padding:6px 10px}
+  .tutorial #desk .bar #blockBook{font-size:13px;gap:5px}
+  .tutorial #desk .bar h2{font-size:16px}
+}
+@media(max-width:900px){
+  .tutorial #desk .bar h2{display:none}
+  .tutorial #desk .bar #blockBook{margin-right:auto}
+}
+/* Guided visit to the workshop */
+#openTour{color:var(--green);background:var(--mint)}
+#tour{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:transparent;box-shadow:none;border-radius:0}
+#tour::backdrop{background:transparent}
+#tourCard,#spot{position:absolute}
+#tourCard{border-radius:20px;padding:22px;background:white;box-shadow:0 12px 54px #102f4b35;overflow:auto;overscroll-behavior:contain;width:min(395px,100% - 24px)}
+#tourCount{margin:0 28px 8px 0}
+#tourTitle{font-size:23px;margin-bottom:8px}
+#tourTip{font-size:17px}
+#tourCard .actions{margin-top:15px;justify-content:space-between}
+#spot{border:3px solid #ffc335;border-radius:15px;box-shadow:0 0 0 150vmax #11293eac;pointer-events:none}
+#guide .lessonBody h3+p{margin-top:9px}
+.suggested{outline:3px solid #e39700;outline-offset:2px}
+@media(max-width:760px){.tutorial #desk{min-height:var(--room,0px)}}
+#parts.suggested{background:#fffae9;outline-offset:-3px;border-radius:12px}
+@media(max-width:760px){
+  #openTour{padding:7px;gap:4px}
+  #tourCard{padding:17px}
+  #tourTip{font-size:16px}
+}
+@media(max-width:420px){
+  .free #freeTools select{max-width:95px;font-size:13px}
+}
+@media(max-width:360px){
+  #openTour .icon{display:none}
+  .free #freeTools select{max-width:88px}
+}

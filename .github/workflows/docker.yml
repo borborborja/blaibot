@@ -73,10 +73,13 @@ jobs:
           curl -fsS --retry 8 --retry-all-errors --retry-delay 1 --max-time 5 \
             "$url/" -o "$RUNNER_TEMP/index.html"
           cmp web/index.html "$RUNNER_TEMP/index.html"
+          curl -fsS "$url/voice/welcome.mp3" -o "$RUNNER_TEMP/welcome.mp3"
+          cmp web/voice/welcome.mp3 "$RUNNER_TEMP/welcome.mp3"
           curl -fsS "$url/BlaiBot.hex" -o "$RUNNER_TEMP/BlaiBot.hex"
           cmp web/BlaiBot.hex "$RUNNER_TEMP/BlaiBot.hex"
           curl -fsS "$url/BlaiBot.html" -o "$RUNNER_TEMP/BlaiBot.html"
           grep -q '<title>BlaiBot' "$RUNNER_TEMP/BlaiBot.html"
+          grep -q 'id="voice-welcome"' "$RUNNER_TEMP/BlaiBot.html"
           curl -fsS "$url/app.js" -o "$RUNNER_TEMP/app.js"
           test -s "$RUNNER_TEMP/app.js"
 

@@ -1,4 +1,13 @@
-BlaiBot v4.1 · Projecte independent, sense afiliació amb els fabricants.
+BlaiBot v4.2 · Projecte independent, sense afiliació amb els fabricants.
+
+Narracions en català · Textos de BlaiBot, veu sintètica UPC Ona (FestCat).
+Àudios generats amb Piper a partir del model ca_ES-upc_ona-medium.
+Corpus de la Universitat Politècnica de Catalunya. Els enregistraments de
+BlaiBot es distribueixen sota CC BY-SA 3.0 ES. Inclouen adaptacions de
+pronunciació, ritme, volum, pauses i codificació en MP3.
+https://collectivat.cat/asr#upc-festcat-tts-corpora
+https://huggingface.co/rhasspy/piper-voices/blob/6f75de497640247e030d7607ac2a5fe335b6f8e9/ca/ca_ES/upc_ona/medium/MODEL_CARD
+https://creativecommons.org/licenses/by-sa/3.0/es/
 
 Scratch Blocks 2.2.27, MIT i Scratch Foundation
 https://github.com/scratchfoundation/scratch-blocks

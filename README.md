@@ -1,10 +1,21 @@
 # BlaiBot
 
-Aprèn a programar en català amb un robot de blocs. **Pots completar els deu projectes al simulador sense tenir cap placa.** Si tens una micro:bit V2 i un Cutebot Pro, pots executar els blocs al robot i veure les respostes dels sensors.
+Aprèn a programar en català amb un robot de blocs. **Pots fer deu tutorials amb veu i deu projectes al simulador sense tenir cap placa.** Si tens una micro:bit V2 i un Cutebot Pro, pots executar els blocs al robot i veure les respostes dels sensors.
 
-**[Descarrega BlaiBot.html](https://github.com/borborborja/blaibot/releases/latest/download/BlaiBot.html)** · [Versions i descàrregues](https://github.com/borborborja/blaibot/releases) · [Guia del robot](docs/taller.md) · [Mode en directe](docs/directe.md) · [Docker](#docker)
+**[Descarrega BlaiBot.html](https://github.com/borborborja/blaibot/releases/latest/download/BlaiBot.html)** · [Versions i descàrregues](https://github.com/borborborja/blaibot/releases) · [Aprendre en família](docs/aprendre.md) · [Guia del robot](docs/taller.md) · [Mode en directe](docs/directe.md) · [Docker](#docker)
 
 ![Portada amb el primer viatge i la tria de projectes](docs/projectes.png)
+
+## Per on comencem?
+
+1. Obre **BlaiBot.html** i tria **Tutorials → Comença aquí**. Mira els blocs, fes una predicció i comprova-la amb **Prova** o **Bloc següent**.
+2. Prem **Escolta** per sentir l’explicació en català. Les **Opcions de veu** permeten alentir la lectura i llegir cada pas automàticament. Les narracions van dins del fitxer i es poden escoltar sense connexió.
+3. Toca qualsevol bloc del tutorial per saber què fa. Després d’una prova, tria **Què ha fet?** per repassar el camí que ha seguit el robot.
+4. Canvia un detall, inventa una variant i obre el projecte relacionat. Si ja coneixes els blocs, pots anar directament a **Taller lliure → Guia**.
+
+![Un pas del tutorial del sonar, amb el sensor ressaltat i els controls de veu i execució bloc a bloc](docs/pas.png)
+
+La [guia per a famílies](docs/aprendre.md) inclou preguntes per als deu tutorials, jocs en parella i un exemple per aprendre a detectar errors. Les cinc fases adapten el mètode [PRIMM](https://computingeducationresearch.org/projects/primm/). Les targetes de la guia s’inspiren en el [codi de Scratch Editor](docs/aprendre.md#què-hem-après-del-codi-de-scratch).
 
 ## El primer viatge
 
@@ -16,7 +27,7 @@ Aprèn a programar en català amb un robot de blocs. **Pots completar els deu pr
 
 **Una pista** explica com avançar. **Desfés** corregeix l’última acció i **Torna al pas** recupera els blocs del començament del pas. Quan superes la pregunta final, guanyes una estrella i pots fer una còpia al **Taller lliure**. L’aplicació et demana permís abans de substituir-hi un programa.
 
-Cada projecte conserva els blocs i el pas actual per separat. Els canvis es desen al navegador sense comptes ni analítica. Utilitza el mateix perfil i la mateixa adreça o camí del fitxer. Si esborres les dades del navegador, pots perdre el progrés.
+Cada projecte conserva els blocs i el pas actual per separat. Els tutorials tenen el seu propi progrés. Pots obrir el **Tutorial** d’un projecte i tornar als blocs que hi tenies. Els canvis es desen al navegador sense comptes ni analítica. Utilitza el mateix perfil i la mateixa adreça o camí del fitxer. Si esborres les dades del navegador, pots perdre el progrés.
 
 ## Què aprendràs?
 
@@ -80,7 +91,7 @@ Obre [localhost:8080](http://localhost:8080). Prem **Ctrl+C** per aturar el cont
 
 Cada pujada a `main` activa [GitHub Actions](https://github.com/borborborja/blaibot/actions/workflows/docker.yml). El [flux de publicació](.github/workflows/docker.yml) construeix la imatge amb el [Dockerfile](Dockerfile) i la publica a GHCR amb l’etiqueta `sha-<SHA complet del commit>`. Utilitza el `GITHUB_TOKEN` temporal amb permisos de lectura del codi i escriptura de paquets.
 
-El flux verifica les dues arquitectures, baixa la imatge pel seu identificador i l’arrenca al servidor de proves de GitHub. Comprova que Nginx serveixi la pàgina, el JavaScript, l’HTML autònom i el firmware del commit. Només actualitza `main` i `latest` si la prova passa i el commit continua al capdavant de `main`. Per recuperar una imatge exacta, utilitza la referència amb `@sha256` que apareix al resum de l’execució.
+El flux verifica les dues arquitectures, baixa la imatge pel seu identificador i l’arrenca al servidor de proves de GitHub. Comprova que Nginx serveixi la pàgina, el JavaScript, una narració, l’HTML autònom amb veu i el firmware del commit. Només actualitza `main` i `latest` si la prova passa i el commit continua al capdavant de `main`. Per recuperar una imatge exacta, utilitza la referència amb `@sha256` que apareix al resum de l’execució.
 
 La publicació a GHCR deixa els contenidors que ja estan en marxa tal com estan. Les descàrregues de [GitHub Releases](https://github.com/borborborja/blaibot/releases) es publiquen per separat.
 
@@ -100,6 +111,7 @@ Obre [localhost:8080](http://localhost:8080). Per generar únicament els fitxers
 | Resultat | Com es genera |
 | --- | --- |
 | Receptor `web/BlaiBot.hex` | `sh firmware/build.sh` compila [main.ts](firmware/main.ts) per a micro:bit V2. El repositori ja inclou el HEX verificat |
+| [Narracions en català](docs/veu.md) | El repositori inclou els MP3. La compilació verifica els guions i els àudios. Només cal Piper per modificar les narracions |
 | Web i HTML autònom | `npm ci --ignore-scripts` i `npm run build` verifiquen el HEX i l’incorporen a la web |
 | Imatge Docker local | `docker compose build` construeix la web amb Node i en copia el resultat a Nginx. Utilitza el HEX inclòs al repositori |
 | Imatge Docker a GHCR | GitHub Actions utilitza el mateix Dockerfile a cada pujada a `main`. Inclou el HEX verificat del repositori |
@@ -117,6 +129,6 @@ També pots indicar un executable Chromium local amb la variable `CHROME`. Les p
 
 Per recompilar el receptor, executa `sh firmware/build.sh`. El procés comprova les sumes de cada registre Intel HEX. Si canvies el firmware, revisa el binari, actualitza la mida i el SHA-256 de [receiver.mjs](receiver.mjs) i torna a executar les proves. La web rebutja una imatge que no coincideixi amb aquests valors.
 
-**Estat de la v4.1.** S’han provat el simulador, els projectes guiats, la descàrrega, els fluxos WebUSB i Bluetooth amb dispositius simulats i les dues famílies de protocol I²C. GitHub Actions prova l’arrencada de la imatge en AMD64 i verifica el manifest ARM64. Queden pendents les proves amb el robot físic. Vegeu la [llista de comprovació](docs/directe.md#primera-prova-física).
+**Estat de la v4.2.** Es manté el receptor v4.1. Si el tens instal·lat, no cal tornar a instal·lar-lo per utilitzar la nova web. S’han provat els tutorials, la veu amb i sense connexió, el simulador, els projectes guiats, la descàrrega, els fluxos WebUSB i Bluetooth amb dispositius simulats i les dues famílies de protocol I²C. GitHub Actions prova l’arrencada de la imatge en AMD64 i verifica el manifest ARM64. Queden pendents les proves amb el robot físic. Vegeu la [llista de comprovació](docs/directe.md#primera-prova-física).
 
 Projecte independent. [Fonts i atribucions](docs/taller.md#fonts-i-atribució) · [Llicències de tercers](web/NOTICE.txt).

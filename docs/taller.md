@@ -1,6 +1,8 @@
 # Guia del taller lliure i del robot
 
-[Torna a la portada](../README.md) · [Execució en directe](directe.md)
+[Torna a la portada](../README.md) · [Tutorials i activitats](aprendre.md) · [Execució en directe](directe.md)
+
+A **Taller lliure**, prem **Guia** per fer un recorregut de vuit passos. Cada targeta assenyala una part de la pantalla. Toca **Escolta** per sentir l’explicació o avança amb les fletxes. Pots tancar la guia amb Esc sense canviar els blocs.
 
 ## Tria el nivell
 
