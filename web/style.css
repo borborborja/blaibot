@@ -243,7 +243,6 @@ dialog progress{width:100%}
   #stage{padding-inline:13px}
   .play{gap:6px}
   #test{padding:10px 13px}
-  #editor{zoom:.8}
 }
 @media(max-width:760px){
   #logo,#logo svg{width:43px}
@@ -283,7 +282,6 @@ dialog progress{width:100%}
   .inputs{display:flex;gap:18px;align-items:center}
   .inputs>*{flex:1}
   #lineChannels{gap:5px}
-  #editor{zoom:.75}
   #guideInputs:not(:empty){margin-top:5px}
 }
 @media(max-width:580px){
@@ -341,7 +339,6 @@ dialog progress{width:100%}
 }
 @media(max-width:370px){
   #openRobot span{display:none}#filters button{font-size:13px;padding:7px}
-  #editor{zoom:.65}
   #labTitle{font-size:16px}
   .piece .icon{display:none}
   #desk{height:280px}
@@ -442,7 +439,7 @@ dialog progress{width:100%}
 #paletteToggle{display:none}
 .free #paletteToggle{display:inline-flex}
 #paletteToggle[aria-expanded=true]{background:var(--mint);color:var(--green)}
-.no-palette #editor,.monitoring #editor{left:calc(-1 * var(--palette,311px));zoom:1}
+.no-palette :is(#editor,#definitionEditor),.monitoring #editor{left:calc(-1 * var(--palette,311px))}
 #board{overflow:hidden}
 @media(max-width:1150px){
   .free #desk .bar h2{display:none}
@@ -1172,7 +1169,6 @@ header:has(#stopCable:not([hidden])):not([inert]){position:sticky;top:0;z-index:
   .free #stage .inputs{margin-top:5px}
   #lab.free.no-stage.wide{min-height:330px}
   #lab.free.wide:not(.no-stage){min-height:535px}
-  .free #board #editor{zoom:1}
 }
 @media(min-width:700px) and (max-width:760px){
   #lab.free:not(.wide,.monitoring){height:calc(100dvh - 100px)}
@@ -1243,6 +1239,7 @@ header:has(#stopCable:not([hidden])):not([inert]){position:sticky;top:0;z-index:
   #lab.free #freeTools select{max-width:113px;padding-inline:6px}
 }
 @media(max-width:490px){
+  #board:not(.no-palette) :is(.blocklyZoomIn,.blocklyZoomOut,.blocklyZoomReset,.blocklyTrash){visibility:hidden}
   #lab.free #openTour{padding:6px;min-width:36px}
   #lab.free #openTour span,#lab.free #capacity span{display:none}
   #lab.free #openTour .icon{display:block}
@@ -1382,8 +1379,8 @@ header:has(#stopCable:not([hidden])):not([inert]){position:sticky;top:0;z-index:
 .shelfRow .moreRow[aria-expanded=true]{background:#e5eafd}
 .rowActions{grid-column:1/-1;border-top:1px solid var(--line);padding:10px 4px 5px}
 .rowActions button{font-size:14px;padding:7px 10px;gap:5px}
-.shelfFoot,.pickLine{display:flex;gap:12px;align-items:center;justify-content:space-between}
-.shelfFoot,.finePrint,#pickHint,#saveInfo,#renameHint,.shelfEmpty p{color:var(--sub);font-size:15px}
+.shelfFoot{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.shelfFoot,.finePrint,#saveInfo,#renameHint,.shelfEmpty p{color:var(--sub);font-size:15px}
 .shelfFoot #programVoice{flex-shrink:0}
 .shelfEmpty,.shelfList .intro{padding:18px;border-radius:15px;background:#f2f6fa}
 .shelfEmpty{text-align:center}
@@ -1391,24 +1388,6 @@ header:has(#stopCable:not([hidden])):not([inert]){position:sticky;top:0;z-index:
 .ideasHeading{margin-top:22px}
 #blockIdeas{margin-top:10px}
 #blockIdeas .rowMain .icon{color:#945500;background:#fff0c1}
-#pickHint{margin:8px 0 12px}
-#stackChoice{font-size:15px}
-.stepsList{display:flex;flex-direction:column;gap:4px;background:#f3f6f9;padding:12px;border-radius:15px;max-height:min(37dvh,350px);overflow:auto;overscroll-behavior:contain}
-#insideList{margin:14px 0 18px}
-.pickPiece{width:100%;min-height:43px;display:flex;flex-wrap:wrap;padding:4px;gap:8px;justify-content:flex-start;background:none;text-align:left;border:2px solid transparent;border-radius:11px}
-.pickPiece small{color:var(--sub);font-weight:750}
-.pickPiece[aria-pressed=true]{background:white;border-color:#d83769}
-.pieceIndex{border-radius:50%;height:26px;min-width:26px;padding:3px 5px;display:grid;place-items:center;background:#e1e9ed;color:#345268;font-size:14px}
-[aria-pressed=true] .pieceIndex{background:#b91e50;color:white}
-.codePill{display:inline-block;background:#7850c7;border-radius:7px;padding:8px 12px;color:white;font-size:15px;font-weight:850;box-shadow:inset 0 -2px 0 #1d234129;overflow-wrap:anywhere;max-width:100%}
-.pickPiece .codePill{max-width:calc(100% - 44px)}
-.codePill.custom{background:#c42856}
-.codePill.control{background:#ffb236;color:#4b2900}
-.codePill.drive{background:#2c6ec7}
-.insideBranch{margin:2px 0 3px 6px;padding:2px 0 1px 10px;border-left:5px solid #ffb236;display:grid;gap:3px}
-.pickLine{margin:6px 0 12px;color:#a4224d;font-size:15px}
-.pickLine button{min-height:36px;font-size:14px}
-.keepPieces{display:block;margin:10px 0 18px}
 #shelfToast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;width:max-content;max-width:min(92vw,570px);font-size:16px;font-weight:750;display:flex;align-items:center;gap:10px;border-radius:16px;padding:8px 8px 8px 16px;color:white;background:var(--ink);box-shadow:0 4px 20px #142f4d33}
 #shelfToast{pointer-events:none}
 #shelfToast button{padding:8px;min-height:40px;color:white;background:#ffffff1a;pointer-events:auto}
@@ -1462,3 +1441,94 @@ header:has(#stopCable:not([hidden])):not([inert]){position:sticky;top:0;z-index:
   .shelfRow .rowMain .icon{display:none}
   .shelfDialog .shelfActions button{flex-grow:1}
 }
+
+/* Editing a definition uses the normal workshop, toolbar and simulator. */
+#lab.free.editingBlock #workTitle{display:flex;gap:10px;padding-block:6px;min-height:60px;flex-shrink:0}
+#lab.free.editingBlock :is(#backHome,#labTitle,#fileTools,#openTour,#examples,#copyNotice,#sendTools,#liveStart,#delivery,#workshopIntro,#modeHelp,#fromFree),
+body.editingBlock #robotTools>:not(#stopCable),body.editingBlock #robotTools:has(#stopCable[hidden]){display:none}
+#definitionTools,#definitionActions,#pickBar,#definitionName,#groupChoice{display:flex;align-items:center;gap:9px;min-width:0}
+#definitionTools,#pickBar{flex:1}
+#definitionName{flex:1;max-width:500px;background:#fff2f7;border:1.5px solid #ee98b6;border-radius:13px;padding:0 12px;color:#b62151;gap:8px;cursor:text}
+#definitionName:focus-within{background:white;border-color:#bc2554;box-shadow:0 0 0 3px #ffd6e5}
+#definitionName .icon:last-child{width:16px}
+#blockName{flex:1;min-width:0;padding:0;border:0;border-radius:0;height:42px;width:100%;font:inherit;font-weight:850;font-size:18px;color:#86183c;background:none;outline:none}
+#blockName::placeholder{color:#955369;opacity:1;font-weight:700}
+#definitionTools button,#pickBar button,#definitionActions button{white-space:nowrap;min-height:43px;gap:6px;padding:8px 13px}
+#definitionTools #createBlock,#pickBar #finishPick{background:#bd2354;color:white;border:1px solid #bd2354;box-shadow:0 2px 0 #861f42}
+#definitionTools #createBlock:hover,#pickBar #finishPick:not(:disabled):hover{background:#a81e4b}
+#definitionActions{flex:1;justify-content:center;gap:6px}
+#definitionActions .outline{font-size:14px;padding:8px 10px}
+#definitionActions #keepRoutine{color:#a22149;border-color:#f6cbdb;background:#ffeff5}
+#groupChoice{padding:9px 10px;border-radius:11px;color:#8b1d42;background:#fff2f7;cursor:pointer;font-size:14px;line-height:1.2;font-weight:800}
+#groupHere{accent-color:#bd2354;width:19px;height:19px;flex-shrink:0;margin:0}
+#routineProblem{padding:9px 14px;border:1px solid #f5cc8d;background:#fff4d8;color:#843c0c;font-weight:800;font-size:15px;margin-bottom:8px;border-radius:12px}
+#definitionHelp h2{color:#a51b4b}
+#lab.free.editingBlock #desk{border-color:#eaa5bd}
+#definitionEditor{overflow:hidden}
+#lab.free.editingBlock .panels #freeHelp{background:#fffbfd}
+#lab.free.editingBlock:not(.no-stage) #tryBlock{display:none}
+#pickSummary{flex:1;line-height:1.2;color:#991e45;font-size:17px}
+#lab.free.picking :is(#capacity,#freeTools,#paletteToggle,#undo,#toggleStage,#outside){display:none}
+#lab.free.picking #pickVoice{margin-left:auto}
+#lab.free.picking #board .blocklyDraggable,#lab.free.picking #board .blocklyDraggable *{cursor:pointer}
+#lab.free.picking #board .blocklyTrash{visibility:hidden}
+.inRange>.blocklyPath{stroke:#94143f!important;stroke-width:4px!important;filter:drop-shadow(0 0 5px #ff8cb4)}
+#blockShelf .choiceFooter{gap:7px}
+#blockShelf .choiceFooter>button{padding-inline:11px}
+#blockShelf .choiceFooter .outline{color:#9e2048;border-color:#eda8be}
+@media(max-width:1100px){
+  #definitionTools button,#pickBar button,#definitionActions button{padding-inline:9px;font-size:14px}
+  #lab.free.editingBlock #workTitle{gap:6px}
+  #lab.free.editingBlock #deskTools #fit span{display:none}
+  #lab.free.editingBlock #deskTools #undo span{display:none}
+  #lab.free.editingBlock #definitionActions .outline .icon{display:none}
+}
+@media(max-width:940px){
+  #lab.free.editingBlock #deskTools #definitionActions .outline{padding-inline:7px;font-size:13px}
+  #lab.free.editingBlock #viewTools button span{display:none}
+  #lab.free.editingBlock #viewTools button{min-width:42px;padding:8px}
+  #lab.free.editingBlock #viewTools button .icon{display:block}
+  #definitionTools,#pickBar{gap:6px}
+  #lab.free.editingBlock #workTitle #capacity span{display:none}
+  #lab.free.editingBlock #workTitle #level{max-width:119px}
+}
+@media(max-width:699px){
+  #lab.free.editingBlock #deskTools{display:flex;flex-wrap:wrap;gap:5px}
+  #lab.free.editingBlock #definitionActions{order:6;flex:0 0 100%;justify-content:space-between}
+  #lab.free.editingBlock #definitionActions button{flex:1}
+  #lab.free.editingBlock #definitionActions #tryBlock{display:inline-flex}
+  #lab.free.editingBlock #viewTools{margin-left:auto}
+  #lab.free.editingBlock #workTitle #capacity{padding-inline:6px}
+  #lab.free.editingBlock #backBlock span,#lab.free.editingBlock #cancelPick span{display:none}
+  #lab.free.editingBlock :is(#backBlock,#cancelPick){min-width:40px;padding-inline:5px}
+  #definitionName{padding-inline:8px;gap:5px}
+  #definitionName .icon:last-child{display:none}
+  #blockName{font-size:16px}
+  #pickSummary{font-size:14px}
+}
+@media(max-width:580px){
+  #lab.free.editingBlock #workTitle{flex-wrap:wrap;gap:5px;min-height:auto}
+  #lab.free.editingBlock #workTitle #definitionTools{flex:0 0 100%}
+  #lab.free.editingBlock #workTitle #capacity span{display:inline}
+  #lab.free.editingBlock #workTitle #capacity,#lab.free.editingBlock #workTitle #level{min-height:35px;font-size:13px}
+  #lab.free.editingBlock #deskTools #definitionActions{gap:4px}
+  #lab.free.editingBlock #deskTools #definitionActions button{min-height:40px;padding-inline:6px;font-size:13px}
+  #lab.free.editingBlock #deskTools #groupChoice{font-size:13px;padding:8px;flex:1}
+  #pickBar{flex-wrap:wrap;gap:5px}
+  #pickBar #pickSummary{flex:1 1 calc(100% - 60px)}
+  #pickBar button:not(#cancelPick){flex-grow:1;min-height:39px}
+  #lab.free.editingBlock .panels #desk{height:max(345px,calc(100dvh - 321px))}
+  #lab.free.editingBlock.wide .panels #desk{height:max(255px,calc(100dvh - 220px))}
+  #blockShelf .choiceFooter>button{flex-grow:1;font-size:14px;padding-inline:9px}
+}
+@media(max-width:390px){
+  #definitionTools #createBlock .icon,#definitionActions #tryBlock .icon{display:none}
+  #lab.free.editingBlock #deskTools #definitionActions button{padding-inline:4px}
+  #blockShelf .choiceFooter>button{padding-inline:4px;font-size:13px}
+}
+
+/* Scratch paints flyout buttons separately from the other pink blocks. */
+#editor .blocklyFlyoutButton .blocklyFlyoutButtonBackground{fill:#fff0f5!important;stroke:#cc3e6c;stroke-width:2;rx:12px;ry:12px}
+#editor .blocklyFlyoutButton .blocklyFlyoutButtonShadow{fill:#dc96ad;rx:12px;ry:12px}
+#editor .blocklyFlyoutButton .blocklyText{fill:#962145!important;font-weight:800;font-family:Nunito,sans-serif;font-size:20px!important}
+#editor .blocklyFlyoutButton:hover .blocklyFlyoutButtonBackground{fill:#ffdae7!important}

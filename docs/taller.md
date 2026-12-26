@@ -4,7 +4,7 @@
 
 A **Taller lliure**, prem **Guia** per fer un recorregut de dotze passos. Cada targeta assenyala una part de la pantalla. Toca **Escolta** per sentir l’explicació o avança amb les fletxes. Pots tancar la guia amb Esc sense canviar els blocs.
 
-**Desa** conserva una versió amb nom. Obre-la des de **Programes**. **Els meus blocs** serveix per agrupar peces i tornar-les a utilitzar, fins i tot en altres programes. [Aprèn a crear i reutilitzar els dos intermitents](programes.md).
+**Desa** conserva una versió amb nom. Obre-la des de **Programes**. Amb **Blocs → Meus** pots crear un bloc o agrupar peces que ja tens al programa. Toca qualsevol bloc rosa per editar-lo amb la mateixa paleta i provar-lo tot sol al simulador. **Aplica** et torna al programa. **Desa a Meus** també el deixa a la paleta. [Aprèn a crear i reutilitzar els dos intermitents](programes.md).
 
 ## Fes lloc per als blocs
 

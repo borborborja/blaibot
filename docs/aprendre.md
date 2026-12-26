@@ -67,7 +67,7 @@ Per acabar, proveu de substituir **per sempre** per **repeteix 3 vegades**. Preg
 
 [Obriu els dos intermitents](https://borborborja.github.io/blaibot/#intermitents). Pregunteu «Què vol dir Intermitent dret?» abans de tocar el bloc rosa. A dins hi trobareu dues accions i dues esperes. Proveu de fer el primer flaix més llarg. Quina de les dues esperes cal canviar?
 
-Desagrupeu el bloc, canvieu la primera espera i feu **Els meus blocs → Crea un bloc**. Poseu-li el nom «Flaix llarg». Feu un altre programa que alterni un flaix llarg i dos de curts i deseu-lo amb un nom. Demà, demaneu a l’infant que el torni a obrir des de **Programes** i que expliqui què ha canviat. [Guia amb els passos i les captures](programes.md).
+Canvieu la primera espera a **0,8** i premeu **Prova** dins del bloc. Quants flaixos veieu? Poseu-li el nom «Flaix llarg» i feu **Desa a Meus**. Torneu a prémer **Prova** al programa. Per què s’encén tres vegades ara? Feu un altre programa que alterni un flaix llarg i dos de curts i deseu-lo amb un nom. Demà, demaneu a l’infant que el torni a obrir des de **Programes** i que expliqui què ha canviat. [Guia amb els passos i les captures](programes.md).
 
 ## Del tutorial a la creació lliure
 

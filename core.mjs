@@ -58,7 +58,10 @@ export function hint(name){
 export function compile(ws,source=[],parts=[]) {
   function fail(msg) { throw Error(msg) }
   const roots = ws.getTopBlocks(false)
-  if (roots.length !== 1 || roots[0].type !== 'go') fail('Uneix tots els blocs sota un únic inici amb A.')
+  if(ws.isDefinition){
+    if(roots.length!==1||roots[0].type!=='routine_start')fail('Encaixa totes les peces sota l’inici rosa.')
+    if(!roots[0].getNextBlock())fail('Arrossega una peça sota l’inici rosa.')
+  }else if(roots.length!==1||roots[0].type!=='go')fail('Uneix tots els blocs sota un únic inici amb A.')
   function seq(block, depth=0, map=source, detail=parts) {
     if (!block) fail('Afegeix blocs dins de cada inici, repetició o «si».')
     if (depth>8) fail('Hi ha massa blocs encaixats.')
@@ -172,7 +175,8 @@ export function compile(ws,source=[],parts=[]) {
     }
     return code
   }
-  const code=seq(roots[0].getNextBlock())
+  // A definition runs as the body of a call, even when tested on its own.
+  const code=seq(roots[0].getNextBlock(),ws.isDefinition?1:0)
   checkProgram(code)
   return code
 }

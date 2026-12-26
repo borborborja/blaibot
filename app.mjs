@@ -47,7 +47,7 @@ function fresh(p){
   return {index:0,xml:p.start,checkpoint:p.start,values:p.input?{[p.input]:p.initial}:{},solved:false,done:false}
 }
 function saveWork(){
-  if(lesson||received)return
+  if(lesson||received||editor.inDefinition)return
   const xml=editor.snapshot()
   if(!project){save('blaibot3',xml);return}
   state.xml=xml
@@ -61,12 +61,12 @@ const updateUsb=setupUsb()
 
 let project,lesson,state,received,filter=-1,freeSensors=inputs()
 setupPairing()
-const openRobot=setupRobot({updateUsb,level:()=>$('lab').hidden||lesson?null:project?.tier??Number($('level').value)})
+const openRobot=setupRobot({updateUsb,level:()=>$('lab').hidden||lesson||editor.inDefinition?null:project?.tier??Number($('level').value)})
 const remote=setupRemote(openRobot)
 setupMonitor(openRobot)
 const coach=setupTutorials({read,save,copyToWorkshop})
 const files=setupPrograms({read,save,openWorkshop})
-setupRoutines()
+const routines=setupRoutines()
 const defaultSensors=inputs()
 function openWorkshop(item){
   const previous=editor.snapshot()
@@ -163,7 +163,8 @@ function home(){
   $('discover').onclick=()=>{location.hash='tutorials'}
   cards()
 }
-function route(){
+function route(event){
+  if(event&&routines.leaveForRoute(event))return
   silence()
   remote.leave()
   clearDelivery()
@@ -269,6 +270,7 @@ function route(){
 }
 function edited(){
   if($('lab').hidden||lesson)return
+  if(editor.inDefinition){routines.changed();cancelOnEdit();updateCapacity();return}
   if(!project){updateCapacity();files.edit()}
   clearDelivery()
   if(received&&!$('heartVoice').hidden){
@@ -284,7 +286,7 @@ function edited(){
 }
 $('guideInputs').addEventListener('input',edited)
 function sensorsChanged(){
-  if(project||lesson||received)return
+  if(project||lesson||received||editor.inDefinition)return
   freeSensors=inputs()
   files.sensorsChanged()
 }

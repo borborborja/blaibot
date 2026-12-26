@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fcfbf6">
   <title>BlaiBot · Projectes de robòtica</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=4.7.0">
+  <link rel="stylesheet" href="style.css?v=4.8.0">
 </head>
 <body>
 <header id="siteHeader">
@@ -52,6 +52,17 @@
   <div class="lab-title" id="workTitle">
     <a id="backHome" href="#projectes" aria-label="Torna als projectes" class="outline square"><i data-icon="back"></i></a>
     <h1 id="labTitle"></h1>
+    <div id="definitionTools" role="group" aria-label="Edició del bloc" hidden>
+      <button id="backBlock" class="outline" aria-label="Torna al programa"><i data-icon="back"></i><span>Programa</span></button>
+      <label id="definitionName"><i data-icon="piece"></i><input id="blockName" maxlength="32" aria-label="Nom del bloc" placeholder="Nom del bloc" autocomplete="off"><i data-icon="pencil"></i></label>
+      <button id="createBlock" class="primary"><i data-icon="check"></i><span>Desa el bloc</span></button>
+    </div>
+    <div id="pickBar" role="group" aria-label="Agrupa peces del programa" hidden>
+      <button id="cancelPick" class="outline"><i data-icon="back"></i><span>Cancel·la</span></button>
+      <strong id="pickSummary" role="status">Toca la primera peça</strong>
+      <button id="pickAll" class="outline">Tria-les totes</button>
+      <button id="finishPick" class="primary"><i data-icon="piece"></i>Crea el bloc</button>
+    </div>
     <div id="stepProgress"></div>
     <div id="fileTools" role="group" aria-label="El meu taller">
       <button id="saveProgram" aria-haspopup="dialog" aria-label="Desa el programa" title="Desa el programa"><i data-icon="disk"></i><span>Desa</span></button>
@@ -68,6 +79,7 @@
     <button id="toggleGuide" class="outline" aria-controls="guide" aria-expanded="true" hidden></button>
   </div>
   <div id="outside" role="status"></div>
+  <div id="routineProblem" role="alert" hidden></div>
   <div id="copyNotice" hidden>
     <span id="copyMessage"></span>
     <div id="heartVoice" hidden></div>
@@ -88,6 +100,13 @@
         <button id="liveStart" class="quiet" aria-haspopup="dialog"><i data-icon="signal"></i>En directe</button>
         <button id="undo" class="quiet" aria-label="Desfés" title="Desfés"><i data-icon="undo"></i><span>Desfés</span></button>
         <button id="fit" class="quiet square" title="Centra els blocs" aria-label="Centra els blocs"><i data-icon="center"></i><span>Centra</span></button>
+        <div id="definitionActions" hidden>
+          <label id="groupChoice"><input id="groupHere" type="checkbox" checked><span>Afegeix al programa</span></label>
+          <button id="keepRoutine" class="outline"><i data-icon="disk"></i><span>Desa a Meus</span></button>
+          <button id="unpackRoutine" class="outline"><i data-icon="blocks"></i>Desagrupa</button>
+          <button id="tryBlock" class="primary"><i data-icon="play"></i>Prova</button>
+        </div>
+        <div id="pickVoice" hidden></div>
         <div id="viewTools" role="group" aria-label="Vista del taller">
           <button id="toggleStage" aria-expanded="true" aria-controls="stage freeHelp"><i data-icon="pane"></i><span>Simulador</span></button>
           <button id="toggleHeader" aria-expanded="true" aria-controls="siteHeader workTitle"><i data-icon="wider"></i><span>Amplia</span></button>
@@ -101,6 +120,7 @@
       </div>
       <div id="board">
         <div id="editor" class="canvas"></div>
+        <div id="definitionEditor" class="canvas" hidden></div>
         <div id="guidedEditor" class="canvas"></div>
       </div>
       <div id="parts"></div>
@@ -186,6 +206,11 @@
       <p class="note">La placa confirma les ordres. La velocitat i la posició reals poden variar. El botó B també atura els motors.</p>
     </section>
     <section id="freeHelp" class="panel">
+      <div id="definitionHelp" hidden>
+        <div class="guideHead"><h2>El teu bloc</h2><div id="makeVoice"></div></div>
+        <p id="definitionTip"></p>
+        <p>Amb «Prova» veus només el que fa aquest bloc. Per repetir-lo, posa’l dins de «repeteix» o «per sempre» al programa.</p>
+      </div>
       <div id="workshopIntro"></div>
       <button id="modeHelp" class="link">Com puc executar els blocs?</button>
       <button class="outline" id="fromFree"><i data-icon="bluetooth"></i><span>Envia al robot</span></button>
@@ -282,7 +307,7 @@
 </dialog>
 <dialog id="pairGuide" aria-labelledby="pairTitle">
   <button class="close" aria-label="Tanca l’ajuda de connexió" data-close><i data-icon="close"></i></button>
-  <p class="kicker">Bluetooth · BlaiBot 4.7.0</p>
+  <p class="kicker">Bluetooth · BlaiBot 4.8.0</p>
   <h2 id="pairTitle">Connecta la micro:bit</h2>
   <div id="pairTabs" role="group" aria-label="Pas de connexió">
     <button id="goPair">1 · Vincula</button>
@@ -411,6 +436,7 @@
   <h2 id="piecesHeading">Els meus blocs</h2>
   <div class="choiceFooter">
     <button id="newBlock" class="primary"><i data-icon="plus"></i>Crea un bloc</button>
+    <button id="fromSelection" class="outline"><i data-icon="blocks"></i>Agrupa peces</button>
     <div id="customVoice"></div>
   </div>
   <p class="issue" id="blockProblem" role="alert"></p>
@@ -418,39 +444,7 @@
   <h3 class="ideasHeading">Prova els intermitents</h3>
   <div id="blockIdeas" class="shelfList"></div>
   <button id="tryIndicators" class="link">Obre l’exemple amb tots dos</button>
-  <p class="finePrint">Toca un nom per veure les peces. «Afegeix» posa el bloc al final del programa o dins de «per sempre». També pots arrossegar els blocs desats des de «Blocs → Meus».</p>
-</dialog>
-<dialog id="makeBlock" class="shelfDialog pink" aria-labelledby="createHeading">
-  <button class="close" aria-label="Tanca" data-close><i data-icon="close"></i></button>
-  <p class="kicker">Els meus blocs</p>
-  <h2 id="createHeading">Crea un bloc</h2>
-  <form id="makeForm">
-    <label for="blockName">Nom del bloc</label>
-    <input class="shelfName" id="blockName" maxlength="32" placeholder="Intermitent dret" autocomplete="off" required>
-    <div class="choiceFooter"><h3>Quines peces vols agrupar?</h3><div id="makeVoice"></div></div>
-    <p id="pickHint">Toca la primera i després l’última. Per triar-ne una de sola, toca-la una vegada.</p>
-    <select id="stackChoice" aria-label="D’on vols agafar les peces?"></select>
-    <div id="pieceChoices" class="stepsList" role="group" aria-label="Tria les peces"></div>
-    <div class="pickLine"><b id="pickSummary" aria-live="polite"></b><button type="button" class="link" id="pickAll">Tria-les totes</button></div>
-    <label class="keepPieces"><input id="groupHere" type="checkbox" checked> Agrupa-les també al taller</label>
-    <p class="issue" id="makeProblem" role="alert"></p>
-    <div class="shelfActions"><button id="createBlock" class="primary" type="submit"><i data-icon="piece"></i><span>Crea el bloc</span></button><button type="button" class="quiet" data-close>Torna</button></div>
-  </form>
-  <div id="noPieces" hidden><p>Encaixa les peces que vols reutilitzar sota l’inici groc. Després torna aquí per agrupar-les.</p><button class="primary" id="buildFirst">Torna al taller</button></div>
-</dialog>
-<dialog id="insideBlock" class="shelfDialog pink" aria-labelledby="insideHeading">
-  <button class="close" aria-label="Tanca" data-close><i data-icon="close"></i></button>
-  <p class="kicker">Què fa aquest bloc?</p>
-  <h2 id="insideHeading"></h2>
-  <p>Fa les peces de dins una vegada i continua. Si el vols repetir, posa’l dins de «repeteix» o «per sempre».</p>
-  <div id="insideList" class="stepsList"></div>
-  <p class="issue" id="insideProblem" role="alert"></p>
-  <div class="shelfActions">
-    <button class="primary" id="addRoutine"><i data-icon="plus"></i>Afegeix al taller</button>
-    <button class="primary" id="unpackRoutine"><i data-icon="blocks"></i>Desagrupa al taller</button>
-    <button class="outline" id="keepRoutine"><i data-icon="disk"></i>Desa als meus blocs</button>
-  </div>
-  <p class="finePrint" id="insideHelp"></p>
+  <p class="finePrint">Toca el nom per editar les peces al taller. «Afegeix» posa el bloc al final del programa o dins de «per sempre». També el pots arrossegar des de «Blocs → Meus».</p>
 </dialog>
 <dialog id="sendChoice" aria-labelledby="sendHeading">
   <button class="close" aria-label="Tanca" data-close><i data-icon="close"></i></button>
@@ -567,7 +561,7 @@
 </dialog>
 <dialog id="cable" aria-labelledby="cableTitle">
   <button class="close" aria-label="Tanca la connexió per cable" data-close><i data-icon="close"></i></button>
-  <p class="kicker">USB · micro:bit V2 · BlaiBot 4.7.0</p>
+  <p class="kicker">USB · micro:bit V2 · BlaiBot 4.8.0</p>
   <h2 id="cableTitle">Programa per USB</h2>
   <div id="cableSource"><i data-icon="blocks"></i><b id="cableName"></b><div id="cableVoice"></div></div>
   <p id="cableStatus" role="status" aria-live="polite"></p>
@@ -697,5 +691,5 @@
   <input id="slider" type="range" aria-label="Tria el valor"><span id="help" role="status"></span>
   <div><button type="button" class="outline" id="cancel">Cancel·la</button><button class="primary" id="accept">Fet</button></div>
 </form></dialog>
-<script src="app.js?v=4.7.0"></script>
+<script src="app.js?v=4.8.0"></script>
 </body></html>

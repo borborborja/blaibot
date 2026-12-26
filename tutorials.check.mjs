@@ -373,7 +373,7 @@ async function voices(href,offline){
     await click('#toFree')
     await page.waitForSelector('#lab.free')
     await silent()
-    await click('#freeHelp .speak')
+    await click('#workshopIntro .speak')
     await waitForSound()
     await click('#modeHelp')
     await silent()

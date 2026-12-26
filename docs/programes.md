@@ -1,33 +1,47 @@
 # Un bloc per a cada intermitent
 
-[Obre l’exemple](https://borborborja.github.io/blaibot/#intermitents) · [Taller lliure](https://borborborja.github.io/blaibot/#taller) · [Guia del cable USB](usb.md)
+[Obre l’exemple](https://borborborja.github.io/blaibot/?v=4.8.0#intermitents) · [Taller lliure](https://borborborja.github.io/blaibot/?v=4.8.0#taller) · [Guia del cable USB](usb.md)
 
 **Quin far s’encendrà primer?** Mira els dos blocs roses i el nombre del bloc taronja. Abans de prémer **Prova**, intenta endevinar quants flaixos veuràs en total. Pots escoltar l’explicació amb **Escolta**. Només cal el simulador.
 
 ![Els dos intermitents dins de «repeteix 3 vegades» i la pista de proves](intermitents.png)
 
-## Investiga i fes un canvi
+## Fes que el far dret brilli més estona
 
-1. Prem **Prova**. El triangle del robot assenyala cap a la dreta de la pantalla. Pensa que vas assegut al robot. Quin far et queda a la dreta?
-2. Toca **Intermitent dret**. A dins hi ha quatre peces. El far s’encén de color groc, espera 0,3 segons, s’apaga i espera 0,3 segons més. **Què passaria sense la primera espera?**
-3. Prem **Desa als meus blocs** i confirma el nom. Fes el mateix amb **Intermitent esquerre**. Ja els pots utilitzar en altres programes.
-4. Toca el **3** de «repeteix» i canvia’l per **2**. Torna a provar. Ara veuràs dos flaixos a cada costat, quatre en total. Hi ha dues esperes per flaix. Quant dura tota la seqüència?
-5. Prem **Desa**, posa-hi «Els meus intermitents» i confirma. En obrir un exemple des d’un enllaç treballes en una còpia temporal. Si tornes a **Taller lliure**, trobaràs l’esborrany que tenies abans. Obre **Programes** per recuperar la versió que acabes de desar.
+1. Prem **Prova**. El triangle del robot apunta cap a la dreta de la pantalla. Imagina que hi vas assegut. Quin far et queda a la dreta?
+2. Toca el bloc rosa **Intermitent dret**. Al mateix taller veuràs un inici rosa i quatre peces. El far s’encén de color groc, espera 0,3 segons, s’apaga i espera 0,3 segons més. **Quina espera allargaries perquè el llum durés més?**
+3. Toca el primer **0,3** i canvia’l per **0,8**. Prem **Prova**. Ara el simulador fa un sol flaix i ressalta la peça que està executant. Què passa si canvies la segona espera en lloc de la primera?
+4. Prem **Aplica** i torna a prémer **Prova**. Compara el far dret i l’esquerre. El canvi s’ha aplicat a les tres voltes. El programa ha passat de 3,6 a 5,1 segons. Pots explicar d’on surten els 1,5 segons de més?
+5. Prem **Desa**, posa-hi «Els meus intermitents» i confirma. L’exemple de l’enllaç és temporal. En tornar al **Taller lliure** recuperaràs el teu esborrany. A **Programes** podràs obrir la versió que acabes de desar.
 
-## Crea el teu propi bloc
+![L’intermitent dret al taller amb la primera espera de 0,8 segons ressaltada i el far encès](crea-bloc.png)
 
-Al **Taller lliure**, pots fer servir les peces d’un programa que ja tens escrit. Per practicar, obre **Programes → Nou programa** i afegeix **Els meus blocs → Intermitent dret → Afegeix**. Toca el bloc rosa i prem **Desagrupa al taller**. Canvia les dues esperes a 0,5 segons.
+**Aplica** canvia aquesta còpia del bloc. **Desa a Meus** també el deixa a la paleta per a altres programes. Pots escriure un altre nom, com ara «Flaix llarg», per tenir dues versions. **Desfés** serveix tant per corregir una peça dins del bloc com per desfer l’últim canvi al programa.
 
-1. Obre **Els meus blocs → Crea un bloc** i dona-li el nom «Flaix lent».
-2. Al principi hi ha totes les peces seleccionades. Si només en vols una part, toca la primera i l’última. Per triar una sola peça, toca-la una vegada. Si tens una repetició o una condició, pots triar la fila de peces de dins al desplegable.
-3. Deixa marcada **Agrupa-les també al taller** per substituir aquestes peces per un bloc rosa. Si desmarques l’opció, el programa queda tal com era i el bloc nou queda disponible a la llista.
-4. Prem **Crea el bloc**. Prova’l i compara’l amb l’original. **Desfés** recupera les peces anteriors al taller i conserva el bloc que acabes de desar.
+## Crea un bloc amb la paleta
 
-![Tria d’un grup de quatre peces per crear el bloc «Flaix lent»](crea-bloc.png)
+1. Obre **Blocs → Meus → Crea un bloc**. També hi arribes des d’**Els meus blocs**, a dalt del taller.
+2. Escriu «Senyal vermell» al camp rosa. També pots tocar la peça **defineix** per editar el nom.
+3. A **Llums**, arrossega **fars vermell** sota l’inici rosa. A **Control**, agafa **espera 1 s** i encaixa’l a sota. Afegeix una altra peça **fars** i tria **apagat**.
+4. Prem **Prova**. Quan s’apaguen els fars? Canvia el nombre i torna-ho a provar.
+5. Prem **Desa el bloc**. Si deixes marcada **Afegeix al programa**, el bloc s’encaixarà al final de la pila. Si la desmarques, quedarà a **Meus** per a quan el necessitis.
 
-**Per reutilitzar-lo**, toca **Els meus blocs → Afegeix** o arrossega’l des de **Blocs → Meus** fins al lloc que vulguis. Amb **Afegeix** va al final de la pila. Si acaba en «per sempre», va al final de la repetició.
+## Agrupa peces que ja tens
 
-**Per fer canvis**, toca el bloc rosa, desagrupa’l i edita les peces. Torna a crear-lo amb el mateix nom i confirma **Actualitza**. Els programes que ja l’utilitzaven conserven la seva versió. També pots triar un nom diferent per mantenir les dues variants a la paleta. Al menú **…** pots canviar el nom, duplicar, descarregar o esborrar un bloc.
+Per practicar, obre un programa nou, ves a **Els meus blocs** i prem **Afegeix** al costat d’**Intermitent dret**. Toca el bloc rosa i prem **Desagrupa** per veure les quatre peces al programa.
+
+1. Prem **Els meus blocs → Agrupa peces** o **Blocs → Meus → Agrupa peces**.
+2. Toca la primera i l’última peça **al programa**. El contorn rosa mostra què entrarà al bloc. Pots tocar una sola peça, triar-ne unes quantes dins d’una repetició o tocar **Tria-les totes** per agafar tota la pila.
+3. Prem **Crea el bloc**, posa-hi un nom i modifica les peces al taller. Prova’l abans de desar-lo.
+4. Amb **Agrupa al programa** marcat, **Desa el bloc** substituirà les peces que has triat per un bloc rosa. **Desfés** recuperarà les peces al programa i conservarà el bloc a **Meus**.
+
+![Les quatre peces de l’intermitent seleccionades directament al taller](agrupa-peces.png)
+
+## Torna a fer servir un bloc
+
+- **Els meus blocs → Afegeix** el posa al final del programa. Si acaba en «per sempre», va al final de la repetició. També el pots arrossegar des de **Blocs → Meus** fins al lloc que vulguis.
+- Toca el nom d’un bloc a **Els meus blocs** per editar la versió de la paleta. Les còpies que ja has posat en altres programes conserven les seves peces. El menú **…** permet canviar el nom, duplicar, descarregar o esborrar un bloc.
+- Si hi ha un altre bloc rosa a dins, toca’l per veure com funciona. **Aplica** et torna al bloc anterior. La fletxa de tornada et deixa sortir sense aplicar els canvis.
 
 ## Una vegada, unes quantes o per sempre?
 
@@ -46,7 +60,7 @@ El comptador suma les ordres que rep la micro:bit, incloses les que hi ha dins d
 - **Desa** guarda el programa amb el nom que escriguis. El punt groc indica canvis pendents. **Actualitza** posa la versió nova al lloc de l’antiga. **Desa una còpia** et deixa provar una idea i conservar l’original.
 - **Programes** mostra les teves còpies, amb nivell i data. Toca’n una per obrir-la. Recuperaràs també els valors de les barres dels sensors i de la línia simulada. També pots conservar un esborrany amb peces soltes. El menú **…** permet canviar el nom, duplicar, descarregar o esborrar una còpia.
 - **Desa → Descarrega un fitxer editable** crea un fitxer **.blaibot** amb el programa, el nivell i els blocs propis que utilitza. Encaixa les peces i revisa el comptador abans de descarregar-lo. Per emportar-te un sol bloc, fes **Els meus blocs → … → Descarrega**.
-- A l’altre navegador, obre **Taller lliure → Programes → Obre un fitxer**. Prem **Desa** per conservar-lo amb un nom. Per tenir un bloc a la paleta, toca’l i tria **Desa als meus blocs**. Obrir un fitxer no inicia l’execució ni l’envia al robot.
+- A l’altre navegador, obre **Taller lliure → Programes → Obre un fitxer**. Prem **Desa** per conservar-lo amb un nom. Per tenir un bloc a la paleta, toca’l i tria **Desa a Meus**. Obrir un fitxer no inicia l’execució ni l’envia al robot.
 
 Els programes i els blocs es guarden al navegador d’aquest dispositiu i d’aquesta adreça web. Si canvies de navegador, d’adreça o d’aparell, si esborres les dades del lloc o si fas servir una finestra privada, pots deixar de veure’ls. **Descarrega una còpia dels programes importants** abans de fer canvis. Si comparteixes un fitxer o un enllaç, qui el rebi podrà veure els noms dels blocs que conté.
 

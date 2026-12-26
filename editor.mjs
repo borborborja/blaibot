@@ -3,9 +3,11 @@ import {block,val,opt,program,conditional,repeat,forever,pause,attr,pieces} from
 import * as S from 'scratch-blocks'
 import {validNumber,limits,hint,specs,isSensor} from './core.mjs'
 import {registerCustomBlock} from './customBlock.mjs'
-import {routineXml,decodeBlocks,indicatorTest} from './transfer.mjs'
+import {routineXml,rowsXml,decodeBlocks,indicatorTest} from './transfer.mjs'
 const $=id=>document.getElementById(id)
 S.ScratchMsgs.setLocale('ca')
+// The category flyout scales with the workspace. Leave room for a finger.
+S.FlyoutButton.TEXT_MARGIN_Y=21
 registerCustomBlock()
 const say=s=>$('status').textContent=s
 const dialog=$('numberDialog'), entry=$('entry'), slider=$('slider')
@@ -92,12 +94,13 @@ $('level').value=String(tier)
 let routines=[]
 function setRoutines(items){
  routines=items
- if(!free)return
- free.updateToolbox(palette())
- free.getToolbox().forceRerender()
- if(ws===free)resize()
+ if(ws&&ws!==guided){refreshToolbox();resize()}
 }
-function palette(){
+function refreshToolbox(){
+ ws.updateToolbox(palette(ws.isDefinition))
+ ws.getToolbox().forceRerender()
+}
+function palette(definition=false){
  const group=(ids)=>ids.filter(id=>required(id)<=tier).map(id=>{
    const [,,label,key,n]=specs[id]||[]
    let body=typeof key==='string'?val(key,n):''
@@ -109,16 +112,19 @@ function palette(){
    return block(id,body)
  }).join('')
  const category=(name,c,ids)=>{const content=group(ids);return content?cat(name,c,content):''}
- return '<xml>'+category('Inici','#ffbf00',['go'])+
+ const commands=definition?'':'<button text="Crea un bloc" callbackKey="newRoutine"></button>'+
+   '<button text="Agrupa peces" callbackKey="groupPieces"></button>'
+ const mine=commands+routines.map(item=>routineXml(item.name,item.rows)).join('')
+ return '<xml>'+(definition?'':category('Inici','#ffbf00',['go']))+
  category('Motor','#4c97ff',['F','B','L','R','S','G','H','zero'])+
- category('Control','#ffab19',['control_wait','control_repeat','control_forever','control_if','control_if_else','negate'])+
+ category('Control','#ffab19',['control_wait','control_repeat',...(definition?[]:['control_forever']),'control_if','control_if_else','negate'])+
  category('Llums','#9966ff',['flash','face','lights','under','effect','pixel'])+
  category('So','#cc59ab',['note','signal','volume','hear'])+
  category('Sensor','#5cb1d6',['sonar','line','near','pattern','offset','gray0','gray1','gray2','gray3'])+
  category('Placa','#4bacbc',['bright','touch','heat','pitch','roll','strength','heading'])+
  category('Rodes','#4c97ff',['speed0','speed1','angle0','angle1'])+
  category('Extres','#9161eb',['servo0','servo1','servo2','servo3'])+
- (routines.length?cat('Meus','#de4871',routines.map(item=>routineXml(item.name,item.rows)).join('')):'')+'</xml>'
+ (mine?cat('Meus','#de4871',mine):'')+'</xml>'
 }
 const blockStyles={}
 for(const [id,primary,edge] of [["looks","#9161eb","#7046c1"],["motion","#4c97ff","#3373cc"],["control","#ffab19","#cf8b17"],["event","#ffbf00","#cc9900"],["sensing","#45b3da","#278fb4"],["text","#ffffff","#aaaaaa"],["textField","#ffffff","#aaaaaa"]]) blockStyles[id]={colourPrimary:primary,colourSecondary:edge,colourTertiary:edge}
@@ -163,22 +169,41 @@ function reportLevel(){
  $('outside').textContent=extra.length?'També fas servir '+levels[Math.max(...extra.map(b=>required(b.type)))]+' · '+types.slice(0,2).join(', ')+(types.length>2?'…':''):''
 }
 
-let ws,free,guided,onEdit
+let ws,free,guided,onEdit,plugins
+const layers=[]
+const surface=()=>ws.isDefinition?$('definitionEditor'):$('editor')
 const snapshot=()=>S.Xml.domToText(S.Xml.workspaceToDom(ws))
 let frame,resetView=false,previousArea
 function rememberView(area){
  previousArea={width:area.width,height:area.height,x:ws.scrollX,y:ws.scrollY}
 }
 function fit(){resize(true)}
+// Scratch computes drag distances in screen pixels. Shrink the flyout on
+// phones, never the canvas with CSS zoom (the piece would lag behind a finger).
+function sizePalette(workspace){
+ const flyout=workspace.getFlyout()
+ if(!flyout)return
+ const phone=innerWidth<700
+ const width=phone?Math.min(224,Math.max(122,Math.round(innerWidth*.36))):250
+ const scale=phone?Math.min(.675,Math.max(.54,width/264)):.675
+ if(flyout.getWidth()===width&&flyout.getFlyoutScale()===scale)return
+ flyout.getWidth=()=>width
+ flyout.getFlyoutScale=()=>scale
+ flyout.reflow()
+}
 function resize(reset=false){
  resetView||=reset
  cancelAnimationFrame(frame)
  frame=requestAnimationFrame(()=>{
    if(!ws||$('lab').hidden)return
+   // The default radius spans a whole statement. On a diagonal drag from
+   // the palette it can insert a piece one slot before the intended one.
+   S.config.snapRadius=ws!==guided&&!$('board').classList.contains('no-palette')?25:48
+   if(ws!==guided)sizePalette(ws)
    S.svgResize(ws)
-   if(ws===free){
+   if(ws!==guided){
      const left=ws.getMetricsManager().getAbsoluteMetrics().left
-     $('editor').style.setProperty('--palette',left+'px')
+     surface().style.setProperty('--palette',left+'px')
      S.svgResize(ws)
    }
    const area=ws.getMetricsManager().getViewMetrics()
@@ -187,10 +212,14 @@ function resize(reset=false){
    const before=previousArea
    // Opening a panel or turning a tablet should leave the same blocks
    // in view. Only loading a stack or pressing Centra resets the zoom.
-   if(ws===free&&!resetView&&before){
+   if(ws!==guided&&!resetView&&before){
      // svgResize can clamp the scrollbars as soon as the viewport shrinks.
      // Use the last view *before* clamping, not the adjusted offsets.
-     const x=before.x+(area.width-before.width)/2
+     let x=before.x+(area.width-before.width)/2
+     // Keep a visible stack's sockets accessible when the phone palette
+     // opens. An intentional pan beyond the edge is still respected.
+     if(innerWidth<700&&area.width<before.width&&before.x+bounds.left*ws.scale>=0)
+       x=Math.max(x,8-bounds.left*ws.scale)
      const y=before.y+(area.height-before.height)/2
      const tall=(bounds.bottom-bounds.top)*ws.scale>area.height-40
      const top=18-bounds.top*ws.scale
@@ -204,9 +233,9 @@ function resize(reset=false){
    const scale=Math.min(ws===guided?1.12:.9,
      (area.width-margin)/Math.max(1,bounds.right-bounds.left),
      (area.height-20)/Math.max(1,bounds.bottom-bounds.top))
-   ws.setScale(Math.max(ws===free ? .7 : .35,scale))
+   ws.setScale(Math.max(ws===guided ? .35 : .7,scale))
    ws.scrollCenter()
-   if(ws===free){
+   if(ws!==guided){
      const tall=(bounds.bottom-bounds.top)*ws.scale>area.height-38
      const wide=(bounds.right-bounds.left)*ws.scale>area.width-48
      if(tall||wide)ws.scroll(wide?16-bounds.left*ws.scale:ws.scrollX,tall?18-bounds.top*ws.scale:ws.scrollY)
@@ -214,29 +243,41 @@ function resize(reset=false){
    }
  })
 }
-function initialize(){
- const opts=()=>({theme,media:'media/',sounds:false,trashcan:true,scrollbars:true,
+const opts=()=>({theme,media:'media/',sounds:false,trashcan:true,scrollbars:true,
    zoom:{controls:true,startScale:.85,minScale:.35,maxScale:1.55},grid:{spacing:24,length:2,colour:'#d3dbef'}})
+function initialize(){
  // Register Scratch fields once. The second canvas uses the same renderer without a flyout.
- free=S.inject($('editor'),{...opts(),toolbox:palette()})
+ const options={...opts(),toolbox:palette()}
+ free=S.inject($('editor'),options)
+ plugins=options.plugins
+ free.registerButtonCallback('newRoutine',()=>editor.onCreate?.())
+ free.registerButtonCallback('groupPieces',()=>editor.onGroup?.())
  guided=injectWorkspace($('guidedEditor'),{...opts(),renderer:'scratch_classic',trashcan:false,zoom:{controls:false,startScale:1,minScale:.35,maxScale:1.4}})
- for(const [w,id] of [[free,'editor'],[guided,'guidedEditor']]){
-   new ResizeObserver(()=>{if(w===ws&&!$('lab').hidden)resize()}).observe($(id))
+ watch(free,$('editor'))
+ watch(guided,$('guidedEditor'))
+}
+function watch(w,node){
+   const observer=new ResizeObserver(()=>{if(w===ws&&!$('lab').hidden)resize()})
+   observer.observe(node)
    w.addChangeListener(e=>{
-     if(w===ws&&w===free&&e.type===S.Events.CLICK&&e.blockId){
+     if(w===ws&&w!==guided&&e.type===S.Events.CLICK&&e.blockId){
        const b=w.getBlockById(e.blockId)
        if(b?.type==='routine'&&!$('desk').inert)editor.onRoutine?.(b)
+       if(b?.type==='routine_start'&&w.isDefinition){
+         $('blockName').focus({preventScroll:true})
+         $('blockName').select()
+       }
      }
-     if(w===ws&&w===free&&e.type===S.Events.VIEWPORT_CHANGE&&previousArea&&!resetView){
+     if(w===ws&&w!==guided&&e.type===S.Events.VIEWPORT_CHANGE&&previousArea&&!resetView){
        const area=ws.getMetricsManager().getViewMetrics()
        if(area.width===previousArea.width&&area.height===previousArea.height)rememberView(area)
      }
      if(e.isUiEvent||e.type===S.Events.FINISHED_LOADING||w!==ws||$('lab').hidden)return
-     if(w===free)reportLevel()
+     if(w!==guided)reportLevel()
      if(w===guided&&[S.Events.BLOCK_CREATE,S.Events.BLOCK_DELETE].includes(e.type))fit()
      onEdit?.()
    })
- }
+ return observer
 }
 export function openEditor(isGuided,xml,changed){
  if(!free)initialize()
@@ -271,16 +312,79 @@ function edit([name,index]){
  if(!item)throw Error('Torna al principi del pas per recuperar el nombre.')
  editNumber(item.getField('NUM'),name)
 }
+// Keep the parent workspace alive. Its selection, positions and undo
+// history must survive edits to a definition, including a nested one.
+function defineName(name){
+ if(!ws?.isDefinition)return
+ const hat=ws.getBlocksByType('routine_start',false)[0]
+ if(!hat)return
+ S.Events.disable()
+ try{hat.getField('NAME').setValue(name.trim()||'el meu bloc')}
+ finally{S.Events.enable()}
+}
+function openDefinition(name,rows){
+ const src=rows.length?rowsXml(rows):''
+ const parent=layers.at(-1)?.canvas||$('editor')
+ const canvas=document.createElement('div')
+ canvas.className='canvas'
+ const host=$('definitionEditor')
+ const frameData={ws,parent,canvas,previousArea,tier}
+ layers.push(frameData)
+ host.hidden=false
+ host.append(canvas)
+ parent.hidden=true
+ try{
+   // Scratch registers global fields only once. Reuse its plugins, renderer
+   // and SVG zoom buttons for each additional workshop at this depth.
+   const options=opts()
+   options.zoom.controls=false
+   ws=injectWorkspace(canvas,{...options,renderer:'scratch_classic',plugins,toolbox:palette(true)})
+   ws.isDefinition=true
+   const zoom=frameData.zoom=new S.ScratchZoomControls(ws)
+   ws.getCanvas().parentNode.append(zoom.createDom())
+   zoom.init()
+   previousArea=null
+   load('<xml>'+block('routine_start','',src)+'</xml>')
+   defineName(name)
+   const minimum=Math.max(tier,...ws.getAllBlocks(false).map(b=>required(b.type)))
+   if(minimum>tier)setLevel(minimum,false)
+   else reportLevel()
+   frameData.observer=watch(ws,canvas)
+   $('paletteToggle').setAttribute('aria-controls','definitionEditor')
+   S.common.setMainWorkspace(ws)
+ }catch(error){closeDefinition();throw error}
+}
+function closeDefinition(){
+ const layer=layers.pop()
+ if(!layer)return
+ cancelAnimationFrame(frame)
+ layer.observer?.disconnect()
+ layer.zoom?.dispose()
+ if(ws!==layer.ws)ws.dispose()
+ layer.canvas.remove()
+ layer.parent.hidden=false
+ $('definitionEditor').hidden=layers.length===0
+ $('paletteToggle').setAttribute('aria-controls',layers.length?'definitionEditor':'editor')
+ ws=layer.ws
+ S.common.setMainWorkspace(ws)
+ tier=layer.tier
+ $('level').value=String(tier)
+ previousArea=layer.previousArea
+ resetView=false
+ S.svgResize(ws)
+ refreshToolbox()
+ reportLevel()
+ resize()
+}
 function setLevel(n,persist=true){
  tier=n
  $('level').value=String(tier)
  if(persist)try{localStorage.setItem('blaiTier',String(tier))}catch{}
- ws.updateToolbox(palette())
- ws.getToolbox().forceRerender()
+ refreshToolbox()
  fit()
  reportLevel()
 }
-$('level').onchange=()=>setLevel(Number($('level').value),$('copyNotice').hidden)
+$('level').onchange=()=>setLevel(Number($('level').value),!ws.isDefinition&&$('copyNotice').hidden)
 $('examples').onchange=()=>{
  const key=$('examples').value
  $('examples').value=''
@@ -299,13 +403,29 @@ $('examples').onchange=()=>{
 
 $('undo').onclick=()=>ws.undo(false)
 $('fit').onclick=fit
+// Changing a copy should not disconnect it (or bump the surrounding stack).
+// Blockly replays mutations as JSON when the block has loadExtraState.
+function updateRoutine(b,xml){
+ if(b?.type!=='routine'||b.workspace!==ws)throw Error('Torna a triar el bloc al taller.')
+ const mutation=S.utils.xml.textToDom(xml).querySelector('mutation')
+ const old=JSON.stringify(b.saveExtraState())
+ S.Events.disable()
+ try{b.domToMutation(mutation)}
+ finally{S.Events.enable()}
+ const next=JSON.stringify(b.saveExtraState())
+ if(old!==next)S.Events.fire(new S.Events.BlockChange(b,'mutation',null,old,next))
+ onEdit()
+ reportLevel()
+}
 // Replace a contiguous group without rebuilding the rest of the workshop.
 // One undo restores every original piece and its connections.
 function replace(first,last,xml){
- if(ws!==free||first?.workspace!==ws||last?.workspace!==ws)throw Error('Torna a triar les peces al taller.')
+ if(ws===guided||first?.workspace!==ws||last?.workspace!==ws)throw Error('Torna a triar les peces al taller.')
  const previous=first.previousConnection?.targetConnection
  const next=last.getNextBlock()
  const pos=first.getRelativeToSurfaceXY()
+ const anchor=first.getRootBlock()
+ const start=anchor.getRelativeToSurfaceXY()
  S.Events.setGroup(true)
  try{
    const newer=S.Xml.domToBlock(S.utils.xml.textToDom(xml),ws)
@@ -317,22 +437,30 @@ function replace(first,last,xml){
    if(previous)previous.connect(newer.previousConnection)
    else newer.moveBy(pos.x,pos.y)
    if(next)tail.nextConnection.connect(next.previousConnection)
+   if(previous){
+     const end=anchor.getRelativeToSurfaceXY()
+     if(start.x!==end.x||start.y!==end.y)anchor.moveBy(start.x-end.x,start.y-end.y)
+   }
  }finally{S.Events.setGroup(false)}
  onEdit()
  reportLevel()
 }
+function insertionPoint(){
+ const tops=free.getTopBlocks(false)
+ const roots=tops.filter(b=>b.type==='go')
+ if(tops.length&&roots.length!==1)throw Error('Posa un sol inici groc o arrossega el bloc des de «Blocs → Meus».')
+ return roots[0]
+}
 function insertRoutine(item){
  if(!free||ws!==free)return
  const xml=routineXml(item.name,item.rows)
- const tops=ws.getTopBlocks(false)
- const roots=tops.filter(b=>b.type==='go')
- if(tops.length&&roots.length!==1)throw Error('Posa un sol inici groc o arrossega el bloc des de «Blocs → Meus».')
+ const root=insertionPoint()
  S.Events.setGroup(true)
  try{
-   if(!roots.length){
+   if(!root){
      S.Xml.domToBlock(S.utils.xml.textToDom(block('go','',xml)),ws)
    }else{
-     let socket=roots[0].nextConnection
+     let socket=root.nextConnection
      while(socket.targetBlock()){
        const b=socket.targetBlock()
        socket=b.type==='control_forever'?b.getInput('SUBSTACK').connection:b.nextConnection
@@ -346,13 +474,15 @@ function insertRoutine(item){
  reportLevel()
 }
 export const editor={snapshot,append,edit,fit,levels,load,example,setLevel,setPalette,setRoutines,replace,insertRoutine,
+ openDefinition,closeDefinition,defineName,updateRoutine,insertionPoint,
+ get inDefinition(){return !!ws?.isDefinition},
  get workspace(){return ws}
 }
 
 function setPalette(visible){
  $('paletteToggle').setAttribute('aria-expanded',String(visible))
  $('board').classList.toggle('no-palette',!visible)
- if(ws===free&&ws)resize()
+ if(ws&&ws!==guided)resize()
 }
 const compact=matchMedia('(max-width:940px)')
 setPalette(!compact.matches)

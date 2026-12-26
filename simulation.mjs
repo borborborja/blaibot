@@ -85,7 +85,7 @@ export function resetStage(){
  $('trail').removeAttribute('d')
  $('matrix').setAttribute('aria-label','Pantalla buida')
 }
-$('halt').onclick=()=>{stop();say($('lab').classList.contains('tutorial')?'Prova aturada. Torna a provar quan vulguis.':'Prova aturada. Al robot, prem B.')}
+$('halt').onclick=()=>{stop();say($('lab').matches('.tutorial,.editingBlock')?'Prova aturada. Torna a provar quan vulguis.':'Prova aturada. Al robot, prem B.')}
 export function inputs(){
  return {
    distance:Number($('distance').value),
@@ -149,7 +149,7 @@ export async function simulate(ws,completed,failed,coach){
    const limit=extended?150000:30000
    let round=0
    let test=false,x=0,y=0,a=0,op='S',p=0
-   let previous
+   let previous,lastAction=''
 
    function paint(){
      $('car').style.transform='translate('+x+'px,'+y+'px) rotate('+a+'deg)'
@@ -191,6 +191,9 @@ export async function simulate(ws,completed,failed,coach){
        coach.mark(previous,source[i/3])
      }
      if(sensor)continue
+     if(ws.isDefinition&&visible&&cmd!=='W'){
+       lastAction=source[i/3]?.toString(42).replaceAll('\u00a0',' ')||''
+     }
      if(cmd==='Y'){
        for(const i of [1,2])if(n<10||Math.floor(n/10)===i)$('under'+i).style.backgroundColor=colours[n%10]
        continue
@@ -219,6 +222,9 @@ export async function simulate(ws,completed,failed,coach){
        const lap=loops[0]
        const progress=round?'Volta '+round+' · ':lap?'Volta '+lap.cycle+'/'+lap.total+' · ':''
        say(progress+inside.replaceAll('\u00a0',' ').replace(/(\d)\.(\d)/g,'$1,$2'))
+     }else if(!coach&&ws.isDefinition){
+       const wait=cmd==='W'?'Espera '+(n/10).toLocaleString('ca')+' s':''
+       say([lastAction,wait].filter(Boolean).join(' · '))
      }else if(!coach){
        const action=({F:'Endavant',B:'Enrere',L:'Esquerra',R:'Dreta',S:'Aturat',G:'Corba esquerra',H:'Corba dreta'})[op]
        say(round?'Per sempre · Volta '+round+(op==='S'?'':' · '+action):'Simulació · '+action)
@@ -244,7 +250,7 @@ export async function simulate(ws,completed,failed,coach){
      await coach.between(previous,true)
      if(run!==token)return
    }
-   say(!$('touchLogo').hidden?'Sis voltes fetes. Què passa si mantens el toc?':$('demoPad').hidden?'Prova acabada · motors aturats.':'Prova acabada. Prem A per repetir.')
+   say(ws.isDefinition?'Prova del bloc acabada.':!$('touchLogo').hidden?'Sis voltes fetes. Què passa si mantens el toc?':$('demoPad').hidden?'Prova acabada · motors aturats.':'Prova acabada. Prem A per repetir.')
    completed?.({code,inputs:initial})
  }catch(e){say(e.message);failed?.(e.message)}
  finally{if(token===run)stop()}

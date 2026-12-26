@@ -53,7 +53,7 @@ sidebar.onclick=()=>{
   collapsed=sidebar.getAttribute('aria-expanded')==='true'
   temporarilyClosed=false
   if(!collapsed&&pair.matches)editor.setPalette(false)
-  if($('copyNotice').hidden)try{localStorage.setItem('blaiHideStage',collapsed?'1':'0')}catch{}
+  if($('copyNotice').hidden&&!lab.classList.contains('editingBlock'))try{localStorage.setItem('blaiHideStage',collapsed?'1':'0')}catch{}
   update()
   if(!collapsed&&innerWidth<700)$('stage').scrollIntoView({block:'nearest'})
 }
@@ -62,11 +62,37 @@ function makeRoom(){
   if(!visible())return
   // On a narrow tablet, show one panel at a time. Closing the palette
   // restores the simulator unless the user deliberately put it away.
-  temporarilyClosed=pair.matches&&paletteOpen()
+  temporarilyClosed=lab.classList.contains('picking')||pair.matches&&paletteOpen()
   update()
 }
 $('paletteToggle').addEventListener('click',makeRoom)
 pair.addEventListener('change',makeRoom)
+// A child's layout belongs to the program. Opening a definition can make
+// room for its palette without changing the saved tablet preferences.
+export function blockView(picking,blank=false){
+  const before={collapsed,palette:paletteOpen(),wide}
+  if(picking){
+    editor.setPalette(false)
+    temporarilyClosed=true
+  }else{
+    editor.setPalette(blank||before.palette)
+    temporarilyClosed=pair.matches&&paletteOpen()
+  }
+  update()
+  return ()=>{
+    collapsed=before.collapsed
+    wide=before.wide
+    editor.setPalette(before.palette)
+    temporarilyClosed=pair.matches&&before.palette
+    update()
+  }
+}
+export function tryBlock(){
+  if(!editor.inDefinition)return
+  if(lab.classList.contains('no-stage'))sidebar.click()
+  if(innerWidth<700)$('stage').scrollIntoView({block:'nearest'})
+  $('test').click()
+}
 window.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&wide&&visible()&&!e.defaultPrevented&&!menu.closest('[inert]')&&
      !document.querySelector('dialog[open],.blocklyDropDownDiv[aria-hidden=false]')&&
@@ -102,16 +128,16 @@ function capacityInfo(){
   }catch(error){
     boardDisplay(false)
     const roots=editor.workspace.getTopBlocks(false)
-    const empty=!roots.length||roots.length===1&&roots[0].type==='go'&&!roots[0].getNextBlock()
+    const empty=!roots.length||roots.length===1&&['go','routine_start'].includes(roots[0].type)&&!roots[0].getNextBlock()
     status=empty?'0 / '+maxOrders:'Revisa'
-    label=empty?'Afegeix peces des de «Blocs» o «Els meus blocs».':error.message
+    label=empty&&!editor.inDefinition?'Afegeix peces des de «Blocs» o «Els meus blocs».':error.message
     $('capacityError').textContent=label
     $('capacityError').hidden=false
     $('capacityBars').hidden=true
     capacity.dataset.state=empty?'ok':'error'
   }
   capacity.querySelector('span').textContent=status
-  capacity.title='Capacitat del programa · '+label
+  capacity.title=(editor.inDefinition?'Capacitat del bloc · ':'Capacitat del programa · ')+label
   capacity.setAttribute('aria-label',capacity.title)
 }
 let pending
@@ -120,6 +146,8 @@ export function updateCapacity(){
   pending=requestAnimationFrame(()=>{if(active()&&editor.workspace)capacityInfo()})
 }
 capacity.onclick=()=>{
+  $('openPulse').hidden=editor.inDefinition
+  $('capacityTitle').textContent=editor.inDefinition?'Quant ocupa aquest bloc?':'Quant ocupa el programa?'
   capacityInfo()
   dialog.showModal()
   dialog.scrollTop=0

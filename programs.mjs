@@ -104,7 +104,7 @@ export function setupPrograms({read,save,openWorkshop}){
     remember()
     paint()
   }
-  $('level').addEventListener('change',()=>edit())
+  $('level').addEventListener('change',()=>{if(!editor.inDefinition)edit()})
   function snapshot(name){
     let token=null
     try{token=encodeBlocks(editor.workspace,currentLevel())}catch{}

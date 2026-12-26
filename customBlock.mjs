@@ -18,6 +18,12 @@ export function withPieces(rows,read){
 }
 
 export function registerCustomBlock(){
+  S.Blocks.routine_start={init(){
+    this.jsonInit({message0:'defineix %1',args0:[{type:'field_label',name:'NAME',text:'el meu bloc'}],
+      extensions:['colours_more','shape_hat']})
+    this.setDeletable(false)
+    this.setTooltip('Toca aquí per canviar el nom. Encaixa les peces a sota.')
+  }}
   S.Blocks.routine={init(){
     this.jsonInit({message0:'%1',args0:[{type:'field_label',name:'NAME',text:'El meu bloc'}],
       extensions:['colours_more','shape_statement']})
@@ -26,7 +32,7 @@ export function registerCustomBlock(){
       this.recipe=readRoutine(data)
       token=data
       this.getField('NAME').setValue(this.recipe.name)
-      this.setTooltip(this.recipe.name+' · Toca el bloc per veure les peces.')
+      this.setTooltip(this.recipe.name+' · Toca el bloc per editar-lo al taller.')
     }
     // Blockly uses both XML (workspace and flyout) and JSON (copy and undo).
     this.mutationToDom=()=>{

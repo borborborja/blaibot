@@ -39,33 +39,35 @@ export function closeAll(){
 }
 window.addEventListener('hashchange',()=>{closeAll();$('shelfToast').hidden=true})
 for(const dialog of document.querySelectorAll('dialog.shelfDialog'))dialog.addEventListener('close',silence)
-export function ask(title,body,label,approve,save){
+export function ask(title,body,label,approve,save,saveLabel='Desa abans'){
   const dialog=$('askShelf')
   $('askHeading').textContent=title
   $('askText').textContent=body
   $('askProblem').textContent=''
   $('saveFirst').hidden=!save
+  $('saveFirst').textContent=saveLabel
   $('saveFirst').onclick=()=>{dialog.close();save()}
   $('askYes').textContent=label
-  $('askYes').onclick=()=>{
-    try{approve();dialog.close()}
+  $('askYes').onclick=function confirmCurrent(){
+    // Leaving an inner block may immediately ask about its parent.
+    try{approve();if($('askYes').onclick===confirmCurrent)dialog.close()}
     catch(e){$('askProblem').textContent=e.message}
   }
   show(dialog)
 }
-export function rename(store,item,onDone,{copy=false,install=false}={}){
+function rename(store,item,onDone,{copy=false}={}){
   const dialog=$('editName'),input=$('newName')
   const block=store===customs
   $('editKind').textContent=block?'Els meus blocs':'Els meus programes'
-  $('editHeading').textContent=install?'Desa als meus blocs':copy?'Desa una còpia':'Canvia el nom'
+  $('editHeading').textContent=copy?'Desa una còpia':'Canvia el nom'
   $('renameHint').textContent=block?'Els blocs que ja tens als programes es conserven tal com són.':''
   input.maxLength=block?32:40
-  input.value=copy||install?store.suggest(item.name):item.name
+  input.value=copy?store.suggest(item.name):item.name
   $('renameProblem').textContent=''
   $('renameForm').onsubmit=e=>{
     e.preventDefault()
     try{
-      const updated=store.put({...item,name:input.value},copy||install?null:item)
+      const updated=store.put({...item,name:input.value},copy?null:item)
       dialog.close()
       onDone(updated)
     }catch(error){$('renameProblem').textContent=error.message}
@@ -80,7 +82,7 @@ export function card(title,subtitle,symbol,activate,actions,custom=false){
   label.append(el('b','',title),el('small','',subtitle))
   main.append(label)
   main.title=title
-  main.setAttribute('aria-label',(custom?'Veure les peces de ':'Obre ')+title)
+  main.setAttribute('aria-label',(custom?'Edita ':'Obre ')+title)
   line.append(main)
   if(actions.length){
     const row=el('div','rowActions')
