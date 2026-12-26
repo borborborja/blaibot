@@ -22,7 +22,7 @@ El menú **Nivell** canvia els blocs disponibles i conserva la pila de treball. 
 
 ### Què funciona i què falta provar
 
-A totes les files amb receptor «Sí» hi ha blocs, compilació a instruccions i codi dins el HEX v4.2. «Simulat» vol dir que es pot provar al navegador o amb els dobles de prova de check.mjs. **La v4.1 no s’ha provat en maquinari físic**. No es pressuposa una resposta concreta dels motors, la ràdio o els sensors. Les lectures de la pista són simulades. En directe, el navegador mostra les dades que envia la placa.
+A totes les files amb receptor «Sí» hi ha blocs, compilació a instruccions i codi dins el HEX v4.3. «Simulat» vol dir que es pot provar al navegador o amb els dobles de prova de check.mjs. **El receptor v4.3 encara s’ha de provar en maquinari físic**. No es pressuposa una resposta concreta dels motors, la ràdio o els sensors. Les lectures de la pista són simulades. En directe, el navegador mostra les dades que envia la placa.
 
 | Maquinari o funció | Receptor | Simulació o límit |
 | --- | --- | --- |
@@ -44,6 +44,7 @@ A totes les files amb receptor «Sí» hi ha blocs, compilació a instruccions i
 | micro:bit V2, altaveu | Sí, notes de do a do, volum i dos senyals musicals curts propis | Web Audio i nom de la nota |
 | micro:bit V2, pantalla 5×5 | Sí, esborrar, icones i punts acumulatius | Matriu de 25 indicadors |
 | micro:bit V2, USB | Sí, gravació dels blocs, enviament temporal, directe i aturada | [Web Serial i WebUSB simulats](usb.md) i verificació del HEX |
+| micro:bit V2 sola | Sí, amb el receptor v4.3. LED, altaveu, sensors integrats i control de flux | [Toca el logo](https://borborborja.github.io/blaibot/#placa) mostra la pantalla i els botons A i B. La prova també funciona en directe i amb A. |
 | micro:bit V2, Bluetooth | Sí, programa complet per UART | GATT simulat, inclosos errors i versions antigues. Sense ràdio MakeCode simultània |
 | Ports S1–S4, servos **opcionals** | Sí, posicionals de 180° | Mostra port i angle. Sense moviment real verificat. No connectis servos continus |
 | Motor extern, tira LED addicional, mòduls I²C, càmera, altres pins i entrades tàctils externes | Pendents, accessoris no inclosos | Cal concretar el mòdul, alimentació i conflictes de pins. No hi ha accés genèric lliure als pins |

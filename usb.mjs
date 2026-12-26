@@ -1,6 +1,9 @@
 import {createUSBConnection,DeviceSelectionMode} from '@microbit/microbit-connection/usb'
 import bytes from './web/BlaiBot.hex'
 import {prepareUpdate,programHex,receiver,verifyReceiver} from './receiver.mjs'
+import {checkInstalled,receiverStatus} from './cable.mjs'
+import {needsRobot} from './core.mjs'
+import {logoCode} from './transfer.mjs'
 
 const $=id=>document.getElementById(id)
 const messages={
@@ -16,7 +19,7 @@ const messages={
   NotFoundError:'No has triat cap placa. Pots tornar-ho a provar.'
 }
 
-const filename=code=>code===undefined?'BlaiBot.hex':code==='E01'?'BlaiBot-cor.hex':'BlaiBot-programa.hex'
+const filename=code=>code===undefined?'BlaiBot.hex':code==='E01'?'BlaiBot-cor.hex':code===logoCode?'BlaiBot-placa.hex':'BlaiBot-programa.hex'
 
 export async function saveHex(code){
   let data=bytes
@@ -34,23 +37,28 @@ export function setupUsb(createConnection=createUSBConnection){
   const dialog=$('firmware'), status=$('usbMessage'), connect=$('usbConnect'), install=$('usbInstall')
   const agree=$('agree'), meter=$('usbProgress'), close=$('closeUsb'), manual=$('manual')
   const capable=window.isSecureContext && navigator.usb?.requestDevice && window.crypto?.subtle
-  let usb,write,code,busy=false
+  let usb,write,code,checking,busy=false
   const update=s=>status.textContent=s
   function guard(on){
     busy=on
-    close.disabled=connect.disabled=on
+    close.disabled=on&&!checking
+    connect.disabled=on
+    $('cancelUsbCheck').hidden=!checking
     install.disabled=on || !agree.checked || !write
     agree.disabled=on
     manual.hidden=on
   }
-  async function release(){
-    write=null
-    const connection=usb
-    usb=null
+  async function dispose(connection){
     if(connection){
       connection.removeEventListener('status',onStatus)
       try{await connection.disconnect()}catch{}finally{connection.dispose()}
     }
+  }
+  function release(){
+    write=null
+    const connection=usb
+    usb=null
+    return dispose(connection)
   }
   function onStatus({status}){
     if(!busy && write && status!=='Connected'){
@@ -79,9 +87,19 @@ export function setupUsb(createConnection=createUSBConnection){
     dialog.showModal()
   }
   $('openUsb').onclick=()=>open()
-  close.onclick=()=>dialog.close()
-  dialog.oncancel=e=>{if(busy)e.preventDefault()}
-  dialog.onclose=()=>{void release()}
+  function cancelCheck(){
+    if(!checking)return
+    // The browser owns its picker. Detach this attempt synchronously and
+    // release its private connection when the picker or DAPLink responds.
+    checking=null
+    reset()
+    update('Comprovació cancel·lada. No s’ha gravat res.')
+    connect.focus()
+  }
+  $('cancelUsbCheck').onclick=cancelCheck
+  close.onclick=()=>{cancelCheck();dialog.close()}
+  dialog.oncancel=e=>{if(checking)cancelCheck();else if(busy)e.preventDefault()}
+  dialog.onclose=()=>{if(!dialog.open&&!busy){void release()}else if(!dialog.open)cancelCheck()}
   agree.onchange=()=>{install.disabled=busy||!agree.checked||!write}
   function failure(e,writing=false){
     reset()
@@ -90,19 +108,29 @@ export function setupUsb(createConnection=createUSBConnection){
   }
   connect.onclick=async()=>{
     if(busy||!capable)return
+    const job=checking={}
+    let candidate
     guard(true)
+    connect.hidden=true
+    $('cancelUsbCheck').focus()
     update('Busco la micro:bit V2…')
     try{
-      usb=createConnection({deviceSelectionMode:DeviceSelectionMode.AlwaysAsk,pauseOnHidden:false,logging:{log(){},event(){},error(){}}})
+      candidate=createConnection({deviceSelectionMode:DeviceSelectionMode.AlwaysAsk,pauseOnHidden:false,logging:{log(){},event(){},error(){}}})
+      const prepared=await prepareUpdate(candidate,bytes,code)
+      if(checking!==job||!dialog.open){await dispose(candidate);return}
+      if(candidate.status!=='Connected')throw new Error('unplugged')
+      usb=candidate
       usb.addEventListener('status',onStatus)
-      write=await prepareUpdate(usb,bytes,code)
-      if(usb.status!=='Connected')throw new Error('unplugged')
-      connect.hidden=true
+      write=prepared
+      checking=null
       $('usbConfirm').hidden=false
-      update('micro:bit V2 detectada. Receptor '+receiver.version+' verificat.'+(code?' S’hi gravaran també els teus blocs.':''))
+      update('micro:bit V2 detectada. Fitxer del receptor '+receiver.version+' verificat.'+(code?' S’hi gravaran també els teus blocs.':''))
       guard(false)
       agree.focus()
-    }catch(e){await release();failure(e)}
+    }catch(e){
+      if(checking===job){checking=null;failure(e)}
+      await dispose(candidate)
+    }
   }
   const warn=e=>{e.preventDefault();e.returnValue=true}
   install.onclick=async()=>{
@@ -112,19 +140,29 @@ export function setupUsb(createConnection=createUSBConnection){
     meter.hidden=false
     meter.value=0
     update('Instal·lant… No tanquis la pestanya ni desconnectis el cable.')
+    // Let the Foundation library prepare the serial bridge during this
+    // authorised flash. Discard boot messages, then send a fresh challenge.
+    const discard=()=>{}
     try{
+      usb.addEventListener('serialdata',discard)
       await write(percent=>{
         meter.value=percent
         if(percent<100)update('Instal·lant · '+percent+' %. Mantén el cable connectat i la pestanya oberta.')
       })
+      update('Transferència completada. Comprovant si el receptor ha arrencat…')
+      let info
+      try{info=await checkInstalled(usb)}catch{}
+      usb.removeEventListener('serialdata',discard)
       await release()
       $('usbConfirm').hidden=true
-      update('Transferència completada. Espera que el llum deixi de parpellejar. '+(code?
+      update('Transferència completada. '+(info?receiverStatus(info)+' ':
+        'Encara no s’ha pogut confirmar l’arrencada. Espera que el llum deixi de parpellejar i prova «Connecta per USB». ')+(!info?'':code?
+        (info.robot===0&&needsRobot(code)?'Desconnecta la placa, munta-la amb el robot apagat i engega’l amb les rodes a l’aire. ':'')+
         'Prem A per començar i B per aturar.'+(code.includes('g')?' El primer cop, prem A per calibrar la brúixola.':''):
         'Ja pots connectar la placa per USB o Bluetooth i enviar els blocs.'))
       guard(false)
       close.focus()
-    }catch(e){await release();failure(e,true)}
+    }catch(e){usb?.removeEventListener('serialdata',discard);await release();failure(e,true)}
     finally{window.removeEventListener('beforeunload',warn)}
   }
   $('hex').onclick=async e=>{

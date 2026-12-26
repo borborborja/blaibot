@@ -24,7 +24,7 @@ Quan tens el cursor sobre el control de velocitat, les fletxes ajusten el valor.
 
 ## Prova el robot real
 
-Utilitza el receptor **v4.2** amb una micro:bit V2 i un Cutebot Pro. Per Bluetooth també pots fer servir la v4.1. Fes la primera prova amb un adult, les rodes a l’aire, sense servos i amb l’interruptor a mà.
+Utilitza el receptor **v4.3** amb una micro:bit V2 i un Cutebot Pro. La web també admet la v4.2 per cable i la v4.1 per Bluetooth. Si la v4.3 indica que el Cutebot no ha respost, el comandament queda bloquejat. Apaga el robot i revisa el muntatge. Després, torna a engegar i connectar. Fes la primera prova amb un adult, les rodes a l’aire, sense servos i amb l’interruptor a mà.
 
 1. Per cable, fes primer **USB → Connecta per USB → Torna al comandament** i mantén les rodes a l’aire. Prem **Robot real**. Llegeix les indicacions i prem **Connecta el robot**. Si ja havies triat la placa, veuràs **Activa el comandament**.
 2. Comprova el nom de la placa i l’indicador blau **Robot real**. La imatge mostra l’ordre confirmada. La web no coneix la posició del robot a terra.

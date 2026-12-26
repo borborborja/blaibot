@@ -5,10 +5,11 @@ import {chromium} from 'playwright'
 import {readFileSync} from 'node:fs'
 import {transformSync} from 'esbuild'
 import assert from 'node:assert/strict'
-import {compile,upload,service,validNumber,limits,specs,isSensor} from './core.mjs'
+import {compile,upload,service,validNumber,limits,specs,isSensor,needsRobot} from './core.mjs'
 import vm from 'node:vm'
 import MemoryMap from 'nrf-intel-hex'
 import {programHex} from './receiver.mjs'
+import {logoCode} from './transfer.mjs'
 const errors=[]
 if(!process.env.ONLY_VM){
 const browser=await chromium.launch({executablePath:process.env.CHROME})
@@ -245,8 +246,8 @@ for(const version of [1,2]){
    const idle=version===1?[153,9,3,0,0,0,136]:[255,249,16,4,2,0,0,0]
    vm.runInNewContext(firmware,card)
    assert.equal(vm.runInNewContext('program',card),firmware===heartImage?'E01':'F35W10S00')
-   assert.equal(commands.length,2)
-   assert.deepEqual(commands.at(-1),idle)
+   const probe=[153,21,1,0,0,0,136]
+   assert.deepEqual(commands,attached?[probe,idle]:[probe,probe,probe])
    assert.deepEqual([...pixels],[12])
    commands=[]
    buttons[1]()
@@ -254,7 +255,7 @@ for(const version of [1,2]){
      assert.equal(pixels.size,16)
      assert.equal(commands.length,0)
    }else if(!attached){
-     assert.deepEqual(commands,[idle])
+     assert.deepEqual(commands,[])
      assert.equal(pixels.size,9)
    }else{
      assert.ok(clock>=1000)
@@ -265,7 +266,76 @@ for(const version of [1,2]){
    clock=0
    pixels.clear()
  }
- console.log('Arrencada del HEX, cor sense robot, motors bloquejats si falta el robot i inici amb A OK',version)
+ {
+   const bare={...ctx,pins:{...ctx.pins,i2cWriteBuffer:(addr,b)=>{
+     commands.push([...b])
+     return -1
+   }}}
+   vm.runInNewContext(await installed(logoCode),bare)
+   let reads=0
+   bare.input={...ctx.input,logoIsPressed:()=>++reads%2===0}
+   buttons[1]()
+   assert.equal(reads,6)
+   assert.equal(pixels.size,16)
+   assert.equal(commands.length,3)
+   commands=[]
+   pixels.clear()
+   const native={...bare,input:ctx.input}
+   vm.runInNewContext(await installed('E01W05V30N02E02P00'),native)
+   assert.equal(commands.length,3)
+   commands=[]
+   const ask=s=>{cableLine=s;cableOut='';onUsb();return cableOut.trim()}
+   const state=s=>vm.runInNewContext(s,native)
+   assert.equal(ask('B?0123abcd'),'B43:0123abcd:0')
+   for(const op of 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'){
+     assert.equal(!needsRobot(op+'00'),state('onBoard("'+op+'")'))
+   }
+   buttons[1]()
+   assert.ok(pixels.has(0)&&pixels.size===8)
+   assert.deepEqual(tones.splice(0),[330])
+   assert.equal(playing,false)
+   for(const cmd of ['F35','M01','X00','u60','Y04','D20T01E02','q01T01F20']){
+     assert.equal(ask('BEGIN3'),'BEGIN3')
+     assert.equal(ask('+'+cmd),'+'+cmd)
+     assert.equal(ask('END'+cmd.length),'ROBOT')
+     assert.equal(state('program'),'E01W05V30N02E02P00')
+     assert.equal(state('receiving'),false)
+   }
+   for(const cmd of ['F35','u60','X00','M01','Y02','D20','C01','i02','r02']){
+     assert.equal(ask('LIVE4'),'READY4M')
+     assert.equal(ask(':00'+cmd),'ROBOT')
+     assert.equal(state('running'),false)
+   }
+   assert.equal(ask('BEGIN3'),'BEGIN3')
+   assert.equal(ask('+q01T01E01'),'+q01T01E01')
+   assert.equal(ask('END9'),'END9')
+   buttons[1]()
+   assert.equal(pixels.size,16)
+   assert.equal(ask('LIVE4P'),'READY4PM')
+   assert.equal(ask('RESUME4'),'PLAY')
+   assert.equal(ask(':00c20'),'=00:1:25')
+   assert.equal(ask(':01E02'),'=01')
+   assert.equal(ask(':02W05'),'@02')
+   assert.equal(ask('PAUSE4'),'HELD:02:500')
+   assert.equal(ask('RESUME4'),'PLAY')
+   assert.equal(ask('HALT:abcdef12'),'LOCAL:abcdef12')
+   assert.equal(state('running'),false)
+   assert.deepEqual(commands,[])
+   assert.deepEqual(rgb,[])
+   assert.equal(state('program'),'q01T01E01')
+   const slow={...ctx,pins:{...ctx.pins,i2cWriteBuffer:(addr,b)=>{
+     commands.push([...b])
+     return commands.length===1?-1:0
+   }}}
+   vm.runInNewContext(js,slow)
+   assert.deepEqual(commands[0],commands[1])
+   assert.equal(commands.length,3)
+   assert.equal(ask('B?0123abcd'),'B43:0123abcd:'+version)
+   commands=[]
+   clock=0
+   pixels.clear()
+ }
+ console.log('HEX, micro:bit sola amb A i en directe, sensors, tall de motors i Cutebot lent OK',version)
  vm.runInNewContext(js,ctx)
  const rx={properties:{writeWithoutResponse:true},async writeValueWithoutResponse(bytes){
    assert.ok(bytes.length<=20)
@@ -437,7 +507,9 @@ for(const version of [1,2]){
    assert.equal(get('program'),before)
  }
  vm.runInNewContext('busError=false;compassReady=false',ctx)
- assert.equal(usbLine('B?0123abcd'),'B42:0123abcd')
+ assert.equal(usbLine('B?0123abcd'),'B43:0123abcd:'+version)
+ sendLine('B?12345678')
+ assert.equal(new TextDecoder().decode(tx.value),'B43:12345678:'+version+'\n')
  assert.equal(get('program'),before)
  assert.equal(usbLine('BEGIN3'),'BEGIN3')
  assert.equal(usbLine('+F25W99'),'+F25W99')

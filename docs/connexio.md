@@ -2,7 +2,7 @@
 
 [Obre l’assistent de connexió](https://borborborja.github.io/blaibot/#vincula) · [El meu robot](taller.md#primera-installació-i-prova-amb-el-robot) · [iPad](ipad.md)
 
-Si vols passar els blocs per cable sense fer aquests passos, obre [USB](https://borborborja.github.io/blaibot/#usb) i segueix la [guia del cable](usb.md). Els nous fitxers incorporen el receptor v4.2.
+Si el Chromebook continua mostrant les barres, pots treballar directament [per USB](https://borborborja.github.io/blaibot/#usb). La [guia del cable](usb.md) inclou una prova amb la micro:bit V2 sola i el receptor v4.3.
 
 Per Bluetooth, si ja has copiat **BlaiBot.hex v4.1** a la micro:bit V2, pots conservar-lo. La vinculació Bluetooth permet que el dispositiu i la placa es reconeguin. Després, en mode normal, el receptor obre el canal UART per intercanviar ordres i respostes. La placa pot aparèixer a la llista mentre encara està fent el primer pas.
 
@@ -12,12 +12,18 @@ Per Bluetooth, si ja has copiat **BlaiBot.hex v4.1** a la micro:bit V2, pots con
 | --- | --- |
 | Símbol de Bluetooth o barres verticals | Obre [1 · Vincula](https://borborborja.github.io/blaibot/#vincula), prem **Vincula la placa** i accepta la petició del sistema si apareix. |
 | Un tic ✓ | Espera uns 15 segons fins que desaparegui. El receptor s’executa després del reinici. |
-| Les barres es queden fixes | Obre **Les barres no marxen o no surt el tic?** i comprova la vinculació als ajustos del dispositiu. |
+| Les barres es queden fixes | Prem **Encara veig les barres**. S’atura l’espera i s’obre l’ajuda del teu dispositiu. |
 | La placa ja està vinculada i no hi ha el patró | Obre [2 · Connecta](https://borborborja.github.io/blaibot/#connecta) i prem **Comprova la connexió**. Si acabes de vincular-la, veuràs **Comprova la mateixa placa**. |
 
 Si és la primera vegada i no veus les barres, amb el robot aturat mantén premuts **A i B**, prem i deixa anar **RESET** i deixa anar A i B quan surti el símbol de Bluetooth. Cada micro:bit té un patró propi. [Guia de vinculació de la micro:bit](https://support.microbit.org/support/solutions/articles/19000051025).
 
 ![Pas de vinculació amb un exemple del patró de la micro:bit](vincula.png)
+
+Quan el nom Bluetooth inclou un codi de cinc lletres vàlid, BlaiBot dibuixa les barres corresponents. Compara-les amb les de la placa. Si són diferents, prem **Encara veig les barres → Tria una altra placa**. Un nom genèric només permet ensenyar un exemple.
+
+El compte enrere dona temps a la placa a reiniciar-se. Si el tic ja s’ha apagat, pots avançar la comprovació. Deixa la finestra oberta i a la vista si vols que ho faci automàticament. La web només mostra **Connexió preparada** quan ha trobat els canals d’enviament i recepció i ha pogut activar les respostes.
+
+![Espera del reinici amb una placa simulada i el seu patró de barres](reinici.png)
 
 ### Si les barres no marxen
 
@@ -32,9 +38,18 @@ Si la placa ja surt com a vinculada però ha deixat de funcionar després de can
 
 Prem **Cancel·la l’intent** a l’assistent o **Cancel·la la connexió** al comandament. També pots tancar la finestra amb la creu. Amb el selector de Chrome obert, cancel·la primer el selector. Al mode en directe, prem **Atura**. Espera un moment i torna-ho a provar quan ja no hi hagi barres.
 
-Si una pestanya de BlaiBot 4.3.1 continua dient «Hi ha una connexió en curs», recarrega-la per actualitzar la web. A partir de la versió 4.3.2, cada intent té un límit de temps un cop triada la placa. Cal tornar a demanar la connexió explícitament.
+Si una pestanya antiga continua dient «Hi ha una connexió en curs», [obre la versió nova](https://borborborja.github.io/blaibot/?v=4.5.0#vincula). Després de triar la placa, cada intent té un límit de temps. Tancar l’assistent, passar al cable o canviar de pantalla cancel·la l’espera. No es repeteixen enviaments ni ordres de moviment.
 
-Quan vegis **Connexió preparada**, pots obrir el comandament o la prova del cor. La comprovació de connexió no envia cap programa ni arrenca els motors. Enviar el cor amb **Envia al robot** sí que substitueix els blocs del botó A. Fes la primera prova amb el Cutebot connectat, les rodes a l’aire i l’interruptor a mà.
+### Què ha respost?
+
+Amb **Connexió preparada**, prem **Comprova el receptor**. Aquesta consulta opcional no canvia el programa ni mou el robot. Si ja has tancat l’assistent, trobaràs el mateix botó a **Connectat**.
+
+| Resultat | Com continua la prova |
+| --- | --- |
+| Receptor v4.3 i Cutebot detectat | Prova el comandament amb un adult, les rodes aixecades i l’interruptor a mà. La identificació informa de la resposta a l’arrencada. Comprova els motors físicament. |
+| Receptor v4.3 i Cutebot sense resposta | Amb la micro:bit sola és normal. Prova [Toca el logo](https://borborborja.github.io/blaibot/#placa). Si hi ha robot, apaga’l, revisa el muntatge i torna a engegar i connectar. |
+| La placa no reconeix la prova | Alguns receptors antics admeten els blocs i desconeixen aquesta consulta. Actualitza per USB si vols el diagnòstic o fer programes sense el robot. |
+| El canal UART està obert però no hi ha resposta | Comprova que has triat la placa correcta i que té el receptor BlaiBot. Fes la [prova per cable](usb.md) per separar els problemes de Bluetooth i de firmware. |
 
 ## Si hi ha un avís
 
@@ -50,6 +65,8 @@ Quan vegis **Connexió preparada**, pots obrir el comandament o la prova del cor
 
 ## Què fa l’assistent?
 
-- **Vincula** sol·licita el [servei d’esdeveniments de micro:bit](https://github.com/lancaster-university/codal-microbit-v2/blob/v0.3.5/source/bluetooth/MicroBitEventService.cpp) a més d’UART. Fa una sola lectura protegida de MicroBitEvent perquè el sistema pugui demanar la vinculació. El sistema decideix si mostra la petició. Després de la lectura, BlaiBot espera fins a 4,5 segons o fins que la placa es desconnecti per donar-li temps a [processar la vinculació](https://github.com/lancaster-university/codal-microbit-v2/blob/v0.3.5/source/bluetooth/MicroBitBLEManager.cpp). Només el pas 2 comprova UART.
+- **Vincula** comprova si UART ja està en marxa. Si falta, fa una lectura protegida del [servei d’esdeveniments](https://github.com/lancaster-university/codal-microbit-v2/blob/v0.3.5/source/bluetooth/MicroBitEventService.cpp). El sistema decideix si demana la vinculació. Una lectura correcta per si sola no confirma que el sistema hagi desat l’enllaç.
+- [CODAL](https://github.com/lancaster-university/codal-microbit-v2/blob/v0.3.5/model/MicroBit.cpp#L233-L286) entra en mode de vinculació abans d’executar el programa. BlaiBot deixa fins a 4,5 segons per acabar l’intercanvi i, comptant des de la lectura, uns 19 segons per al [tic i el reinici](https://github.com/lancaster-university/codal-microbit-v2/blob/v0.3.5/source/bluetooth/MicroBitBLEManager.cpp#L796-L927). El patró es calcula amb el [nom curt de CODAL](https://github.com/lancaster-university/codal-microbit-v2/blob/v0.3.5/source/MicroBitDevice.cpp#L130-L161).
+- Com al [codi Bluetooth de Microsoft PXT](https://github.com/microsoft/pxt/blob/master/pxtlib/webble.ts), la descoberta s’ha de fer de nou després d’un canvi de serveis. Si la primera comprovació automàtica no pot obrir la connexió o trobar el servei, BlaiBot ho torna a provar una vegada amb la mateixa placa. Tancar la finestra ho cancel·la.
 - **Connecta** busca el [servei UART](https://github.com/lancaster-university/codal-microbit-v2/blob/v0.3.5/source/bluetooth/MicroBitUARTService.cpp) del [receptor](../firmware/main.ts), comprova els canals i activa la recepció de respostes. Després d’una vinculació, la mateixa finestra pot reutilitzar la placa seleccionada. No es desa cap identificador de placa al navegador des del codi de BlaiBot.
 - La [prova automàtica](../pairing.check.mjs) fa servir Web Bluetooth de Chromium amb un adaptador emulat i simula un mòbil amb respostes endarrerides. Comprova la cancel·lació i el pas de vinculació a UART sense escriure cap ordre. Queda pendent verificar la petició del sistema, la memòria cau de Bluetooth i la ràdio amb dispositius físics.

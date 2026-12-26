@@ -2,7 +2,7 @@ import {board,connection,connectionError} from './ble.mjs'
 import {cableAvailable} from './cable.mjs'
 import {pairingHelp} from './pairing.mjs'
 import {stream,readingText,motion} from './live.mjs'
-import {compile,specs} from './core.mjs'
+import {compile,specs,needsRobot,missingRobot} from './core.mjs'
 import {editor} from './editor.mjs'
 import {cancelOnEdit} from './simulation.mjs'
 const $=id=>document.getElementById(id)
@@ -39,7 +39,8 @@ function exit(){
   editor.fit()
 }
 function mode(){
-  text('liveTransport',board.wired?'Cable USB · Receptor v4.2':'Bluetooth · Receptor v4.1 o posterior')
+  const version=board.link?.info?.version
+  text('liveTransport',(board.wired?'Cable USB':'Bluetooth')+' · Receptor '+(version||(board.wired?'v4.2 o posterior':'v4.1 o posterior')))
   $('runLive').querySelector('.icon').style.display=board.wired?'none':''
   const manual=$('stepMode').checked
   $('paceOption').hidden=manual||!canSlow
@@ -59,6 +60,7 @@ function open(){
   canSlow=false
   try{
     const code=compile(editor.workspace)
+    if(board.link?.info?.robot===0&&needsRobot(code))throw Error(missingRobot)
     const duration=code.match(/.../g).reduce((t,s)=>t+(s[0]==='W'?Number(s.slice(1))*100:s[0]==='N'?200:500),0)
     canSlow=duration<=22000
     text('liveError','')
@@ -265,7 +267,13 @@ async function start(){
   }
 }
 export function setupMonitor(openRobot){
-  window.addEventListener('boardchange',()=>{if(dialog.open)mode()})
+  window.addEventListener('boardchange',()=>{
+    if(!dialog.open)return
+    // A previous confirmation must never carry over to another transport.
+    $('readyLive').checked=false
+    $('runLive').disabled=$('readyLive').disabled=true
+    text('liveError','La connexió ha canviat. Tanca aquesta finestra i torna a obrir «En directe».')
+  })
   const prepare=()=>board.connected||connection().available?open():
     cableAvailable()&&!connection().apple?$('cableMenu').click():openRobot()
   $('liveStart').onclick=prepare

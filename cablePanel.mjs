@@ -1,6 +1,6 @@
 import {board,connection} from './ble.mjs'
-import {cableAvailable,cableError,openCable,stopByCable} from './cable.mjs'
-import {compile} from './core.mjs'
+import {cableAvailable,cableError,openCable,openDapCable,receiverStatus,stopByCable} from './cable.mjs'
+import {compile,needsRobot,missingRobot} from './core.mjs'
 import {editor} from './editor.mjs'
 import {cancelOnEdit} from './simulation.mjs'
 import {saveHex} from './usb.mjs'
@@ -22,6 +22,8 @@ export function setupCable({level,updateUsb}){
     const connected=board.wired
     const bluetooth=board.connected&&!connected
     const supported=cableAvailable()
+    const solo=connected&&board.link.info?.robot===0
+    const needsCar=solo&&code&&needsRobot(code)
     $('stopCable').hidden=!connected
     if($('lab').classList.contains('tutorial'))$('robotTools').hidden=!connected
     $('stopCable').disabled=$('haltCable').disabled=stopping
@@ -35,21 +37,27 @@ export function setupCable({level,updateUsb}){
     $('downloadProgram').className=$('flashProgram').hidden?'primary':'outline'
     $('flashProgram').disabled=$('downloadProgram').disabled=stopping||!code
     $('connectCable').hidden=!supported||connected||bluetooth
+    $('dapChoice').hidden=$('connectCable').hidden||!connection().usb||typeof navigator.serial?.requestPort!=='function'
     $('sendCable').hidden=!connected||level()===null
-    $('sendCable').disabled=stopping||!code
+    $('cableLive').hidden=$('sendCable').hidden
+    $('cableLive').disabled=$('sendCable').disabled=stopping||!code||!!needsCar
     $('haltCable').hidden=!connected
-    $('useRemote').hidden=!connected||level()!==null
+    $('useRemote').hidden=!connected||level()!==null||solo
+    $('cableHeart').hidden=!solo||location.hash==='#cor'
+    $('cableLogo').hidden=!solo||location.hash==='#placa'
+    $('cableLogo').disabled=$('cableHeart').disabled=stopping
     $('unlinkCable').hidden=!board.connected
     $('unlinkCable').disabled=$('useRemote').disabled=stopping
     text('unlinkCable',bluetooth?'Desconnecta el Bluetooth':'Desconnecta')
     text('useRemote',$('remote').hidden?'Obre el comandament':'Torna al comandament')
-    text('cableHeading',connected?'USB connectat':bluetooth?'Bluetooth connectat':
-      supported?'Ja tens el receptor v4.2?':'Connexió USB no disponible')
-    text('cableText',connected?level()===null?
+    text('cableHeading',connected?(board.link.dap?'WebUSB connectat':'USB connectat'):bluetooth?'Bluetooth connectat':
+      supported?'Ja tens BlaiBot a la placa?':'Connexió USB no disponible')
+    text('cableText',needsCar?missingRobot:connected&&solo&&level()===null?
+      'Pots obrir la prova del cor o aturar el programa iniciat amb A.':connected?level()===null?
       'Ja pots obrir el taller, fer servir el comandament o aturar el programa iniciat amb A.':
       'Envia els blocs i prem A. En reiniciar la placa, es recuperarà el programa gravat.':
       bluetooth?'Desconnecta el Bluetooth per canviar al cable.':
-      supported?'Connecta el cable per enviar canvis temporals, aturar el programa o seguir els blocs en directe.':
+      supported?'Amb el receptor v4.2 o posterior pots enviar canvis temporals, aturar el programa o seguir els blocs en directe.':
       'Per a la connexió en directe, obre BlaiBot amb Chrome en un ordinador o Chromebook i fes servir HTTPS.')
     $('keepProgram').hidden=!code&&!!problem
     text('cableSafety',connected?'Per aturar un programa iniciat amb A, prem Atura o B. Treure el cable pot deixar el robot en marxa. Mantén les rodes a l’aire.':
@@ -66,7 +74,8 @@ export function setupCable({level,updateUsb}){
     try{code=example?'E01':compile(editor.workspace)}
     catch(e){problem=e.message}
     text('cableName',example||location.hash==='#cor'?'Prova del cor · sense moviment':$('labTitle').textContent)
-    status(problem||'',!!problem)
+    $('dapChoice').open=false
+    status(problem||(board.wired&&board.link.info?receiverStatus(board.link.info):''),!!problem)
     paint()
     dialog.showModal()
     dialog.scrollTop=0
@@ -84,7 +93,9 @@ export function setupCable({level,updateUsb}){
   for(const type of ['pagehide','hashchange'])window.addEventListener(type,()=>{
     if(dialog.open){cancel();dialog.close()}
   })
-  $('connectCable').onclick=async()=>{
+  $('connectCable').onclick=()=>connect(openCable)
+  $('altCable').onclick=()=>connect(openDapCable)
+  async function connect(usb){
     if(board.connected||pending||!dialog.open)return
     silence()
     const request=pending=new AbortController()
@@ -93,10 +104,13 @@ export function setupCable({level,updateUsb}){
     status('Tria la teva micro:bit o DAPLink al selector USB.')
     $('cancelCable').focus({preventScroll:true})
     try{
-      await board.connect({usb:openCable,signal:request.signal,onChoose:()=>status('Comprovant el receptor USB…')})
-      if(pending===request)status(problem||'La placa ha respost. No s’ha iniciat cap programa.',!!problem)
+      const link=await board.connect({usb,signal:request.signal,onChoose:()=>status('Comprovant el receptor USB…')})
+      if(pending===request)status(receiverStatus(link.info)+(problem?' '+problem:''),!!problem)
     }catch(error){
-      if(pending===request)status(cableError(error),true)
+      if(pending===request){
+        status(cableError(error),true)
+        if(usb===openCable)$('dapChoice').open=true
+      }
     }finally{
       if(pending===request){pending=null;paint();dialog.scrollTop=0}
     }
@@ -110,6 +124,16 @@ export function setupCable({level,updateUsb}){
     if(!board.wired||!code||stopping)return
     dialog.close()
     $('sendNow').click()
+  }
+  $('cableLive').onclick=()=>{
+    if(!board.wired||!code||stopping)return
+    dialog.close()
+    $('liveStart').click()
+  }
+  $('cableLogo').onclick=$('cableHeart').onclick=e=>{
+    if(!board.wired||stopping)return
+    dialog.close()
+    location.hash=e.currentTarget.id==='cableLogo'?'placa':'cor'
   }
   $('useRemote').onclick=()=>{
     dialog.close()
@@ -157,8 +181,9 @@ export function setupCable({level,updateUsb}){
     paint()
     report('Aturant el programa…')
     try{
-      await stopByCable(board)
-      report('La placa ha confirmat l’aturada. El programa es conserva.')
+      const {local}=await stopByCable(board)
+      report(local?'Programa de la micro:bit aturat. No s’ha detectat el Cutebot. Si el robot es mou, apaga’l.':
+        'La placa ha confirmat l’aturada. El programa es conserva.')
     }catch(error){report(error.message,true)}
     finally{stopping=false;paint()}
   }

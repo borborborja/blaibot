@@ -3,7 +3,7 @@ import {Channel} from './channel.mjs'
 
 const filter={usbVendorId:0x0d28,usbProductId:0x0204}
 const lost='S’ha perdut la connexió USB. Comprova el cable.'
-const wrong='No ha respost el receptor USB v4.2. Instal·la el programa amb els blocs o copia el fitxer .hex a MICROBIT.'
+const wrong='No ha respost el receptor USB v4.2 o posterior. Grava el programa o copia el fitxer .hex a MICROBIT.'
 const stopped='Aturada sense confirmar. Prem B o apaga el robot.'
 const check=signal=>{if(signal.aborted)throw new DOMException('Connexió cancel·lada.','AbortError')}
 const ticket=()=>crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8,'0')
@@ -58,18 +58,20 @@ async function serialPort(serial,signal,chosen){
   }catch(e){link.close();throw e}
 }
 
-// WebUSB can expose DAPLink serial on devices without the Web Serial API.
-// This path never invokes flash or reset.
+// The micro:bit Foundation library handles the DAPLink serial bridge.
+// We never invoke flash or reset here. A baud-rate change by the bridge
+// itself can reboot the board, so require a fresh reply from the receiver.
 async function dapLink(create,signal,chosen){
   const usb=create({deviceSelectionMode:DeviceSelectionMode.AlwaysAsk,pauseOnHidden:false,logging:{log(){},event(){},error(){}}})
   const receive=({data})=>link.receive(data)
   const ended=()=>link.close()
   const status=({status})=>{if(status!=='Connected')ended()}
   const events={status,serialreset:ended,backgrounderror:ended,serialdata:receive}
-  const link=new Channel('usb','micro:bit V2 · USB',text=>usb.serialWrite(text),async()=>{
+  const link=new Channel('usb','micro:bit V2 · WebUSB',text=>usb.serialWrite(text),async()=>{
     for(const [name,fn] of Object.entries(events))usb.removeEventListener(name,fn)
     try{await usb.disconnect()}finally{usb.dispose()}
   },()=>usb.status==='Connected')
+  link.dap=true
   try{
     await usb.initialize()
     check(signal)
@@ -85,31 +87,43 @@ async function dapLink(create,signal,chosen){
 // request's id counts. Identification is harmless to repeat while DAPLink boots.
 // Never retry a stop, transfer or movement automatically.
 async function request(link,signal,halt=false){
-  const id=ticket(),expected=(halt?'HALTED:':'B42:')+id
-  const failure=halt?stopped:wrong
+  const id=ticket(),wireless=link.kind==='bluetooth'
+  const failure=halt?stopped:wireless?'El canal UART està obert, però el receptor no ha respost. Comprova que hi ha BlaiBot v4.3 a la placa.':wrong
+  const unavailable=halt?stopped:wireless?'S’ha perdut la connexió Bluetooth.':lost
   let remove,timeout,retry,buf='',finished=false
-  const cancelled=()=>link.close()
+  let cancel
   try{
     check(signal)
-    signal.addEventListener('abort',cancelled,{once:true})
-    await new Promise((resolve,reject)=>{
+    return await new Promise((resolve,reject)=>{
+      cancel=()=>reject(new DOMException('Comprovació cancel·lada.','AbortError'))
+      signal.addEventListener('abort',cancel,{once:true})
       remove=link.listen(data=>{
         buf+=data
         while(buf.includes('\n')){
           const cut=buf.indexOf('\n')
           const line=buf.slice(0,cut).replace(/\r$/,'')
           buf=buf.slice(cut+1)
-          if(line===expected){finished=true;resolve();return}
-          if(halt&&line==='I2C:'+id)reject(Error('Error de comunicació amb els motors. Apaga el robot.'))
+          if(halt){
+            if(line==='I2C:'+id)reject(Error('Error de comunicació amb els motors. Apaga el robot.'))
+            if(line==='HALTED:'+id||line==='LOCAL:'+id)resolve({local:line.startsWith('LOCAL:')})
+          }else if(line==='B42:'+id&&!wireless){
+            resolve({version:'v4.2'})
+          }else if(line.startsWith('B43:'+id+':')&&/^[012]$/.test(line.slice(13))){
+            resolve({version:'v4.3',robot:Number(line[13])})
+          }else if(wireless&&line==='ERR'){
+            reject(Error('La placa ha respost, però no reconeix la prova. Per veure la versió i detectar el Cutebot, instal·la el receptor v4.3 per USB.'))
+          }
         }
         if(buf.length>64)buf=buf.slice(-64)
-      },()=>reject(Error(halt?stopped:lost)))
-      timeout=setTimeout(()=>reject(Error(failure)),halt?1200:4200)
+      },()=>reject(Error(unavailable)))
+      timeout=setTimeout(()=>reject(Error(failure)),halt?1200:wireless?3000:link.dap?5600:4200)
       function send(){
         if(finished||signal.aborted)return
         link.write((halt?'HALT:':'B?')+id).then(()=>{
-          if(!halt&&!finished)retry=setTimeout(send,500)
-        },()=>reject(Error(halt?stopped:lost)))
+          // On DAPLink the unused CDC endpoint can absorb the first 1088
+          // bytes. Repeat only this read-only probe, only while unanswered.
+          if(!halt&&!wireless&&!finished)retry=setTimeout(send,link.dap?45:500)
+        },()=>reject(Error(unavailable)))
       }
       send()
     })
@@ -118,17 +132,49 @@ async function request(link,signal,halt=false){
     clearTimeout(timeout)
     clearTimeout(retry)
     remove?.()
-    signal.removeEventListener('abort',cancelled)
+    if(cancel)signal.removeEventListener('abort',cancel)
   }
 }
 
+export function receiverStatus(info){
+  return 'Receptor '+info.version+' · '+(info.robot===0?'El Cutebot no ha respost en arrencar. Pots fer servir la micro:bit sola.':
+    info.robot?'Cutebot Pro V'+info.robot+' detectat.':'Per detectar el Cutebot, actualitza a la v4.3.')
+}
+
+export async function identify(link,signal){
+  const result=await request(link,signal)
+  check(signal)
+  link.info=result
+  return result
+}
+
+// Reuse the board the user has just flashed. Never open a second picker.
+export async function checkInstalled(usb){
+  const link=new Channel('usb','WebUSB',text=>usb.serialWrite(text),()=>{},()=>usb.status==='Connected')
+  const receive=({data})=>link.receive(data)
+  const lost=()=>link.close()
+  const status=({status})=>{if(status!=='Connected')lost()}
+  usb.addEventListener('serialdata',receive)
+  usb.addEventListener('status',status)
+  try{
+    const info=await identify(link,new AbortController().signal)
+    if(info.version!=='v4.3')throw Error(wrong)
+    return info
+  }finally{
+    usb.removeEventListener('serialdata',receive)
+    usb.removeEventListener('status',status)
+    link.close()
+  }
+}
+
+export const openDapCable=(signal,chosen)=>openCable(signal,chosen,{})
 export async function openCable(signal,chosen=()=>{},nav=navigator,create=createUSBConnection){
   check(signal)
   const link=typeof nav.serial?.requestPort==='function'
     ?await serialPort(nav.serial,signal,chosen)
     :await dapLink(create,signal,chosen)
   try{
-    await request(link,signal)
+    await identify(link,signal)
     check(signal)
     if(!link.connected)throw Error(lost)
     return link
@@ -138,6 +184,6 @@ export async function openCable(signal,chosen=()=>{},nav=navigator,create=create
 export async function stopByCable(board){
   if(!board.wired)throw Error(stopped)
   const link=board.link
-  try{await request(link,new AbortController().signal,true)}
+  try{return await request(link,new AbortController().signal,true)}
   catch(e){if(board.link===link)board.disconnect();throw e}
 }

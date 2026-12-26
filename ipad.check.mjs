@@ -179,7 +179,7 @@ try{
   assert.ok(await b.isHidden('#openUsb'))
   await b.click('#send')
   await b.waitForFunction(()=>document.querySelector('#btStatus').textContent.includes('Rebut!'))
-  assert.deepEqual(await b.evaluate(()=>window.request.optionalServices),[service])
+  assert.deepEqual(await b.evaluate(()=>window.request.optionalServices),[service,'e95d93af-251d-470a-a062-fa1922dfa9a8'])
   assert.equal(await b.evaluate(()=>window.framesSent.filter(s=>s.startsWith('+')).map(s=>s.slice(1)).join('')),'C02T02G35J01H35W02'.repeat(8))
   await b.click('#heartTest')
   await b.waitForFunction(()=>document.querySelector('#labTitle').textContent==='Prova del cor')

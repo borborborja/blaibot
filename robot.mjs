@@ -193,7 +193,7 @@ export function setupRobot({level,updateUsb}){
   function busy(on){
     pending=on
     if(!on)connecting.close()
-    for(const id of ['connectRobot','openRobot','linkBoard','sendNow','send','fromRobot','openUsb','robotCable','previewBlocks','heartTest','startHeart','pairing'])$(id).disabled=on
+    for(const id of ['connectRobot','openRobot','linkBoard','sendNow','send','fromRobot','openUsb','robotCable','previewBlocks','heartTest','startHeart','startLogo','pairing'])$(id).disabled=on
     for(const el of document.querySelectorAll('header,main'))el.inert=on
     modal.querySelector('.close').disabled=on
     modal.oncancel=on?e=>e.preventDefault():null
@@ -239,6 +239,7 @@ export function setupRobot({level,updateUsb}){
     catch(e){text('pasteResult',e.message)}
   }
   $('startHeart').onclick=$('heartTest').onclick=()=>{modal.close();location.hash='cor'}
+  $('startLogo').onclick=()=>{modal.close();location.hash='placa'}
   $('pastedBlocks').oninput=()=>text('pasteResult','')
   $('send').onclick=$('sendNow').onclick=async()=>{
     if(level()===null||pending)return

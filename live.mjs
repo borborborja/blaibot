@@ -1,4 +1,4 @@
-import {isSensor,specs} from './core.mjs'
+import {isSensor,specs,needsRobot,missingRobot} from './core.mjs'
 import {linkFor} from './ble.mjs'
 const sensors=new Set(['D','C','I'])
 const decoders={D:v=>v<0?'Sense eco':v/10+' cm',I:v=>decoders.D(v),C:bits,h:bits,
@@ -12,6 +12,7 @@ export function readingText(op,n,value){
 }
 export const motion={F:'Endavant',B:'Enrere',L:'Esquerra',R:'Dreta',G:'Corba esquerra',H:'Corba dreta',S:'Aturat'}
 const errors={
+  ROBOT:missingRobot,
   BUSY:'El robot està ocupat. Prem B i comprova les altres connexions.',
   I2C:'La placa indica un error de connexió amb el robot. Apaga’l i revisa el muntatge.',
   TIMEOUT:'La placa ha tallat l’execució per temps o pèrdua de comunicació.',
@@ -19,7 +20,7 @@ const errors={
   ERR:'La placa ha rebutjat una ordre.',
   STOPPED:'La placa ha confirmat l’aturada.'
 }
-const old='Instal·la el receptor v4.2 des d’«El meu robot» amb el cable USB per seguir els blocs en directe.'
+const old='Instal·la el receptor v4.3 des d’«El meu robot» amb el cable USB per seguir els blocs en directe.'
 const lost='S’ha perdut el contacte amb la placa. Prem B i comprova els motors.'
 const unexpected='Resposta inesperada de la placa.'
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
@@ -153,6 +154,10 @@ export async function stream(code,bluetooth,signal,notify,pace=0,controls,remote
   try{
     if(signal.aborted&&remote){finished=true;return}
     if(signal.aborted)throw Error('Connexió cancel·lada.')
+    if(link.info?.robot===0&&needsRobot(code)){
+      refused=true
+      throw Error(missingRobot)
+    }
     signal.addEventListener('abort',abort)
     unlisten=link.listen(receive,disconnect)
     const compass=code.includes('g')?'C':''
@@ -164,9 +169,14 @@ export async function stream(code,bluetooth,signal,notify,pace=0,controls,remote
       issue('LIVE4'+compass)
       reply=await read(4500)
     }
-    if(reply!==(interactive?'READY4P':'READY4'))throw Error(old)
+    const expected=interactive?'READY4P':'READY4'
+    if(reply!==expected&&reply!==expected+'M')throw Error(old)
     held=interactive
     ready=true
+    if(reply===expected+'M'){
+      link.info={version:'v4.3',robot:0}
+      if(needsRobot(code))throw Error(missingRobot)
+    }
     // A very short tap may have ended while LIVE4 was being acknowledged.
     // Stop that session without ever issuing a motor command.
     if(cancelled())throw released

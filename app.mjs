@@ -4,7 +4,7 @@ import {setupRobot,clearDelivery} from './robot.mjs'
 import {setupPairing,pairingHelp} from './pairing.mjs'
 import {connection} from './ble.mjs'
 import {setupRemote} from './remote.mjs'
-import {decodeBlocks,routePrefix,heartTest} from './transfer.mjs'
+import {decodeBlocks,routePrefix,heartTest,logoTest} from './transfer.mjs'
 import {editor,openEditor} from './editor.mjs'
 import {projects,pieces} from './lessons.mjs'
 import {brand,landscape,tile,icon} from './art.mjs'
@@ -12,7 +12,7 @@ import {simulate,stop,resetStage,configure,inputs,setInputs,cancelOnEdit} from '
 import {setupUsb} from './usb.mjs'
 import {setupTutorials} from './coach.mjs'
 import {speaker,readStep,silence} from './voice.mjs'
-import {heartHelp} from './narration.mjs'
+import {heartHelp,logoHelp} from './narration.mjs'
 import {tutorials} from './tutorials.mjs'
 import './tour.mjs'
 
@@ -62,10 +62,28 @@ const openRobot=setupRobot({updateUsb,level:()=>$('lab').hidden||lesson?null:pro
 const remote=setupRemote(openRobot)
 setupMonitor(openRobot)
 const coach=setupTutorials({read,save,copyToWorkshop})
-$('heartVoice').innerHTML=speaker('cor')
-function showCopy(heart){
-  $('heartVoice').hidden=!heart
-  $('copyMessage').textContent=heart?heartHelp:'Còpia temporal. Revisa els blocs i prem «Prova». Si surts sense desar, perdràs els canvis.'
+function logoState(){
+  const active=$('simq1').checked
+  $('touchLogo').setAttribute('aria-pressed',String(active))
+  $('touchPad').setAttribute('aria-pressed',String(active))
+  $('touchLogo').textContent=active?'Deixa anar el logo':'Simula el toc'
+}
+$('touchLogo').onclick=()=>{
+  $('simq1').checked=!$('simq1').checked
+  $('simq1').dispatchEvent(new Event('input',{bubbles:true}))
+}
+$('simq1').addEventListener('input',logoState)
+$('touchPad').onclick=()=>$('touchLogo').click()
+$('demoA').onclick=()=>$('test').click()
+$('demoB').onclick=()=>$('halt').click()
+function showCopy(token){
+  const heart=token===heartTest,logo=token===logoTest
+  $('demoPad').hidden=$('touchLogo').hidden=!logo
+  $('stage').classList.toggle('boardDemo',logo)
+  $('stageTitle').textContent=logo?'Simulador':'Pista de proves'
+  $('heartVoice').hidden=!heart&&!logo
+  if(heart||logo)$('heartVoice').innerHTML=speaker(logo?'placa':'cor')
+  $('copyMessage').textContent=logo?logoHelp:heart?heartHelp:'Còpia temporal. Revisa els blocs i prem «Prova». Si surts sense desar, perdràs els canvis.'
 }
 const step=()=>project?.steps[state.index]
 const earned=p=>record(p)?.done
@@ -126,12 +144,12 @@ function route(){
     received=null
   }
   $('badCopy').hidden=true
-  if(location.hash.startsWith(routePrefix)||location.hash==='#cor'){
+  if(location.hash.startsWith(routePrefix)||location.hash==='#cor'||location.hash==='#placa'){
     try{received={...decodeBlocks(location.hash),previous:Number($('level').value)}}
     catch(e){$('badCopy').textContent=e.message;$('badCopy').hidden=false}
   }
   $('copyNotice').hidden=!received
-  if(received)showCopy(received.token===heartTest)
+  showCopy(received?.token)
   const next=projects.find(p=>link(p)===location.hash)
   lesson=tutorials.find(t=>'#tutorial/'+t.id===location.hash)
   const library=location.hash==='#tutorials'
@@ -155,7 +173,7 @@ function route(){
   window.scrollTo(0,0)
   stars()
   if(driving){document.title='Comandament · BlaiBot';remote.enter();return}
-  const name=project?.title||lesson?.title||(library?'Tutorials':received?.token===heartTest?'Prova del cor':received?'Blocs rebuts':free?'Taller lliure':'Projectes de robòtica')
+  const name=project?.title||lesson?.title||(library?'Tutorials':received?.token===heartTest?'Prova del cor':received?.token===logoTest?'Toca el logo':received?'Blocs rebuts':free?'Taller lliure':'Projectes de robòtica')
   document.title=name+' · BlaiBot'
   if(library){coach.library();return}
   if(!inLab){
@@ -180,6 +198,7 @@ function route(){
   say('Prem Prova per començar.')
   if(free){
     setInputs(freeSensors)
+    logoState()
     if(received){
       try{
         openEditor(false,received.xml,edited)

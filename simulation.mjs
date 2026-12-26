@@ -183,7 +183,10 @@ export async function simulate(ws,completed,failed,coach){
        continue
      }
      if(cmd!=='W'&&cmd!=='N'){op=cmd;p=n;continue}
-     if(!coach)say('Simulació · '+({F:'Endavant',B:'Enrere',L:'Esquerra',R:'Dreta',S:'Aturat',G:'Corba esquerra',H:'Corba dreta'})[op])
+     if(!$('demoPad').hidden){
+       const loop=parts[i/3].loops[0]
+       say('Volta '+loop.cycle+'/'+loop.total+(test?' · Toc → cor':' · Sense toc → somriure'))
+     }else if(!coach)say('Simulació · '+({F:'Endavant',B:'Enrere',L:'Esquerra',R:'Dreta',S:'Aturat',G:'Corba esquerra',H:'Corba dreta'})[op])
      for(let j=0;j<n*2;j++){
        await new Promise(r=>setTimeout(r,50))
        if(run!==token)return
@@ -205,7 +208,7 @@ export async function simulate(ws,completed,failed,coach){
      await coach.between(previous,true)
      if(run!==token)return
    }
-   say('Prova acabada · motors aturats.')
+   say($('demoPad').hidden?'Prova acabada · motors aturats.':'Sis voltes fetes. Què passa si mantens el toc?')
    completed?.({code,inputs:initial})
  }catch(e){say(e.message);failed?.(e.message)}
  finally{if(token===run)stop()}

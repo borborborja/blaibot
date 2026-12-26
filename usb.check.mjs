@@ -55,13 +55,27 @@ console.log('HEX, comprovació de la placa i protecció contra duplicats OK')
 // Bundle the production dialog controller against a mock connection. No real USB calls.
 const script=(await build({stdin:{resolveDir:process.cwd(),contents:`
   import {setupUsb} from './usb.mjs'
-  const state=window.testUsb={board:'V1',calls:0,releases:0}
+  const state=window.testUsb={board:'V1',calls:0,releases:0,probes:0}
+  const serial=new Set()
   window.openTestUsb=setupUsb(()=>({
-    initialize(){}, async connect(){}, getBoardVersion:()=>state.board,
+    initialize(){}, async connect(){
+      if(state.slow)await new Promise(resolve=>state.connectLate=resolve)
+    }, getBoardVersion:()=>state.board,
     getDevice:()=>state, status:'Connected',
-    addEventListener(type,fn){state.disconnect=()=>fn({status:'Disconnected'})},
-    removeEventListener(){},disconnect(){state.releases++},dispose(){},
+    addEventListener(type,fn){
+      if(type==='status')state.disconnect=()=>fn({status:'Disconnected'})
+      if(type==='serialdata')serial.add(fn)
+    },
+    removeEventListener(type,fn){if(type==='serialdata')serial.delete(fn)},
+    disconnect(){state.releases++},dispose(){},
+    async serialWrite(line){
+      if(!/^B\\?[a-f0-9]{8}\\n$/.test(line))throw Error('Unexpected command')
+      state.probes++
+      if(state.silent)return
+      for(const listener of serial)listener({data:'B43:'+line.slice(2,10)+':0\\n'})
+    },
     async flash(source,opts){
+      if(!serial.size)throw Error('Serial listener missing')
       state.calls++
       const hex=await source(state.board)
       state.hexSize=hex.length
@@ -81,17 +95,21 @@ try{
   await p.addInitScript(()=>{
     const usb=new EventTarget()
     usb.requestDevice=async options=>{
-      window.filters=options.filters
+      window.webUsbPickerFilters=options.filters
       throw new DOMException('No device selected.','NotFoundError')
     }
     Object.defineProperty(navigator,'usb',{value:usb})
+    Object.defineProperty(navigator,'serial',{value:{requestPort(){
+      window.serialTried=true
+      throw new DOMException('No port selected.','NotFoundError')
+    }}})
   })
   await p.goto(process.env.URL||new URL('./dist/index.html',import.meta.url).href)
   await p.click('#openRobot')
   await p.click('#openUsb')
   await p.click('#usbConnect')
   await p.waitForSelector('#usbConnect:enabled')
-  assert.deepEqual(await p.evaluate(()=>window.filters),[{vendorId:0x0d28,productId:0x0204}])
+  assert.deepEqual(await p.evaluate(()=>window.webUsbPickerFilters),[{vendorId:0x0d28,productId:0x0204}])
   assert.ok(await p.isHidden('#usbConfirm'))
   assert.match(await p.innerText('#usbMessage'),/cap placa/)
   await p.click('#closeUsb')
@@ -123,7 +141,7 @@ try{
     await p.evaluate(fails=>fails?testUsb.fail():testUsb.finish(),fails)
     await p.waitForSelector('#closeUsb:enabled')
     if(fails)assert.match(await p.innerText('#usbMessage'),/No s’ha pogut confirmar/)
-    else assert.match(await p.innerText('#usbMessage'),/Transferència completada/)
+    else assert.match(await p.innerText('#usbMessage'),/Transferència completada.*v4\.3.*micro:bit sola/)
   }
   assert.equal(await p.evaluate(()=>testUsb.calls),2)
   assert.equal(await p.evaluate(()=>testUsb.releases),4)
@@ -144,12 +162,48 @@ try{
   await p.waitForSelector('#closeUsb:enabled')
   assert.match(await p.innerText('#usbMessage'),/Prem A per començar i B per aturar/)
   assert.equal(await p.evaluate(()=>testUsb.calls),3)
+  assert.equal(await p.evaluate(()=>testUsb.probes),2)
+  await p.click('#closeUsb')
+  await p.evaluate(()=>{testUsb.silent=true;openTestUsb('E01')})
+  await p.click('#usbConnect')
+  await p.check('#agree')
+  await p.click('#usbInstall')
+  await p.waitForFunction(()=>document.querySelector('#usbProgress').value===49)
+  await p.evaluate(()=>testUsb.finish())
+  await p.waitForSelector('#closeUsb:enabled')
+  assert.match(await p.innerText('#usbMessage'),/Transferència completada.*no s’ha pogut confirmar l’arrencada/)
+  assert.doesNotMatch(await p.innerText('#usbMessage'),/Prem A/)
+  assert.equal(await p.evaluate(()=>testUsb.calls),4)
+  await p.click('#closeUsb')
+  await p.evaluate(()=>{testUsb.slow=true;openTestUsb()})
+  await p.click('#usbConnect')
+  await p.waitForFunction(()=>!!testUsb.connectLate)
+  await p.click('#cancelUsbCheck')
+  assert.match(await p.innerText('#usbMessage'),/cancel·lada/)
+  assert.ok(await p.isHidden('#usbConfirm'))
+  await p.evaluate(()=>testUsb.slow=false)
+  await p.click('#usbConnect')
+  await p.waitForSelector('#usbConfirm')
+  const prevReleases=await p.evaluate(()=>testUsb.releases)
+  await p.evaluate(()=>testUsb.connectLate())
+  await p.waitForFunction(n=>testUsb.releases>n,prevReleases)
+  assert.ok(await p.isVisible('#usbConfirm'))
+  assert.ok(await p.isDisabled('#usbInstall'))
+  assert.equal(await p.evaluate(()=>testUsb.calls),4)
 
   // Reload without injecting the test controller and follow the real buttons.
   await p.reload()
   await p.click('#cableMenu')
+  await p.click('#connectCable')
+  await p.waitForSelector('#dapChoice[open]')
+  assert.equal(await p.evaluate(()=>window.serialTried),true)
+  assert.equal(await p.evaluate(()=>window.webUsbPickerFilters),undefined)
+  await p.click('#altCable')
+  await p.waitForSelector('#cableStatus[data-error=true]')
+  assert.deepEqual(await p.evaluate(()=>window.webUsbPickerFilters),[{vendorId:0x0d28,productId:0x0204}])
+  assert.ok(await p.isHidden('#usbConfirm'))
   await p.click('#flashProgram')
-  assert.match(await p.innerText('#usbTitle'),/Grava el programa i el receptor v4\.2/)
+  assert.match(await p.innerText('#usbTitle'),/Grava el programa i el receptor v4\.3/)
   await p.click('#manual summary')
   const file=p.waitForEvent('download')
   await p.click('#hex')
@@ -160,7 +214,7 @@ try{
   await p.click('#closeUsb')
   await p.click('#openRobot')
   await p.click('#openUsb')
-  assert.match(await p.innerText('#usbTitle'),/^Receptor BlaiBot v4\.2$/)
+  assert.match(await p.innerText('#usbTitle'),/^Receptor BlaiBot v4\.3$/)
   assert.equal(await p.textContent('#hex'),'Descarrega BlaiBot.hex')
   assert.deepEqual(errors,[])
   console.log('WebUSB simulat, cancel·lació, rebuig de V1, desconnexió, confirmació, blocs i còpia manual OK')

@@ -80,6 +80,9 @@ jobs:
           curl -fsS "$url/BlaiBot-cor.hex" -o "$RUNNER_TEMP/BlaiBot-cor.hex"
           test "$(wc -c < "$RUNNER_TEMP/BlaiBot-cor.hex")" = "$(wc -c < web/BlaiBot.hex)"
           if cmp -s web/BlaiBot.hex "$RUNNER_TEMP/BlaiBot-cor.hex"; then exit 1; fi
+          curl -fsS "$url/BlaiBot-placa.hex" -o "$RUNNER_TEMP/BlaiBot-placa.hex"
+          test "$(wc -c < "$RUNNER_TEMP/BlaiBot-placa.hex")" = "$(wc -c < web/BlaiBot.hex)"
+          if cmp -s "$RUNNER_TEMP/BlaiBot-cor.hex" "$RUNNER_TEMP/BlaiBot-placa.hex"; then exit 1; fi
           curl -fsS "$url/BlaiBot.html" -o "$RUNNER_TEMP/BlaiBot.html"
           grep -q '<title>BlaiBot' "$RUNNER_TEMP/BlaiBot.html"
           grep -q 'id="voice-welcome"' "$RUNNER_TEMP/BlaiBot.html"

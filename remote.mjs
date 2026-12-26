@@ -243,6 +243,11 @@ export function setupRemote(openRobot){
     if(visible&&document.hidden){stop();mode(false)}
   })
   window.addEventListener('boardchange',()=>{
+    if(dialog.open&&!connecting&&!board.connected){
+      dialog.close()
+      mode(false)
+      message('S’ha perdut la connexió. Torna a triar «Robot real» per connectar la placa.')
+    }
     if(!visible||!real||board.connected)return
     stop()
     mode(false)
@@ -288,7 +293,9 @@ export function setupRemote(openRobot){
       return
     }
     silence()
-    text('armError','')
+    const solo=board.link?.info?.robot===0
+    text('armError',solo?'La micro:bit funciona, però el Cutebot no ha respost. Apaga el robot, revisa el muntatge i torna a connectar.':'')
+    $('armConfirm').disabled=solo
     $('armHelp').hidden=true
     $('armUsb').hidden=board.connected||!cableAvailable()
     $('armConfirm').querySelector('.icon').style.display=board.wired?'none':''
@@ -296,7 +303,7 @@ export function setupRemote(openRobot){
     dialog.showModal()
   }
   $('armConfirm').onclick=async()=>{
-    if(connecting||!dialog.open)return
+    if(connecting||!dialog.open||board.link?.info?.robot===0)return
     const request=new AbortController()
     waiting(request)
     const run=sequence

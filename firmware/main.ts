@@ -6,10 +6,31 @@ function sendI2C(data: number[]) {
     if (pins.i2cWriteBuffer(16, buf)!=0) busError=true
     control.waitMicros(1000)
 }
-sendI2C([153,21,1,0,0,0,136])
+// The chassis can power up a little later than the USB-powered micro:bit.
+// Retry only its read-only identification, never a movement.
+for (let probe=0; probe<3; probe++) {
+    busError=false
+    sendI2C([153,21,1,0,0,0,136])
+    if (!busError) break
+    if (probe<2) basic.pause(80)
+}
 let bootError = busError
-let legacy = pins.i2cReadNumber(16, NumberFormat.UInt8LE) == 1
+let legacy = !bootError && pins.i2cReadNumber(16, NumberFormat.UInt8LE) == 1
+busError = false
+function onBoard(op:string) {
+    return "EPVNWabcdefgqTUJ".indexOf(op)>=0
+}
+function boardOnly(code:string) {
+    for (let i=0; i<code.length; i+=3) {
+        if (!onBoard(code.charAt(i))) return false
+    }
+    return true
+}
 function wheels(l: number, r: number) {
+    if (bootError) {
+        if (l!=0 || r!=0) busError=true
+        return
+    }
     if (!legacy) {
         sendI2C([255,249,16,4,2,Math.abs(l),Math.abs(r),(l<0?1:0)+(r<0?2:0)])
     } else if (l == 0 && r == 0) {
@@ -376,8 +397,10 @@ serial.onDataReceived("\n",function () {
 // USB and Bluetooth use the same validated interpreter. Only the transport
 // that opened a transfer or a live session can advance it or feed its timer.
 function commandLine(line:string, byUsb:boolean) {
-    if (byUsb && line.length==10 && line.substr(0,2)=="B?") {
-        serial.writeString("B42:"+line.substr(2,8)+"\n")
+    // Echo a fresh challenge and the result of the boot probe. Never move,
+    // change the stored program or refresh a live session's watchdog.
+    if (line.length==10 && line.substr(0,2)=="B?") {
+        reply("B43:"+line.substr(2,8)+":"+(bootError ? "0" : legacy ? "1" : "2")+"\n",byUsb)
         return
     }
     // A physical cable can request a stop even during a button-A run.
@@ -390,7 +413,7 @@ function commandLine(line:string, byUsb:boolean) {
             music.stopAllSounds()
         }
         discardTransfer()
-        serial.writeString((busError ? "I2C:" : "HALTED:")+line.substr(5,8)+"\n")
+        serial.writeString((busError ? "I2C:" : bootError ? "LOCAL:" : "HALTED:")+line.substr(5,8)+"\n")
         return
     }
     if ((live && byUsb!=liveUsb) || (receiving && byUsb!=receivingUsb)) {
@@ -404,7 +427,6 @@ function commandLine(line:string, byUsb:boolean) {
     let interactive=line=="LIVE4P" || line=="LIVE4PC"
     if (line=="LIVE4" || line=="LIVE4C" || interactive) {
         if (running || receiving) reply("BUSY\n",byUsb)
-        else if (bootError) reply("I2C\n",byUsb)
         else if ((line=="LIVE4C" || line=="LIVE4PC") && !compassReady) reply("COMPASS\n",byUsb)
         else {
             liveUsb=byUsb
@@ -432,7 +454,7 @@ function commandLine(line:string, byUsb:boolean) {
             lastBeat=started
             heldAt=started
             live=true
-            liveReply(pausable ? "READY4P\n" : "READY4\n")
+            liveReply((pausable ? "READY4P" : "READY4")+(bootError ? "M\n" : "\n"))
         }
         return
     }
@@ -455,6 +477,11 @@ function commandLine(line:string, byUsb:boolean) {
             incoming += line.substr(1,line.length-1)
             ok = true
         } else if (receiving && line == "END"+incoming.length && valid(incoming)) {
+            if (bootError && !boardOnly(incoming)) {
+                discardTransfer()
+                reply("ROBOT\n",byUsb)
+                return
+            }
             program = incoming
             discardTransfer()
             ok = true
@@ -476,14 +503,7 @@ input.onButtonPressed(Button.B,function () {
 })
 input.onButtonPressed(Button.A,function () {
     if (receiving || running || !program.length) return
-    if (bootError) {
-        // A single display block also works on the bare micro:bit for the
-        // first cable test. Keep all robot commands locked on a bus fault.
-        if (program.length==3 && program.charAt(0)=="E") {
-            picture(parseInt(program.substr(1,2)))
-            return
-        }
-        wheels(0,0)
+    if (bootError && !boardOnly(program)) {
         picture(4)
         return
     }
@@ -586,6 +606,10 @@ function liveCommand(line:string) {
     if (pos<=lastIndex || pos>=99 || "ITJU".indexOf(op)>=0 ||
         !valid(sensor ? cmd+"T01S00" : cmd) || (op=="g" && !compassReady)) {
         finishLive("ERR")
+        return
+    }
+    if (bootError && !onBoard(op)) {
+        finishLive("ROBOT")
         return
     }
     lastIndex=pos

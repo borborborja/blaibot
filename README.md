@@ -4,15 +4,23 @@ Aprèn a programar en català amb un robot de blocs. **Pots fer deu tutorials am
 
 **[Obre BlaiBot](https://borborborja.github.io/blaibot/)** · **[Obre el comandament](https://borborborja.github.io/blaibot/#comandament)** · [Descarrega BlaiBot.html](https://github.com/borborborja/blaibot/releases/latest/download/BlaiBot.html) · [iPad i Bluetooth](docs/ipad.md) · [Aprendre en família](docs/aprendre.md) · [Guia del robot](docs/taller.md) · [Mode en directe](docs/directe.md) · [Docker](#docker)
 
+## Tens la micro:bit a mà?
+
+**[Toca el logo](https://borborborja.github.io/blaibot/#placa)** és una prova amb veu per a la micro:bit V2 sola. Funciona també al simulador. Prem **A** a la placa de la pantalla. Això posa en marxa sis voltes. Canvia el toc del logo daurat i mira quina branca del «si» s’il·lumina. Quan surt el cor?
+
+![Toca el logo al simulador, amb els blocs i la lectura de la segona volta](docs/placa.png)
+
+**Al Chromebook**, si la vinculació es queda a les barres, pots fer la mateixa prova per USB. [Descarrega BlaiBot-placa.hex](https://borborborja.github.io/blaibot/BlaiBot-placa.hex), copia’l a **MICROBIT** i espera que deixi de parpellejar. **Substitueix el programa anterior** i inclou el receptor v4.3. Prem **A** a la placa real i toca el logo daurat. Cada segon, la pantalla mostra un cor si el toques o un somriure si el deixes anar. **B** atura el programa.
+
 ## Passa i atura programes per USB
 
 **[Prova el cable amb un cor](https://borborborja.github.io/blaibot/#usb)** · [Descarrega BlaiBot-cor.hex](https://borborborja.github.io/blaibot/BlaiBot-cor.hex) · [Guia del Chromebook i l’USB](docs/usb.md)
 
 1. Amb un adult, apaga el robot i connecta la **micro:bit V2** separada del robot per USB. Pots començar amb el cor o obrir un projecte i prémer **USB**.
-2. Tria **Grava per USB** o bé **Descarrega el .hex** i copia el fitxer a **MICROBIT**. Totes dues opcions substitueixen el programa anterior i instal·len el receptor v4.2 amb els blocs. Espera que acabi de parpellejar. **A** inicia el programa i **B** l’atura.
+2. Tria **Grava per USB** o bé **Descarrega el .hex** i copia el fitxer a **MICROBIT**. Totes dues opcions substitueixen el programa anterior i instal·len el receptor v4.3 amb els blocs. Amb WebUSB, BlaiBot intenta confirmar també l’arrencada. Espera que acabi de parpellejar. **A** inicia el programa i **B** l’atura.
 3. Per provar canvis temporals, tria **USB → Connecta per USB → Envia per USB**. Pots prémer **Atura** amb el cable connectat, seguir els blocs en directe o obrir el comandament. Mantén les rodes a l’aire. Si no s’atura, prem **B** o apaga el robot.
 
-**Primera connexió Bluetooth o error UART?** Si la placa mostra barres, obre l’[assistent de vinculació](https://borborborja.github.io/blaibot/#vincula). Si ja està vinculada i no hi ha barres ni tic, [comprova la connexió](https://borborborja.github.io/blaibot/#connecta). Si l’intent es queda penjat, prem **Cancel·la** i torna-ho a provar. La [guia de Bluetooth](docs/connexio.md) explica els passos al Chromebook i a Android. Si només fas servir Bluetooth, pots conservar el receptor v4.1.
+**Primera connexió Bluetooth o error UART?** Amb les barres enceses, obre l’[assistent de vinculació](https://borborborja.github.io/blaibot/#vincula). Després de la lectura, BlaiBot espera que arrenqui el programa i comprova la mateixa placa. Si el patró no canvia, prem **Encara veig les barres**. Si ja està vinculada i no hi ha barres ni tic, [comprova la connexió](https://borborborja.github.io/blaibot/#connecta). Quan el canal estigui preparat, **Comprova el receptor** identifica la v4.3 i informa de la detecció del Cutebot. Consulta la [guia de Bluetooth](docs/connexio.md).
 
 ## Condueix amb el comandament
 
@@ -83,7 +91,7 @@ Per acompanyar un infant, abans de cada prova pregunteu «Què creus que passar�
 3. Si no hi ha WebUSB, usa **Descàrrega i còpia manual** i copia [BlaiBot.hex](https://github.com/borborborja/blaibot/releases/latest/download/BlaiBot.hex) a **MICROBIT**. Evita la unitat MAINTENANCE. Aquesta instal·lació actualitza l’aplicació receptora i conserva la [interfície USB DAPLink](https://tech.microbit.org/firmware/daplink-interface/).
 4. Espera que deixi de parpellejar. Torna a muntar la placa amb el robot apagat, vincula-la si cal i segueix la [guia de primera prova](docs/taller.md#primera-installació-i-prova-amb-el-robot).
 
-El receptor **v4.2** admet USB i Bluetooth. Instal·lar el receptor sol deixa la placa sense blocs. Per instal·lar-los junts, fes servir **USB → Grava per USB**. El receptor v4.1 ja admet pauses i execució bloc a bloc per Bluetooth. El receptor v4.0 permet executar el programa tot seguit. Si les funcions de dispositiu no estan disponibles en un fitxer local, obre el taller des de localhost o HTTPS. El suport USB i Bluetooth és independent.
+El receptor **v4.3** permet utilitzar la micro:bit sola o amb Cutebot Pro. Instal·lar el receptor sol deixa la placa sense blocs. Per instal·lar-los junts, fes servir **USB → Grava per USB**. La web encara admet el control per cable amb la v4.2 i l’execució bloc a bloc per Bluetooth amb la v4.1. La v4.0 permet executar el programa tot seguit. Si les funcions de dispositiu no estan disponibles en un fitxer local, obre el taller des de localhost o HTTPS.
 
 ### En directe, al ritme de l’infant
 
@@ -153,6 +161,6 @@ També pots indicar un executable Chromium local amb la variable `CHROME`. Les p
 
 Per recompilar el receptor, executa `sh firmware/build.sh`. El procés comprova les sumes de cada registre Intel HEX. Si canvies el firmware, revisa el binari, actualitza la mida i el SHA-256 de [receiver.mjs](receiver.mjs) i torna a executar les proves. La web rebutja una imatge que no coincideixi amb aquests valors.
 
-**Estat de la v4.4.0.** El receptor v4.2 incorpora el control per cable. Les proves de l’USB comproven la imatge Intel HEX, la gravació amb confirmació, la transferència i l’aturada amb ports simulats. Les proves inclouen el comandament tàctil i amb teclat, les còpies entre navegadors, l’enviament directe, la pausa, les aturades i les dues famílies de protocol I²C amb dispositius simulats. També cobreixen els deu tutorials, els deu projectes i la veu amb i sense connexió. GitHub Actions prova l’arrencada de la imatge en AMD64 i verifica el manifest ARM64. [La prova de vinculació](pairing.check.mjs) fa servir Web Bluetooth amb un adaptador emulat a Chromium. Les proves físiques amb el Chromebook, l’iPad, Bluefy i el robot queden pendents. Vegeu la [llista de comprovació](docs/directe.md#primera-prova-física).
+**Estat de la v4.5.0.** El receptor v4.3 admet programes amb els sensors, els LED i el so de la micro:bit sense el Cutebot. La prova «Toca el logo» compara el fitxer descarregable amb els blocs compilats al taller. Les proves de l’USB comproven la imatge Intel HEX, la gravació amb confirmació, la transferència i l’aturada amb ports simulats. Les proves inclouen el comandament tàctil i amb teclat, les còpies entre navegadors, l’enviament directe, la pausa, les aturades i les dues famílies de protocol I²C amb dispositius simulats. També cobreixen els deu tutorials, els deu projectes i la veu amb i sense connexió. GitHub Actions prova l’arrencada de la imatge en AMD64 i verifica el manifest ARM64. [La prova de vinculació](pairing.check.mjs) fa servir Web Bluetooth amb un adaptador emulat a Chromium. Les proves físiques amb el Chromebook, l’iPad, Bluefy i el robot queden pendents. Vegeu la [llista de comprovació](docs/directe.md#primera-prova-física).
 
 Projecte independent. [Fonts i atribucions](docs/taller.md#fonts-i-atribució) · [Llicències de tercers](web/NOTICE.txt).

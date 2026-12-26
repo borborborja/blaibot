@@ -24,12 +24,21 @@ export function chooseBoard(bluetooth,pairing=false){
   const prefix={namePrefix:'BBC micro:bit'}
   return bluetooth.requestDevice(pairing
     ?{filters:[prefix],optionalServices:[service,events]}
-    :{filters:[prefix,{services:[service]}],optionalServices:[service]})
+    :{filters:[prefix,{services:[service]}],optionalServices:[service,events]})
+}
+// CODAL uses the same base-five digits for the advertised friendly name
+// and the five columns on the LED matrix. Never infer a pattern from a
+// generic or unrecognised name.
+export function barHeights(name=''){
+  const letters=/^BBC micro:bit \[([a-z]{5})\]$/i.exec(name)?.[1]
+  if(!letters)return null
+  const heights=[...letters.toLowerCase()].map((c,i)=>(i%2?'uoiea':'zvgpt').indexOf(c)+1)
+  return heights.every(Boolean)?heights:null
 }
 const issues={
   link:'No s’ha pogut obrir la connexió. Tanca les altres connexions i comprova la vinculació.',
   timeout:'La placa no ha respost a temps. Hem tancat l’intent. Pots tornar-ho a provar.',
-  service:'El canal UART encara no està disponible. Si veus les barres, ves al pas 1 per vincular la placa.',
+  service:'El canal UART encara no està disponible. Sense barres, comprova que tens el receptor BlaiBot.',
   channels:'El servei UART és visible, però falta un canal per enviar o rebre. Torna a connectar.',
   notify:'La placa té UART, però el navegador no pot rebre respostes. Revisa la vinculació i els permisos.',
   pairing:'No s’ha pogut comprovar la vinculació. Si veus el tic, espera que desaparegui i prova «Connecta».',
@@ -112,13 +121,16 @@ async function uartChannels(uart,check){
     throw issue('channels')
   return {rx,tx}
 }
-export async function connectUart(gatt,check=()=>{}){
+export async function connectUart(gatt,check=()=>{},knownUart){
   let stage='link'
   try{
-    const server=await gatt.connect()
-    check()
-    stage='service'
-    const uart=await discover(server,check)
+    let uart=knownUart
+    if(!uart){
+      const server=await gatt.connect()
+      check()
+      stage='service'
+      uart=await discover(server,check)
+    }
     check()
     stage='channels'
     const {rx,tx}=await uartChannels(uart,check)
@@ -176,9 +188,9 @@ export class BoardLink{
   get name(){return this.link?.name||'BBC micro:bit'}
   // Pairing is a separate, user-initiated read. Never treat a successful
   // read as proof that the UART receiver is running.
-  async pair(onChoose,onResponse,signal){
+  async pair(onChoose,onResponse,signal,selected){
     if(this.connected)throw Error('La placa ja està connectada.')
-    return this.open({pairing:true,onChoose,onResponse,signal})
+    return this.open({pairing:true,onChoose,onResponse,signal,selected})
   }
   async connect(options={}){
     if(this.connected){
@@ -239,25 +251,32 @@ export class BoardLink{
       timer=setTimeout(()=>job.cancel(issue('timeout')),pairing?25000:12000)
       onChoose(device)
       check()
+      let available
       if(pairing){
         try{
           const server=await device.gatt.connect()
           check()
-          const eventService=await findService(server,events,check)
+          // A previously paired board might already be running its program.
+          // Keep this connection if UART is there, without another picker.
+          available=await findService(server,service,check)
           check()
-          if(!eventService)throw issue('pairing')
-          const value=await eventService.getCharacteristic(eventValue)
-          check()
-          if(value.uuid&&!sameId(value,eventValue))throw issue('pairing')
-          await value.readValue()
-          check()
-          clearTimeout(timer)
-          onResponse()
-          await waitForBond(device,controller.signal)
-          return device
+          if(!available){
+            const eventService=await findService(server,events,check)
+            check()
+            if(!eventService)throw issue('pairing')
+            const value=await eventService.getCharacteristic(eventValue)
+            check()
+            if(value.uuid&&!sameId(value,eventValue))throw issue('pairing')
+            await value.readValue()
+            check()
+            clearTimeout(timer)
+            onResponse()
+            await waitForBond(device,controller.signal)
+            return {pairSelection:device}
+          }
         }catch(e){throw issue('pairing',e)}
       }
-      const {rx,tx}=await connectUart(device.gatt,check)
+      const {rx,tx}=await connectUart(device.gatt,check,available)
       check()
       try{await tx.startNotifications()}catch(e){throw issue('notify',e)}
       return {device,rx,tx}
@@ -265,13 +284,18 @@ export class BoardLink{
     try{
       const result=await Promise.race([start(),interrupted])
       check()
-      if(pairing)return result
+      if(result.pairSelection)return result.pairSelection
       const link=usb?result:bluetoothChannel(result.device,result.rx,result.tx)
       if(!link.connected){link.close();throw issue('link')}
       this.link=link
       link.listen(null,()=>{if(this.link===link)this.disconnect(true)})
       this.changed('connected')
       return link
+    }catch(error){
+      // Send and live mode can enter the connection guide after a failure.
+      // Let the guide reuse the user's choice. Never store it on disk.
+      if(error?.stage&&job.device)error.selection=job.device
+      throw error
     }finally{
       clearTimeout(timer)
       signal?.removeEventListener('abort',cancel)

@@ -1,7 +1,7 @@
 // The same approved, complete image is used for WebUSB and manual installation.
 export const receiver = {
-  board:'V2', version:'v4.2', bytes:1007169,
-  sha256:'42e11a5eb7639cf31a12bbf5f3698fdf0bfc97e2adfcd327132ab2feaba016a6'
+  board:'V2', version:'v4.3', bytes:1008744,
+  sha256:'a6c9588aac18ea34aa17097446dd84983a9b1a886fd6ce7eabd22f0e2b8afbe2'
 }
 export async function verifyReceiver(bytes, subtle=globalThis.crypto?.subtle) {
   if(!subtle || bytes.length!==receiver.bytes) throw new Error('image')

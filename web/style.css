@@ -67,6 +67,9 @@ footer button{margin-left:8px}
 #copyNotice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:9px 14px;border-radius:16px;background:var(--mint);margin-bottom:10px;font-size:15px}
 #copyMessage{flex:1 1 310px}
 #copyNotice button{flex:none}
+#touchLogo[aria-pressed=true]{color:white;background:var(--green)}
+#touchLogo{font-size:14px;padding:8px 11px;min-height:38px}
+#startLogo{margin:6px 0}
 body.working .top{max-width:1470px;width:95%;min-height:68px}
 #lab{max-width:1470px;width:95%;margin:auto;display:flex;flex-direction:column;height:calc(100dvh - 69px);min-height:668px;padding-bottom:20px}
 .lab-title{display:flex;gap:14px;min-height:78px;align-items:center}
@@ -126,6 +129,28 @@ body.working .top{max-width:1470px;width:95%;min-height:68px}
 .display-mode #matrix{width:95px;height:95px;padding:9px;gap:4px}
 .display-mode .outputs{left:28%;top:50%;transform:translate(-50%,-50%)}
 .display-mode #car{left:17%}
+.boardDemo :is(#car,#route,.inputs,#simulate,#effect){display:none}
+.free #stage.boardDemo .track{height:200px;min-height:198px}
+#demoPad{position:relative;width:min(226px,93%);height:174px;border-radius:20px 20px 9px 9px;
+  background:radial-gradient(circle at 21px 19px,#172b3e 4px,#acbed0 4.5px 6px,transparent 6.5px),
+    radial-gradient(circle at right 21px top 19px,#172b3e 4px,#acbed0 4.5px 6px,transparent 6.5px),
+    linear-gradient(140deg,#2c3f56 0 17%,#1a283b 17% 83%,#2c3f56 83%);
+  box-shadow:0 4px 0 #111e30,0 6px 12px #16334838}
+#demoPad button{position:absolute;padding:0;border:0;min-height:44px;width:44px;height:44px}
+#demoPad button:focus-visible{outline:3px solid #53d9f2}
+#demoPad :is(#demoA,#demoB){top:63px;color:#fff;background:radial-gradient(circle,#21334a 44%,#101a2d 45% 51%,#a7bcca 52%);border-radius:8px;box-shadow:0 2px 0 #081321}
+#demoPad :is(#demoA,#demoB):hover{color:#ffd056}
+#demoA{left:13px}
+#demoB{right:13px}
+#touchPad{left:calc(50% - 22px);top:-3px;background:transparent;color:#ffd061}
+#touchPad[aria-pressed=true] svg,#touchPad:hover svg{color:#fff3a7;filter:drop-shadow(0 0 5px #ffe46e)}
+.contacts{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;border-radius:0 0 9px 9px;overflow:hidden;background:repeating-linear-gradient(90deg,#f9c355 0 4px,#28364c 4px 6px)}
+.contacts i{width:26px;height:24px;background:radial-gradient(circle,#14253a 5px,#ffe698 5.5px 7px,#f9c355 7.5px)}
+.boardDemo .outputs{z-index:1;pointer-events:none;left:50%;top:50%;transform:translate(-50%,-50%)}
+.boardDemo #matrix{width:90px;height:90px;gap:5px;padding:5px;background:#1a283b}
+.boardDemo #matrix i{background:#475264;border-radius:3px}
+.boardDemo #matrix .on{background:#ff565a;box-shadow:0 0 5px #ff575fb5}
+@media(max-width:760px){#stage.boardDemo{order:0}}
 .play{padding-top:12px}
 #status{font-size:14px;color:#3e586b;line-height:1.25;overflow-wrap:anywhere}
 #test{font-size:17px}#halt{color:#b72f44}
@@ -861,8 +886,21 @@ header:has(#stopCable:not([hidden])):not([inert]){position:sticky;top:0;z-index:
 #pairReady{background:#def6eb;overflow-wrap:anywhere}
 #pairReady h3{color:#006556}
 #pairReady h3 svg{margin-right:3px}
+#pairCountdown{display:flex;align-items:center;gap:12px;color:var(--green)}
+#pairClock{flex:1;min-width:0;accent-color:var(--green);height:13px}
+#pairSeconds{min-width:4ch;font-variant-numeric:tabular-nums}
+#pairWait .pairExample>div:last-child{grid-column:auto}
+#barName,#waitName,#systemPair,#readyBoard{overflow-wrap:anywhere}
+#barName,#waitName{display:block;min-width:0}
+#pairGuide .pairExample{grid-template-columns:auto minmax(0,1fr) auto}
+#pairWait .pairExample{grid-template-columns:auto minmax(0,1fr)}
+#pairGuide #pairUsb{margin-top:10px}
+#probeResult{font-size:15px;margin-top:8px;color:var(--sub)}
+#dapChoice{margin-top:10px;font-size:15px;color:var(--sub)}
+#dapChoice summary{padding:10px 0;color:var(--green)}
+#dapChoice button{margin:0 auto;width:100%}
 @media(max-width:520px){
-  .pairExample{grid-template-columns:auto 1fr;gap:10px}
+  #pairGuide .pairExample{grid-template-columns:auto minmax(0,1fr);gap:10px}
   .pairExample>div:last-child{grid-column:span 2}
   #pairGuide .primary,#pairGuide .outline,#pairGuide .quiet{display:flex;width:100%;margin-right:0}
   #pairGuide ol,#checkSteps>p{font-size:15px}

@@ -3,7 +3,11 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
-import {BoardLink,service,connectUart,writeUart} from './ble.mjs'
+import {barHeights,BoardLink,service,connectUart,writeUart} from './ble.mjs'
+
+assert.deepEqual(barHeights('BBC micro:bit [zupit]'),[1,1,4,3,5])
+assert.deepEqual(barHeights('BBC micro:bit [TAZOV]'),[5,5,1,2,2])
+for(const name of ['BBC micro:bit','BBC micro:bit [blait]','[zupit]','BBC micro:bit [zupit]x'])assert.equal(barHeights(name),null)
 
 const eventService='e95d93af-251d-470a-a062-fa1922dfa9a8'
 const eventValue='e95d9775-251d-470a-a062-fa1922dfa9a8'
@@ -48,6 +52,7 @@ const gatt={
   connect(){this.connected=true;return this},
   disconnect(){this.connected=false;closed++},
   getPrimaryService(id){
+    if(id===service)return missing()
     assert.equal(id,eventService)
     return {getCharacteristic(key){
       assert.equal(key,eventValue)
@@ -172,6 +177,91 @@ async function retryOnPhone(browser,url,errors){
   }finally{await phone.close()}
 }
 
+// Drive reboot timing and stale service tables without waiting on real hardware.
+async function afterPair(browser,url,errors){
+  const p=await browser.newPage({viewport:{width:360,height:740},isMobile:true,hasTouch:true})
+  p.on('pageerror',e=>errors.push(e.message))
+  p.setDefaultTimeout(4800)
+  await p.clock.install()
+  await p.addInitScript(({service,eventService,eventValue})=>{
+    const state=window.steps={choices:0,opens:0,reads:0,subs:0,writes:[],normalAt:3}
+    const tx=Object.assign(new EventTarget(),{properties:{indicate:true},startNotifications(){state.subs++}})
+    const rx={properties:{write:true},writeValueWithResponse(bytes){
+      const line=new TextDecoder().decode(bytes)
+      state.writes.push(line)
+      if(!/^B\?[0-9a-f]{8}\n$/.test(line))throw Error('unexpected command')
+      for(const value of ['B43:12345678:0\nB4','3:'+line.slice(2,10)+':2\n']){
+        tx.value=new TextEncoder().encode(value)
+        tx.dispatchEvent(new Event('characteristicvaluechanged'))
+      }
+    }}
+    const device=Object.assign(new EventTarget(),{name:'BBC micro:bit [zupit]'})
+    device.gatt={
+      connected:false,
+      connect(){this.connected=true;state.opens++;return this},
+      getPrimaryService(id){
+        if(id===service&&state.opens>=state.normalAt)return {uuid:id,getCharacteristics:()=>[rx,tx]}
+        if(id===eventService)return {uuid:id,getCharacteristic:uuid=>({
+          uuid,readValue(){if(uuid!==eventValue)throw Error('event');state.reads++}
+        })}
+        throw new DOMException('missing','NotFoundError')
+      },
+      disconnect(){this.connected=false;device.dispatchEvent(new Event('gattserverdisconnected'))}
+    }
+    Object.defineProperty(navigator,'bluetooth',{value:{requestDevice:async()=>{state.choices++;return device}}})
+  },{service,eventService,eventValue})
+  const state=()=>p.evaluate(()=>window.steps)
+  const start=async()=>{
+    await p.goto(url+'#vincula')
+    await p.click('#pairBoard')
+    await p.waitForFunction(()=>window.steps.reads===1)
+    await p.clock.fastForward(4800)
+    await p.waitForSelector('#pairWait')
+    assert.deepEqual(await p.locator('#waitPattern i.on').evaluateAll(nodes=>[0,1,2,3,4].map(
+      i=>nodes.filter(n=>[...n.parentElement.children].indexOf(n)%5===i).length)),[1,1,4,3,5])
+  }
+  try{
+    await start()
+    await p.clock.fastForward(9500)
+    assert.equal((await state()).opens,1)
+    await p.clock.fastForward(5500)
+    await p.waitForFunction(()=>window.steps.opens===2)
+    await p.clock.fastForward(400)
+    await p.waitForFunction(()=>document.querySelector('#pairStatus').textContent.includes('arrencant'))
+    await p.clock.fastForward(1500)
+    await p.waitForSelector('#pairReady')
+    assert.deepEqual(await state(),{choices:1,opens:3,subs:1,reads:1,writes:[],normalAt:3})
+    await p.click('#pairProbe')
+    await p.waitForFunction(()=>document.querySelector('#readyDetail').textContent.includes('Cutebot Pro V2'))
+    assert.equal((await state()).writes.length,1)
+    await p.click('#pairDone')
+    await p.waitForSelector('#padSpeed')
+    await p.click('#connectRobot')
+    assert.match(await p.innerText('#probeResult'),/v4\.3.*Cutebot Pro V2/)
+    for(const action of ['#pairGuide .close','#pairUsb','#stillBars']){
+      await p.reload()
+      await start()
+      await p.click(action)
+      if(action==='#pairUsb')await p.waitForSelector('#cable')
+      await p.clock.fastForward(30000)
+      assert.deepEqual(await state(),{choices:1,opens:1,reads:1,subs:0,writes:[],normalAt:3})
+    }
+    await p.reload()
+    await start()
+    await p.evaluate(()=>window.steps.normalAt=2)
+    await p.click('#checkEarly')
+    await p.waitForSelector('#pairReady')
+    await p.clock.fastForward(22000)
+    assert.deepEqual(await state(),{choices:1,opens:2,reads:1,subs:1,writes:[],normalAt:2})
+    await p.reload()
+    await p.evaluate(()=>window.steps.normalAt=1)
+    await p.click('#pairBoard')
+    await p.waitForSelector('#pairReady')
+    assert.deepEqual(await state(),{choices:1,opens:1,reads:0,subs:1,writes:[],normalAt:1})
+    console.log('Reinici després de vincular, patró, comprovació de la mateixa placa, cancel·lació i receptor OK')
+  }finally{await p.close()}
+}
+
 const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--enable-features=WebBluetooth']})
 const address='00:00:00:01:02:03',name='BBC micro:bit [blait]'
 const url=process.env.URL||pathToFileURL('dist/BlaiBot.html').href
@@ -220,11 +310,16 @@ try{
   await p.waitForFunction(()=>document.querySelector('#pairStatus').textContent.includes('ha respost'))
   assert.ok(await p.isVisible('#pairCancel'))
   assert.ok(!await p.isVisible('#checkBoard'))
-  await p.waitForSelector('#checkBoard:enabled')
+  await p.waitForSelector('#checkEarly:enabled')
   assert.match(await p.innerText('#pairStatus'),/ha respost/)
+  assert.ok(!await p.isVisible('#checkBoard'))
+  await p.click('#stillBars')
+  assert.ok(await p.isVisible('#systemDone'))
+  assert.match(await p.innerText('#systemPair'),/Chromebook/)
+  await p.click('#systemDone')
   assert.deepEqual(operations,[['read',event.characteristicId]])
   assert.equal(await p.innerText('#connectRobot'),'Connecta')
-  assert.equal(prompts.size,2)
+  assert.equal(prompts.size,1)
   await p.click('#checkVoice .speak')
   await p.waitForFunction(()=>document.querySelector('#narrator')?.currentTime>0)
   for(const [w,h] of [[320,568],[375,812],[768,1024],[1366,768]]){
@@ -244,7 +339,7 @@ try{
   await p.click('#checkBoard')
   await p.waitForSelector('#pairReady')
   assert.deepEqual(operations,[['read',event.characteristicId],['subscribe-to-notifications',tx.characteristicId]])
-  assert.equal(prompts.size,2)
+  assert.equal(prompts.size,1)
   assert.equal(await p.innerText('#connectRobot'),'Connectat')
   await p.click('#pairDone')
   await p.waitForSelector('#padSpeed')
@@ -266,6 +361,7 @@ try{
   await p.waitForSelector('#delivery[data-state=error]')
   await p.click('#deliveryHelp')
   assert.match(await p.innerText('#pairStatus'),/U1/)
+  assert.equal(await p.innerText('#chosenBoard'),name)
   await p.click('#pairGuide .close')
   await p.click('#liveStart')
   await p.check('#readyLive')
@@ -273,8 +369,10 @@ try{
   await p.waitForSelector('#liveHelp')
   await p.click('#liveHelp')
   assert.match(await p.innerText('#pairStatus'),/U1/)
+  assert.equal(await p.innerText('#chosenBoard'),name)
   assert.ok(!operations.some(([kind])=>kind==='write'))
   await retryOnPhone(browser,url,errors)
+  await afterPair(browser,url,errors)
   assert.deepEqual(errors,[])
   console.log('Chromium Web Bluetooth · vinculació, UART, canals, indicacions, comandament, enviament i directe sense ordres OK')
 }finally{await browser.close()}

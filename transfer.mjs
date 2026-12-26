@@ -44,6 +44,12 @@ function pack(level,rows){
   return token
 }
 export const heartTest=pack(0,[['face',1]])
+export const logoTest=pack(1,[['control_repeat',6,[
+  ['control_if_else',['touch',1],[['face',1]],[['face',2]]],
+  ['control_wait',1]
+]]])
+// The downloadable image is checked against the blocks compiled by the editor.
+export const logoCode='q01T02E01J01E02W10'.repeat(6)
 export function encodeBlocks(workspace,level){
   // Invalid and disconnected stacks should be fixed in the original editor.
   compile(workspace)
@@ -57,9 +63,10 @@ export function decodeBlocks(raw){
   let source=raw.trim()
   if(/^https:\/\//i.test(source)){
     try{source=new URL(source).hash}catch{fail()}
-    if(source!=='#cor'&&!source.startsWith(routePrefix))fail()
+    if(source!=='#cor'&&source!=='#placa'&&!source.startsWith(routePrefix))fail()
   }
   if(source==='#cor')source=heartTest
+  if(source==='#placa')source=logoTest
   const token=source.startsWith(routePrefix)?source.slice(routePrefix.length):source
   if(!/^BB1-[A-Za-z0-9_-]+$/.test(token)||token.length>6000)fail()
   let data

@@ -151,11 +151,20 @@ export function compile(ws,source=[],parts=[]) {
   return code
 }
 
+// Mirror firmware/main.ts onBoard(). Check every branch, even one that
+// the current sensor value would skip. The board independently enforces it.
+export const needsRobot=code=>/[^EPVNWabcdefgqTUJ0-9]/.test(code)
+export const missingRobot='Aquest programa necessita el Cutebot. Apaga el robot, revisa el muntatge i torna a connectar. Per provar la micro:bit sola, fes servir la pantalla, els sensors de la placa o el so.'
+
 export async function upload(code,bluetooth,progress=()=>{}) {
   const session=linkFor(bluetooth)
   const link=await session.connect({onChoose:()=>progress('connecting')})
   let complete=false,refused=false
   try {
+    if(link.info?.robot===0&&needsRobot(code)){
+      refused=true
+      throw Error(missingRobot)
+    }
     const lines=['BEGIN3',...code.match(/.{1,15}/g).map(s=>'+'+s),'END'+code.length]
     let sentLines=0
     progress('uploading',0,lines.length)
@@ -172,13 +181,18 @@ export async function upload(code,bluetooth,progress=()=>{}) {
             if(data.length>32){reject(Error('Resposta massa llarga de la placa.'));return}
             if(!data.includes('\n'))return
             if(data!==line+'\n'){
+              if(line.startsWith('END')&&data==='ROBOT\n'){
+                refused=true
+                reject(Error(missingRobot))
+                return
+              }
               // No transfer was opened. Keep the cable available to stop A.
               if(line==='BEGIN3'&&link.kind==='usb'&&data==='BUSY\n'){
                 refused=true
                 reject(Error('El robot està en marxa. Prem Atura o B abans de tornar a enviar.'))
                 return
               }
-              const reason=data==='BUSY\n'?'El robot està en marxa. Prem B i torna-ho a provar.':line==='BEGIN3'?'Receptor antic o incompatible. Instal·la el receptor v4.2 per USB.':'El robot no ha confirmat el programa. Torna-ho a provar.'
+              const reason=data==='BUSY\n'?'El robot està en marxa. Prem B i torna-ho a provar.':line==='BEGIN3'?'Receptor antic o incompatible. Instal·la el receptor v4.3 per USB.':'El robot no ha confirmat el programa. Torna-ho a provar.'
               reject(Error(reason))
               return
             }
