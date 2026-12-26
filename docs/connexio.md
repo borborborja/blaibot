@@ -2,7 +2,7 @@
 
 [Obre l’assistent de connexió](https://borborborja.github.io/blaibot/#vincula) · [El meu robot](taller.md#primera-installació-i-prova-amb-el-robot) · [iPad](ipad.md)
 
-Si el Chromebook continua mostrant les barres, pots treballar directament [per USB](https://borborborja.github.io/blaibot/#usb). La [guia del cable](usb.md) inclou una prova amb la micro:bit V2 sola i el receptor v4.3.
+Si el Chromebook continua mostrant les barres, pots treballar directament [per USB](https://borborborja.github.io/blaibot/#usb). La [guia del cable](usb.md) inclou una prova amb la micro:bit V2 sola i el receptor v4.4. Aquesta versió és necessària per fer servir **per sempre**, superar 99 ordres o superar 29 segons d’esperes i notes.
 
 Per Bluetooth, si ja has copiat **BlaiBot.hex v4.1** a la micro:bit V2, pots conservar-lo. La vinculació Bluetooth permet que el dispositiu i la placa es reconeguin. Després, en mode normal, el receptor obre el canal UART per intercanviar ordres i respostes. La placa pot aparèixer a la llista mentre encara està fent el primer pas.
 
@@ -38,7 +38,7 @@ Si la placa ja surt com a vinculada però ha deixat de funcionar després de can
 
 Prem **Cancel·la l’intent** a l’assistent o **Cancel·la la connexió** al comandament. També pots tancar la finestra amb la creu. Amb el selector de Chrome obert, cancel·la primer el selector. Al mode en directe, prem **Atura**. Espera un moment i torna-ho a provar quan ja no hi hagi barres.
 
-Si una pestanya antiga continua dient «Hi ha una connexió en curs», [obre la versió nova](https://borborborja.github.io/blaibot/?v=4.5.0#vincula). Després de triar la placa, cada intent té un límit de temps. Tancar l’assistent, passar al cable o canviar de pantalla cancel·la l’espera. No es repeteixen enviaments ni ordres de moviment.
+Si una pestanya antiga continua dient «Hi ha una connexió en curs», [obre la versió nova](https://borborborja.github.io/blaibot/?v=4.6.0#vincula). Després de triar la placa, cada intent té un límit de temps. Tancar l’assistent, passar al cable o canviar de pantalla cancel·la l’espera. No es repeteixen enviaments ni ordres de moviment.
 
 ### Què ha respost?
 
@@ -46,8 +46,8 @@ Amb **Connexió preparada**, prem **Comprova el receptor**. Aquesta consulta opc
 
 | Resultat | Com continua la prova |
 | --- | --- |
-| Receptor v4.3 i Cutebot detectat | Prova el comandament amb un adult, les rodes aixecades i l’interruptor a mà. La identificació informa de la resposta a l’arrencada. Comprova els motors físicament. |
-| Receptor v4.3 i Cutebot sense resposta | Amb la micro:bit sola és normal. Prova [Toca el logo](https://borborborja.github.io/blaibot/#placa). Si hi ha robot, apaga’l, revisa el muntatge i torna a engegar i connectar. |
+| Receptor v4.4 i Cutebot detectat | Prova el comandament amb un adult, les rodes aixecades i l’interruptor a mà. La identificació informa de la resposta a l’arrencada. Comprova els motors físicament. |
+| Receptor v4.4 i Cutebot sense resposta | Amb la micro:bit sola és normal. Prova [Toca el logo](https://borborborja.github.io/blaibot/#placa). Si hi ha robot, apaga’l, revisa el muntatge i torna a engegar i connectar. |
 | La placa no reconeix la prova | Alguns receptors antics admeten els blocs i desconeixen aquesta consulta. Actualitza per USB si vols el diagnòstic o fer programes sense el robot. |
 | El canal UART està obert però no hi ha resposta | Comprova que has triat la placa correcta i que té el receptor BlaiBot. Fes la [prova per cable](usb.md) per separar els problemes de Bluetooth i de firmware. |
 

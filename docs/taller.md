@@ -2,7 +2,32 @@
 
 [Torna a la portada](../README.md) · [Tutorials i activitats](aprendre.md) · [Execució en directe](directe.md) · [Comandament](comandament.md) · [iPad](ipad.md)
 
-A **Taller lliure**, prem **Guia** per fer un recorregut de vuit passos. Cada targeta assenyala una part de la pantalla. Toca **Escolta** per sentir l’explicació o avança amb les fletxes. Pots tancar la guia amb Esc sense canviar els blocs.
+A **Taller lliure**, prem **Guia** per fer un recorregut de deu passos. Cada targeta assenyala una part de la pantalla. Toca **Escolta** per sentir l’explicació o avança amb les fletxes. Pots tancar la guia amb Esc sense canviar els blocs.
+
+## Fes lloc per als blocs
+
+Al [taller lliure](https://borborborja.github.io/blaibot/#taller) pots combinar tres controls.
+
+| Toca | Què canvia | Com ho recuperes |
+| --- | --- | --- |
+| **Simulador** | Amaga la pista i l’ajuda. Si hi ha una simulació, l’atura. El navegador recorda la tria al taller. | Toca **Simulador** una altra vegada. |
+| **Amplia** | Amaga la capçalera durant l’edició. Si la placa està connectada per USB, **Atura** queda a la barra. | Toca **Menú** o prem Esc. |
+| **Blocs** | Amaga la columna de peces. En una tauleta estreta, la paleta i el simulador comparteixen espai i s’alternen. | Toca **Blocs** de nou. |
+
+![Taller ampliat en horitzontal amb la paleta visible i el simulador amagat](tauleta.png)
+
+Pots girar la tauleta i conservar l’ampliació. El botó **Centra** torna a situar la pila a la vista. Si és molt llarga, mostra l’inici amb una mida llegible. Per mirar com treballa el robot, **En directe** obre el monitor i torna a la vista anterior quan el tanques.
+
+## Una volta o per sempre?
+
+1. Obre [Cor sense fi](https://borborborja.github.io/blaibot/#batec). Prem **A** al simulador. Un batec encén el cor mig segon i l’apaga mig segon.
+2. Prem **B** i canvia només la primera espera. Prediu com canviarà el batec. Prem **A** i compara la primera i la segona volta.
+3. Per fer el teu propi bucle, tria **Mitjà → Blocs → Control → per sempre**. Col·loca’l al final, fora dels altres blocs de control. Arrossega les ordres que vulguis repetir a dins. Els blocs que deixis abans del bucle es fan una vegada.
+4. Prova **Exemples → Un minut** si vols que el programa acabi tot sol. Dues imatges i dues esperes d’un segon repetides 30 vegades sumen 120 ordres i 60 segons d’esperes. Carregar un exemple substitueix els blocs del taller després de confirmar-ho.
+
+Toca el **comptador** al costat de **Guia**. El màxim és de 500 ordres i 120 segons d’esperes i notes. El recompte reserva les dues branques d’un «si» encara que en cada passada només se n’executi una. Els efectes i les melodies poden ocupar diverses ordres. «Per sempre» reserva una marca i una sola còpia del contingut. El temps compta els blocs inicials i una volta. El programa pot seguir fent voltes fins que l’aturis.
+
+**Amb motors**, posa **atura els motors** al final de la volta. El compilador comprova els dos camins dels condicionals i rebutja més de 29 segons seguits d’esperes i notes en moviment. Un gir o un canvi de velocitat no reinicia aquest comptador. La placa també comprova el temps real i talla l’execució autònoma si arriba als 30 segons de moviment continu. Per acabar el programa, prem **B** a la micro:bit, **Atura** amb l’USB connectat o **Atura el robot** en directe. El botó del simulador només atura la prova de la pantalla.
 
 ## Tria el nivell
 
@@ -11,7 +36,7 @@ El menú **Nivell** canvia els blocs disponibles i conserva la pila de treball. 
 | Nivell | Què hi trobaràs | Prova |
 | --- | --- | --- |
 | Principiant | Inici A, avançar, girar a cada costat, aturar, esperar, fars junts, pantalla i notes | Primer viatge, Llums i so |
-| Mitjà | Afegeix marxa enrere, corbes, repeticions, si, si / si no, línia, sonar, llum, micròfon, botó, logo, gestos, fars independents, efectes, volum i melodies | Pista de línia, Palmada, Obstacle |
+| Mitjà | Afegeix marxa enrere, corbes, repeticions, si, si / si no, línia, sonar, llum, micròfon, botó, logo, gestos, fars independents, efectes, volum i melodies | Cor sense fi, Un minut, Pista de línia, Palmada, Obstacle |
 | Avançat | Afegeix negació simple, patrons, gris, desviació, encoders, inclinació, acceleració, temperatura, brúixola, píxels i servos opcionals | Una volta |
 
 **Pista de línia** llegeix el canal 2 vuit vegades i corregeix la direcció cada 0,2 s. Canvia la casella 2 mentre simules. És un exercici per ajustar a la pista, sense seguiment garantit. **Una volta** posa a zero els comptadors i atura les rodes en detectar 360° a la roda esquerra o al final de nou comprovacions. Els graus són de roda, no del xassís. El simulador posa a zero els controls de gir quan rep aquesta ordre. Els valors posteriors s’han de moure manualment durant la prova.
@@ -22,7 +47,7 @@ El menú **Nivell** canvia els blocs disponibles i conserva la pila de treball. 
 
 ### Què funciona i què falta provar
 
-A totes les files amb receptor «Sí» hi ha blocs, compilació a instruccions i codi dins el HEX v4.3. «Simulat» vol dir que es pot provar al navegador o amb els dobles de prova de check.mjs. **El receptor v4.3 encara s’ha de provar en maquinari físic**. No es pressuposa una resposta concreta dels motors, la ràdio o els sensors. Les lectures de la pista són simulades. En directe, el navegador mostra les dades que envia la placa.
+A totes les files amb receptor «Sí» hi ha blocs, compilació a instruccions i codi dins el HEX v4.4. «Simulat» vol dir que es pot provar al navegador o amb els dobles de prova de check.mjs. **El receptor v4.4 encara s’ha de provar en maquinari físic**. No es pressuposa una resposta concreta dels motors, la ràdio o els sensors. Les lectures de la pista són simulades. En directe, el navegador mostra les dades que envia la placa.
 
 | Maquinari o funció | Receptor | Simulació o límit |
 | --- | --- | --- |
@@ -44,7 +69,7 @@ A totes les files amb receptor «Sí» hi ha blocs, compilació a instruccions i
 | micro:bit V2, altaveu | Sí, notes de do a do, volum i dos senyals musicals curts propis | Web Audio i nom de la nota |
 | micro:bit V2, pantalla 5×5 | Sí, esborrar, icones i punts acumulatius | Matriu de 25 indicadors |
 | micro:bit V2, USB | Sí, gravació dels blocs, enviament temporal, directe i aturada | [Web Serial i WebUSB simulats](usb.md) i verificació del HEX |
-| micro:bit V2 sola | Sí, amb el receptor v4.3. LED, altaveu, sensors integrats i control de flux | [Toca el logo](https://borborborja.github.io/blaibot/#placa) mostra la pantalla i els botons A i B. La prova també funciona en directe i amb A. |
+| micro:bit V2 sola | Sí, amb el receptor v4.4. LED, altaveu, sensors integrats i control de flux | [Toca el logo](https://borborborja.github.io/blaibot/#placa) mostra la pantalla i els botons A i B. La prova també funciona en directe i amb A. |
 | micro:bit V2, Bluetooth | Sí, programa complet per UART | GATT simulat, inclosos errors i versions antigues. Sense ràdio MakeCode simultània |
 | Ports S1–S4, servos **opcionals** | Sí, posicionals de 180° | Mostra port i angle. Sense moviment real verificat. No connectis servos continus |
 | Motor extern, tira LED addicional, mòduls I²C, càmera, altres pins i entrades tàctils externes | Pendents, accessoris no inclosos | Cal concretar el mòdul, alimentació i conflictes de pins. No hi ha accés genèric lliure als pins |
@@ -79,7 +104,7 @@ Toca un nombre per obrir el selector. Pots moure la barra o escriure i enganxar 
 | --- | --- | --- |
 | Velocitat | 1–60 % | 1 |
 | Espera | 0,1–9,9 s | 0,1 |
-| Repeticions | 1–10 | 1 |
+| Repeticions | 1–99 o «per sempre» | 1 |
 | Llindar del sonar | 2–99 cm | 1 |
 | So, llum, gris, volum | 1–99 % | 1 |
 | Temperatura del processador | 1–99 °C | 1 |
@@ -116,16 +141,18 @@ Per començar per cable, segueix la [guia USB](usb.md). Pots gravar el programa 
 
 ## Què es compila
 
-L’editor reutilitza [Scratch Blocks](https://github.com/scratchfoundation/scratch-blocks) 2.2.27, els blocs originals d’espera, repetició i condició, i blocs nous de robot. Una única pila amb inici A. Admet avançar, retrocedir i girar sobre l’eix (1–60 % enter), parar, esperar de 0,1 a 9,9 segons, repetir d’1 a 10 vegades i fer servir «si» o «si / si no» amb el sonar o els quatre sensors de línia. També permet corbes i fars RGB. Sense eco, la condició és falsa. Afegeix una espera després del moviment perquè tingui durada. Màxim de 99 ordres desplegades, 8 nivells de control i 29 segons d’esperes i notes. El receptor atura els motors al final i limita l’execució a aproximadament 30 segons de temps actiu. Les pauses confirmades del [mode en directe](directe.md) no consumeixen aquest temps. No admet projectes .sb3, escenari, personatges, variables, scripts paral·lels, bucles infinits o altres extensions.
+La mida és una decisió del protocol de BlaiBot. [program.mjs](../program.mjs) calcula l’ocupació i valida el flux del programa. Les distàncies de salt d’1 a 99 es codifiquen amb dos dígits. Per als salts més llargs, dues lletres majúscules representen la distància menys 100 en base 26, amb A igual a zero. Així, AA salta 100 ordres i AB en salta 101. Només els salts accepten lletres. Cada ordre continua ocupant tres bytes.
+
+L’editor reutilitza [Scratch Blocks](https://github.com/scratchfoundation/scratch-blocks) 2.2.27, els blocs originals d’espera, repetició i condició, i blocs nous de robot. Una única pila amb inici A. Admet avançar, retrocedir i girar sobre l’eix (1–60 % enter), parar, esperar de 0,1 a 9,9 segons, repetir d’1 a 99 vegades o per sempre i fer servir «si» o «si / si no» amb el sonar o els quatre sensors de línia. També permet corbes i fars RGB. Sense eco, la condició és falsa. Afegeix una espera després del moviment perquè tingui durada. Màxim de 500 ordres desplegades, 8 nivells de control i 120 segons d’esperes i notes. El receptor atura els motors al final de l’execució. Les pauses confirmades del [mode en directe](directe.md) no consumeixen aquest temps. No admet projectes .sb3, escenari, personatges, variables, scripts paral·lels o altres extensions.
 
 - [firmware/main.ts](../firmware/main.ts) es compila a HEX exclusiu per a micro:bit V2 (PXT_COMPILE_SWITCHES=csv-mbcodal) amb [PXT micro:bit](https://github.com/microsoft/pxt-microbit) 9.1.3. Per reconstruir amb Node 24, executa `sh firmware/build.sh` i torna a construir la web. El pas export.mjs verifica les sumes de comprovació i omet les metadades de projecte posteriors al final del HEX. Els fonts es lliuren per separat. El controlador segueix el [protocol ELECFREAKS 2.1.2](https://github.com/elecfreaks/pxt-cutebot-pro) amb detecció I²C de les revisions 1 i 2 i sonar P8/P12. Llicències a web/.
-- [core.mjs](../core.mjs) compila els blocs a instruccions ASCII de tres caràcters. F35W10S00 significa avançar al 35 %, esperar deu dècimes i aturar. Les repeticions s’expandeixen. I seguida de dos dígits salta aquell nombre d’instruccions si el sensor fix no detecta l’obstacle. D i C llegeixen el sonar i el canal respectivament i exigeixen una instrucció T de salt si el resultat és fals. J salta la branca alternativa. G i H són les corbes. M porta un dígit de selecció de far (0 tots, 1 esquerre, 2 dret) i una màscara RGB (1 vermell, 2 verd, 4 blau). Els límits compten les dues branques i les instruccions de salt.
-- En un enviament temporal per Bluetooth o USB el navegador envia BEGIN3, fragments amb prefix + de fins a 15 caràcters de programa i END seguit de la longitud. Les línies acaben amb LF. El receptor retorna cada línia pel mateix canal, ja sigui el [servei UART de MakeCode](https://makecode.microbit.org/reference/bluetooth/start-uart-service) o el [port sèrie USB](https://makecode.microbit.org/reference/serial/). El navegador comprova cada eco i manté la connexió després de l’última confirmació. El receptor només substitueix el programa en validar el final. L’execució comença amb A. Per alliberar la placa sense tancar el taller, prem **Connectat → Desconnecta**.
+- [core.mjs](../core.mjs) compila els blocs a instruccions ASCII de tres caràcters. F35W10S00 significa avançar al 35 %, esperar deu dècimes i aturar. Les repeticions finites es despleguen. La marca `Z00` inicia el tram final que es repetirà. L’ordre `I` seguida d’una distància salta aquell nombre d’instruccions si el sensor fix no detecta l’obstacle. D i C llegeixen el sonar i el canal respectivament i exigeixen una instrucció T de salt si el resultat és fals. J salta la branca alternativa. G i H són les corbes. M porta un dígit de selecció de far (0 tots, 1 esquerre, 2 dret) i una màscara RGB (1 vermell, 2 verd, 4 blau). Els límits compten les dues branques i les instruccions de salt.
+- En un enviament temporal per Bluetooth o USB el navegador envia `BEGIN3` per als programes curts o `BEGIN4` per als llargs o indefinits, fragments amb prefix + de fins a 15 caràcters de programa i END seguit de la longitud. Les línies acaben amb LF. El receptor retorna cada línia pel mateix canal, ja sigui el [servei UART de MakeCode](https://makecode.microbit.org/reference/bluetooth/start-uart-service) o el [port sèrie USB](https://makecode.microbit.org/reference/serial/). El navegador comprova cada eco i manté la connexió després de l’última confirmació. El receptor només substitueix el programa en validar el final. L’execució comença amb A. Per alliberar la placa sense tancar el taller, prem **Connectat → Desconnecta**.
 - La reprogramació completa per BLE amb DFU o actualització parcial exigeix un carregador, format d’imatge i protocol compatibles. Aquest projecte evita regravar la flaix a cada canvi i usa UART amb un intèrpret propi. L’aplicació oficial de micro:bit serveix per a altres fluxos de càrrega de firmware. No cal tenir-la oberta per executar BlaiBot.
 
 Els sensors de la placa i les rodes fan servir els codis a–r seguits de T (salta si és fals) o U (salta si és cert, per al bloc «no»). Admet una negació per condició. Es poden combinar condicions niades. E i P controlen la pantalla, Q els dos fars, Y els dos LED inferiors, V i N el volum i la nota, X els comptadors i u–x els servos. Les melodies i els efectes es despleguen en instruccions simples.
 
-El receptor limita el programa a 297 bytes. Comprova salts, camps i temps total abans de confirmar. Durant l’execució comprova B i el temps al bucle principal, cada 15 ms en esperes i notes i en una tasca cooperativa separada. Les notes es generen sense bloquejar el fil durant tota la durada. La lectura ultrasònica té un temps límit de 25 ms. Una escriptura I²C fallida interromp el programa, intenta aturar els motors i dibuixa una creu. Si la detecció inicial falla, apaga, revisa la connexió i torna a engegar. Cap mesura de programari garanteix l’aturada davant una avaria del bus o del controlador. Tingues sempre accés a l’interruptor.
+La v4.4 reserva 1.500 bytes per al programa. Disposa de 150 segons de temps real per executar el programa llarg o una volta, inclòs el marge per als sensors. Els programes curts mantenen el límit de 30 segons. Comprova salts, camps i temps total abans de confirmar. Durant l’execució comprova B i el temps al bucle principal, cada 15 ms en esperes i notes i en una tasca cooperativa separada. Les notes es generen sense bloquejar el fil durant tota la durada. La lectura ultrasònica té un temps límit de 25 ms. Una escriptura I²C fallida interromp el programa, intenta aturar els motors i dibuixa una creu. Si la detecció inicial falla, apaga, revisa la connexió i torna a engegar. Cap mesura de programari garanteix l’aturada davant una avaria del bus o del controlador. Tingues sempre accés a l’interruptor.
 
 ## Fonts i atribució
 

@@ -1,5 +1,6 @@
 import {isSensor,specs,needsRobot,missingRobot} from './core.mjs'
 import {linkFor} from './ble.mjs'
+import {operand,checkProgram,upgrade} from './program.mjs'
 const sensors=new Set(['D','C','I'])
 const decoders={D:v=>v<0?'Sense eco':v/10+' cm',I:v=>decoders.D(v),C:bits,h:bits,
   a:v=>v/10+' %',b:v=>v/10+' %',c:v=>v+' °C',d:v=>v+'°',e:v=>v+'°',f:v=>v+' mg',g:v=>v+'°',
@@ -20,7 +21,7 @@ const errors={
   ERR:'La placa ha rebutjat una ordre.',
   STOPPED:'La placa ha confirmat l’aturada.'
 }
-const old='Instal·la el receptor v4.3 des d’«El meu robot» amb el cable USB per seguir els blocs en directe.'
+const old='Instal·la el receptor v4.4 des d’«El meu robot» amb el cable USB per seguir els blocs en directe.'
 const lost='S’ha perdut el contacte amb la placa. Prem B i comprova els motors.'
 const unexpected='Resposta inesperada de la placa.'
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
@@ -28,11 +29,14 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 // Commands and heartbeats share a serialized writer. Only a board confirmation
 // can advance the program or enable the child's controls after a pause.
 export async function stream(code,bluetooth,signal,notify,pace=0,controls,remote=false){
-  if(!code||code.length>297||code.length%3)throw Error('Programa no vàlid.')
+  const {loop,extended,orders}=checkProgram(code)
+  const mode=loop>=0?'5R':extended?'5':'4'
+  const idWidth=extended?3:2
   const session=linkFor(bluetooth)
   // A direction key must never open the chooser, reconnect or auto-retry.
   if(remote&&!session.connected)throw Error('Torna a connectar el comandament.')
   const link=await session.connect({signal})
+  if(link.halting||link.cancelUpload)throw Error('Espera que acabi l’operació en curs.')
   let unlisten
   let buffer='',waiter,heartbeat,ready=false,finished=false,fault,closing=false
   let lastReply=0,tail=Promise.resolve(),replies=0
@@ -74,8 +78,8 @@ export async function stream(code,bluetooth,signal,notify,pace=0,controls,remote
         finished=true
         return
       }
-      const beat=/^~(\d{1,5}):(-?\d{1,3})(?::(\d\d):(\d{1,4}))?$/.exec(line)
-      if(beat&&ready){
+      const beat=/^~(\d{1,6}):(-?\d{1,3})(?::(\d{2,3}):(\d{1,4}))?$/.exec(line)
+      if(beat&&ready&&(!beat[3]||beat[3].length===idWidth)){
         lastReply=Date.now()
         const pulse={type:'pulse',ms:Number(beat[1]),temperature:Number(beat[2])}
         if(beat[3]){pulse.index=Number(beat[3]);pulse.remaining=Number(beat[4])}
@@ -158,23 +162,27 @@ export async function stream(code,bluetooth,signal,notify,pace=0,controls,remote
       refused=true
       throw Error(missingRobot)
     }
+    if(extended&&link.info?.version&&link.info.version!=='v4.4'){
+      refused=true
+      throw Error(upgrade)
+    }
     signal.addEventListener('abort',abort)
     unlisten=link.listen(receive,disconnect)
     const compass=code.includes('g')?'C':''
-    issue((interactive?'LIVE4P':'LIVE4')+compass)
+    issue('LIVE'+mode+(interactive?'P':'')+compass)
     let reply=await read(4500)
     // Only an explicitly continuous run may fall back to a v4.0 receiver.
-    if(reply==='ERR'&&interactive&&!manual){
+    if(reply==='ERR'&&interactive&&!manual&&!extended){
       interactive=false
       issue('LIVE4'+compass)
       reply=await read(4500)
     }
-    const expected=interactive?'READY4P':'READY4'
-    if(reply!==expected&&reply!==expected+'M')throw Error(old)
+    const expected='READY'+mode+(interactive?'P':'')
+    if(reply!==expected&&reply!==expected+'M')throw Error(extended?upgrade:old)
     held=interactive
     ready=true
     if(reply===expected+'M'){
-      link.info={version:'v4.3',robot:0}
+      link.info={version:extended?'v4.4':link.info?.version,robot:0}
       if(needsRobot(code))throw Error(missingRobot)
     }
     // A very short tap may have ended while LIVE4 was being acknowledged.
@@ -192,18 +200,34 @@ export async function stream(code,bluetooth,signal,notify,pace=0,controls,remote
       send('!').catch(fail)
     },250)
     notify({type:'ready',interactive})
-    let condition=false
-    for(let i=0;i<code.length/3;i++){
+    let condition=false,round=0
+    for(let i=0;i<orders||loop>=0;i++){
+      if(i===orders){
+        // Acknowledge the lap separately. Never let an unconfirmed pause
+        // cross the reset of command ids, even after a skipped branch.
+        await sleep(20)
+        if(pausing){
+          await expect('HELD')
+          clearTimeout(pauseTimer)
+          held=true
+          playing=pausing=false
+        }
+        issue('AGAIN5')
+        await expect('NEXT5')
+        i=loop
+      }
+      if(i===loop){round++;continue}
       const cmd=code.slice(3*i,3*i+3)
-      const op=cmd[0],n=Number(cmd.slice(1))
+      const op=cmd[0],n=operand(code,3*i)
       if(op==='J'||op==='U'||op==='T'){
         if(op==='J'||condition===(op==='U'))i+=n
         continue
       }
-      const id=String(i).padStart(2,'0')
+      const id=String(i).padStart(idWidth,'0')
       const sensor=sensors.has(op)||isSensor(op)
       const timed=op==='N'||op==='W'
       const event={index:i,op,n}
+      if(round)event.round=round
       const part=controls?.parts?.[i]
       // Effects consist of multiple commands. Stop once per visible block,
       // including each visit to a repeated block, after resolving any jumps.
@@ -211,7 +235,7 @@ export async function stream(code,bluetooth,signal,notify,pace=0,controls,remote
       if(pausing){
         await expect('HELD')
         await waitForChild(event)
-      }else if(held&&manual)await waitForChild(event)
+      }else if(held&&(manual||round>1))await waitForChild(event)
       const starting=held
       if(held)await resume()
       issue(':'+id+(op==='I'?'D20':cmd),timed?2:1)
@@ -224,7 +248,7 @@ export async function stream(code,bluetooth,signal,notify,pace=0,controls,remote
           notify({type:'during',...event,duration})
           line=await read(duration+1700)
           if(line==='='+id)break
-          const match=/^HELD:(\d\d):(\d{1,4})$/.exec(line)
+          const match=/^HELD:(\d{2,3}):(\d{1,4})$/.exec(line)
           if(!pausing||!match||match[1]!==id||+match[2]<1||+match[2]>duration)throw Error(unexpected)
           duration=Number(match[2])
           // The original =nn remains outstanding. Do not send the block again.
@@ -235,7 +259,7 @@ export async function stream(code,bluetooth,signal,notify,pace=0,controls,remote
       }
       if(fault)throw fault
       if(sensor){
-        const fields=/^=(\d\d):([01]):(-?\d{1,10})$/.exec(line)
+        const fields=/^=(\d{2,3}):([01]):(-?\d{1,10})$/.exec(line)
         if(!fields||fields[1]!==id)throw Error(unexpected)
         event.value=Number(fields[3])
         event.result=condition=fields[2]==='1'

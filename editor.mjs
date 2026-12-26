@@ -1,11 +1,16 @@
 import {inject as injectWorkspace} from 'blockly/core'
-import {block,val,opt,program,conditional,repeat,pause,attr,pieces} from './lessons.mjs'
+import {block,val,opt,program,conditional,repeat,forever,pause,attr,pieces} from './lessons.mjs'
 import * as S from 'scratch-blocks'
 import {validNumber,limits,hint,specs,isSensor} from './core.mjs'
 const $=id=>document.getElementById(id)
 S.ScratchMsgs.setLocale('ca')
 const say=s=>$('status').textContent=s
 const dialog=$('numberDialog'), entry=$('entry'), slider=$('slider')
+// Scratch opens the editor on pointerup. A touch can otherwise synthesize
+// a click on the new dialog button under that very same fingertip.
+$('board').addEventListener('touchend',event=>{
+ if(dialog.open&&event.cancelable)event.preventDefault()
+},{capture:true,passive:false})
 function editNumber(field,name){
  const [min,max,scale]=limits[name]
  $('range').textContent=hint(name)
@@ -76,7 +81,7 @@ define('effect','efecte %1',['colours_looks','shape_statement'],[dropdown('STYLE
 define('signal','melodia %1',['colours_looks','shape_statement'],[dropdown('STYLE',[['sortida','0'],['arribada','1']])])
 define('negate','no %1',['colours_sensing','output_boolean'],[{type:'input_value',name:'BOOL',check:'Boolean'}])
 const levels=['Principiant','Mitjà','Avançat']
-const required=id=>specs[id]?.[0]??(id==='negate'?2:['under','effect','signal','G','H','B','near','sonar','line','lights','control_repeat','control_if','control_if_else'].includes(id)?1:0)
+const required=id=>specs[id]?.[0]??(id==='negate'?2:['under','effect','signal','G','H','B','near','sonar','line','lights','control_repeat','control_forever','control_if','control_if_else'].includes(id)?1:0)
 let tier=0
 try{tier=Number(localStorage.getItem('blaiTier'))||0}catch{}
 if(![0,1,2].includes(tier))tier=0
@@ -95,7 +100,7 @@ function palette(){
  const category=(name,c,ids)=>{const content=group(ids);return content?cat(name,c,content):''}
  return '<xml>'+category('Inici','#ffbf00',['go'])+
  category('Motor','#4c97ff',['F','B','L','R','S','G','H','zero'])+
- category('Control','#ffab19',['control_wait','control_repeat','control_if','control_if_else','negate'])+
+ category('Control','#ffab19',['control_wait','control_repeat','control_forever','control_if','control_if_else','negate'])+
  category('Llums','#9966ff',['flash','face','lights','under','effect','pixel'])+
  category('So','#cc59ab',['note','signal','volume','hear'])+
  category('Sensor','#5cb1d6',['sonar','line','near','pattern','offset','gray0','gray1','gray2','gray3'])+
@@ -130,6 +135,8 @@ const demo='<xml>'+block('go','',conditional(block('sonar',val('CM',25)),lamp(1,
  block('control_wait',val('DURATION',1),block('S'))))))+'</xml>'
 const examples={
  walk:example,
+ forever:program(forever(opt('face',1,pause(.5,opt('face',0,pause(.5)))))),
+ minute:program(repeat(30,opt('face',1,pause(1,opt('face',2,pause(1)))))),
  lights:program(opt('flash',2,opt('face',1,opt('note',0,pause(.2,opt('flash',4,opt('note',4))))))),
  obstacle:demo,
  line:program(repeat(8,conditional(block('line',attr('CHANNEL',2)),block('G',power),block('H',power),pause(.2)))),
@@ -144,8 +151,13 @@ function reportLevel(){
 
 let ws,free,guided,onEdit
 const snapshot=()=>S.Xml.domToText(S.Xml.workspaceToDom(ws))
-let frame
-function fit(){
+let frame,resetView=false,previousArea
+function rememberView(area){
+ previousArea={width:area.width,height:area.height,x:ws.scrollX,y:ws.scrollY}
+}
+function fit(){resize(true)}
+function resize(reset=false){
+ resetView||=reset
  cancelAnimationFrame(frame)
  frame=requestAnimationFrame(()=>{
    if(!ws||$('lab').hidden)return
@@ -158,13 +170,34 @@ function fit(){
    const area=ws.getMetricsManager().getViewMetrics()
    const bounds=ws.getBlocksBoundingBox()
    if(!Number.isFinite(bounds.left))return
+   const before=previousArea
+   // Opening a panel or turning a tablet should leave the same blocks
+   // in view. Only loading a stack or pressing Centra resets the zoom.
+   if(ws===free&&!resetView&&before){
+     // svgResize can clamp the scrollbars as soon as the viewport shrinks.
+     // Use the last view *before* clamping, not the adjusted offsets.
+     const x=before.x+(area.width-before.width)/2
+     const y=before.y+(area.height-before.height)/2
+     const tall=(bounds.bottom-bounds.top)*ws.scale>area.height-40
+     const top=18-bounds.top*ws.scale
+     ws.scroll(x,tall&&before.y>=top-2?top:y)
+     rememberView(area)
+     return
+   }
+   resetView=false
    if(ws===guided)$('desk').style.setProperty('--room',Math.min(470,Math.ceil(bounds.bottom-bounds.top)*.8+74+$('parts').offsetHeight)+'px')
    const margin=ws===guided?34:48
    const scale=Math.min(ws===guided?1.12:.9,
      (area.width-margin)/Math.max(1,bounds.right-bounds.left),
      (area.height-20)/Math.max(1,bounds.bottom-bounds.top))
-   ws.setScale(Math.max(.35,scale))
+   ws.setScale(Math.max(ws===free ? .7 : .35,scale))
    ws.scrollCenter()
+   if(ws===free){
+     const tall=(bounds.bottom-bounds.top)*ws.scale>area.height-38
+     const wide=(bounds.right-bounds.left)*ws.scale>area.width-48
+     if(tall||wide)ws.scroll(wide?16-bounds.left*ws.scale:ws.scrollX,tall?18-bounds.top*ws.scale:ws.scrollY)
+     rememberView(area)
+   }
  })
 }
 function initialize(){
@@ -174,8 +207,12 @@ function initialize(){
  free=S.inject($('editor'),{...opts(),toolbox:palette()})
  guided=injectWorkspace($('guidedEditor'),{...opts(),renderer:'scratch_classic',trashcan:false,zoom:{controls:false,startScale:1,minScale:.35,maxScale:1.4}})
  for(const [w,id] of [[free,'editor'],[guided,'guidedEditor']]){
-   new ResizeObserver(()=>{if(w===ws&&!$('lab').hidden)fit()}).observe($(id))
+   new ResizeObserver(()=>{if(w===ws&&!$('lab').hidden)resize()}).observe($(id))
    w.addChangeListener(e=>{
+     if(w===ws&&w===free&&e.type===S.Events.VIEWPORT_CHANGE&&previousArea&&!resetView){
+       const area=ws.getMetricsManager().getViewMetrics()
+       if(area.width===previousArea.width&&area.height===previousArea.height)rememberView(area)
+     }
      if(e.isUiEvent||e.type===S.Events.FINISHED_LOADING||w!==ws||$('lab').hidden)return
      if(w===free)reportLevel()
      if(w===guided&&[S.Events.BLOCK_CREATE,S.Events.BLOCK_DELETE].includes(e.type))fit()
@@ -222,7 +259,7 @@ function setLevel(n,persist=true){
  if(persist)try{localStorage.setItem('blaiTier',String(tier))}catch{}
  ws.updateToolbox(palette())
  ws.getToolbox().forceRerender()
- ws.scrollCenter()
+ fit()
  reportLevel()
 }
 $('level').onchange=()=>setLevel(Number($('level').value),$('copyNotice').hidden)
@@ -232,23 +269,30 @@ $('examples').onchange=()=>{
  if(!key||!confirm('Vols substituir els blocs per aquest exemple?'))return
 
  load(examples[key])
+ if((key==='forever'||key==='minute')&&tier===0)setLevel(1,$('copyNotice').hidden)
  onEdit()
  reportLevel()
+ if(key==='forever'){say('Prem Prova. El cor batega fins que premis Atura. A la placa, prem B.');return}
+ if(key==='minute'){say('Prem Prova. Cada volta dura dos segons. Quant dura tot el programa?');return}
  say(({clap:'Ajusta el so a Sensors i prem Prova.',obstacle:'Canvia els cm i la línia 1.',line:'Marca i desmarca la línia 2 durant la prova.',wheel:'Ajusta el gir a Sensors. El bloc posa els comptadors a zero.'})[key]||'Prem Prova per començar.')
 }
 
 $('undo').onclick=()=>ws.undo(false)
 $('fit').onclick=fit
-export const editor={snapshot,append,edit,fit,levels,load,example,setLevel,
+export const editor={snapshot,append,edit,fit,levels,load,example,setLevel,setPalette,
  get workspace(){return ws}
 }
 
 function setPalette(visible){
  $('paletteToggle').setAttribute('aria-expanded',String(visible))
  $('board').classList.toggle('no-palette',!visible)
- if(ws===free&&ws)fit()
+ if(ws===free&&ws)resize()
 }
 const compact=matchMedia('(max-width:940px)')
 setPalette(!compact.matches)
-compact.addEventListener('change',()=>setPalette(!compact.matches))
-$('paletteToggle').onclick=()=>setPalette($('paletteToggle').getAttribute('aria-expanded')!=='true')
+let chosen=false
+compact.addEventListener('change',()=>{if(!chosen)setPalette(!compact.matches)})
+$('paletteToggle').onclick=()=>{
+ chosen=true
+ setPalette($('paletteToggle').getAttribute('aria-expanded')!=='true')
+}

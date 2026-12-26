@@ -3,7 +3,7 @@ import bytes from './web/BlaiBot.hex'
 import {prepareUpdate,programHex,receiver,verifyReceiver} from './receiver.mjs'
 import {checkInstalled,receiverStatus} from './cable.mjs'
 import {needsRobot} from './core.mjs'
-import {logoCode} from './transfer.mjs'
+import {logoCode,pulseCode} from './transfer.mjs'
 
 const $=id=>document.getElementById(id)
 const messages={
@@ -19,7 +19,7 @@ const messages={
   NotFoundError:'No has triat cap placa. Pots tornar-ho a provar.'
 }
 
-const filename=code=>code===undefined?'BlaiBot.hex':code==='E01'?'BlaiBot-cor.hex':code===logoCode?'BlaiBot-placa.hex':'BlaiBot-programa.hex'
+const filename=code=>code===undefined?'BlaiBot.hex':code==='E01'?'BlaiBot-cor.hex':code===logoCode?'BlaiBot-placa.hex':code===pulseCode?'BlaiBot-batec.hex':'BlaiBot-programa.hex'
 
 export async function saveHex(code){
   let data=bytes

@@ -190,11 +190,28 @@ export function setupRobot({level,updateUsb}){
   }
   $('cancelLink').onclick=cancel
   connecting.oncancel=cancel
+  // The USB stop moves between the header and the expanded workshop. Lock
+  // editing during an upload without locking this button or the progress text.
+  const locked=new Set()
+  function lock(area){
+    if(area.inert||area.id==='delivery'||area.id==='stopCable')return
+    if(area.querySelector('#stopCable,#delivery')){
+      for(const child of area.children)lock(child)
+    }else{
+      area.inert=true
+      locked.add(area)
+    }
+  }
   function busy(on){
     pending=on
     if(!on)connecting.close()
     for(const id of ['connectRobot','openRobot','linkBoard','sendNow','send','fromRobot','openUsb','robotCable','previewBlocks','heartTest','startHeart','startLogo','pairing'])$(id).disabled=on
-    for(const el of document.querySelectorAll('header,main'))el.inert=on
+    if(on){
+      for(const el of document.querySelectorAll('header,main'))lock(el)
+    }else{
+      for(const el of locked)el.inert=false
+      locked.clear()
+    }
     modal.querySelector('.close').disabled=on
     modal.oncancel=on?e=>e.preventDefault():null
   }
@@ -264,12 +281,13 @@ export function setupRobot({level,updateUsb}){
     }
     try{
       const code=compile(editor.workspace)
+      if(board.wired)modal.close()
       busy(true)
       if(!board.connected)status('pending','Tria la teva BBC micro:bit.')
       await upload(code,board,progress)
       if(route!==location.hash)return
       const extra=code.includes('g')?'Primer prem A per calibrar la brúixola. ':''
-      const wheels=showPrecaution&&/[FBLRGH]/.test(code)?'Aixeca les rodes per a la primera prova. ':''
+      const wheels=showPrecaution&&code.match(/.../g).some(cmd=>'FBLRGH'.includes(cmd[0]))?'Aixeca les rodes per a la primera prova. ':''
       if(wheels)showPrecaution=false
       status('sent',(board.wired?'Enviat per USB. ':'Enviat. ')+extra)
       if(wheels){

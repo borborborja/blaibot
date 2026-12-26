@@ -9,7 +9,8 @@ import {compile,upload,service,validNumber,limits,specs,isSensor,needsRobot} fro
 import vm from 'node:vm'
 import MemoryMap from 'nrf-intel-hex'
 import {programHex} from './receiver.mjs'
-import {logoCode} from './transfer.mjs'
+import {logoCode,pulseCode} from './transfer.mjs'
+import {measure,jump,operand,checkProgram,maxOrders} from './program.mjs'
 const errors=[]
 if(!process.env.ONLY_VM){
 const browser=await chromium.launch({executablePath:process.env.CHROME})
@@ -187,31 +188,63 @@ compile(workspace(nestedLoop),[],nestedParts)
 assert.deepEqual(nestedParts[8].loops,[{cycle:2,total:2},{cycle:1,total:2}])
 assert.throws(()=>compile(workspace(block('unknown'))))
 assert.throws(()=>compile(workspace(block('B',{POWER:number(61)}))))
-assert.throws(()=>compile(workspace(block('control_repeat',{TIMES:number(11,"TIMES"),SUBSTACK:seq}))))
-for(const [key,min,max] of [['POWER',1,60],['TIMES',1,10],['CM',2,99],['DURATION',.1,9.9]]){
+assert.throws(()=>compile(workspace(block('control_repeat',{TIMES:number(100,"TIMES"),SUBSTACK:seq}))))
+for(const [key,min,max] of [['POWER',1,60],['TIMES',1,99],['CM',2,99],['DURATION',.1,9.9]]){
   for(const n of [min,max])assert.equal(validNumber(key,n),n)
   for(const n of [min-1,max+1,min+.05,'','-1','1e1','0x2','abc','1,2,3'])assert.equal(validNumber(key,n),null)
 }
 assert.throws(()=>compile(workspace(block('control_wait',{DURATION:number(0,'DURATION')}))))
-assert.throws(()=>compile(workspace(block('control_repeat',{TIMES:number(11,'TIMES'),SUBSTACK:walk}))))
+assert.throws(()=>compile(workspace(block('control_repeat',{TIMES:number(100,'TIMES'),SUBSTACK:walk}))))
 for(const [key,[min,max]] of Object.entries(limits)){
  assert.equal(validNumber(key,min),min)
  assert.equal(validNumber(key,max),max)
  for(const raw of [min-1,max+1,min+.05,'','NaN','1e1'])assert.equal(validNumber(key,raw),null)
 }
+const times=(n,body,next)=>block('control_repeat',{TIMES:number(n,'TIMES'),SUBSTACK:body},next)
+const forever=body=>block('control_forever',{SUBSTACK:body})
+const wait=(t,next)=>block('control_wait',{DURATION:number(t,'DURATION')},next)
+const face=(n,next)=>({...block('face',{},next),getFieldValue:()=>String(n)})
+const atLimit=compile(workspace(times(50,times(10,face(1)))))
+assert.equal(atLimit,'E01'.repeat(500))
+assert.throws(()=>compile(workspace(times(50,times(10,face(1)),face(1)))),/500/)
+assert.throws(()=>compile(workspace(times(99,times(99,times(99,walk))))),/500/)
+const twoMinutes=compile(workspace(times(60,wait(2))))
+assert.equal(measure(twoMinutes).ticks,1200)
+assert.throws(()=>compile(workspace(times(60,wait(2),wait(.1)))),/120 segons/)
+assert.equal(measure(compile(workspace(times(99,face(1))))).extended,false)
+assert.equal(measure('W10'.repeat(29)).extended,false)
+assert.equal(measure('W10'.repeat(30)).extended,true)
+assert.equal(compile(workspace(forever(face(1,wait(.5,face(0,wait(.5))))))),pulseCode)
+assert.throws(()=>compile(workspace(forever())),/Afegeix/)
+assert.throws(()=>compile(workspace(times(2,forever(face(1))))),/al final/)
+assert.throws(()=>compile(workspace(forever(block('F',{POWER:number(30)},wait(1))))),/atura els motors/)
+assert.throws(()=>checkProgram('F20'+'W10'.repeat(20)+'R40'+'W10'.repeat(10)),/29 segons/)
+assert.throws(()=>checkProgram('Z00F20q01T01S00'),/atura els motors/)
+assert.throws(()=>checkProgram('q01T01F20'+'W10'.repeat(30)),/29 segons/)
+assert.doesNotThrow(()=>checkProgram(('F20'+'W10'.repeat(24)+'S00').repeat(5)))
+for(let i=1;i<=maxOrders;i++)assert.equal(operand('J'+jump(i),0),i)
+const longBranch=compile(workspace(block('control_if_else',{
+  CONDITION:{...block('touch'),getFieldValue:()=>'1'},SUBSTACK:times(50,times(2,face(1))),SUBSTACK2:times(50,times(2,face(2)))
+})))
+assert.equal(longBranch,'q01TAB'+'E01'.repeat(100)+'JAA'+'E02'.repeat(100))
+assert.equal(needsRobot(longBranch),false)
+assert.equal(measure('JNW'+'E01'.repeat(460)).ticks,0)
+const malformed=['Z00','Z01E01','Z00Z00E01','Z00E01Z00','TAAE01','IAA','IANE01','WAB','FZ0','E0A','I01Z00E01','q01T01Z00E01','q01Z00T01E00','I00E02']
+for(const code of malformed)assert.throws(()=>checkProgram(code))
 const js=transformSync(readFileSync('firmware/main.ts','utf8'),{loader:'ts'}).code
 // Feed the exact bytes from a generated image back into the firmware at boot.
 const image=readFileSync('web/BlaiBot.hex')
-const slot='BLAIBOT42['+'.'.repeat(297)+']END42'
+const slot='BLAIBOT44['+'.'.repeat(1500)+']END44'
 assert.ok(js.includes(slot))
 async function installed(code){
  const memory=MemoryMap.fromHex(await programHex(image,code))
  const data=Buffer.from(memory.slicePad(0,512*1024))
- const offset=data.indexOf('BLAIBOT42[')
+ const offset=data.indexOf('BLAIBOT44[')
  assert.ok(offset>0)
  return js.replace(slot,data.subarray(offset,offset+slot.length).toString('ascii'))
 }
 const heartImage=await installed('E01'),walkImage=await installed('F35W10S00')
+const pulseImage=await installed(pulseCode),fullImage=await installed(atLimit)
 for(const version of [1,2]){
  let bits=0,old=false,clock=0,commands=[],buttons={},onLine,onClose,line,echo=0,bad=false,cancel=false
  let onUsb,cableLine,cableOut
@@ -271,6 +304,22 @@ for(const version of [1,2]){
      commands.push([...b])
      return -1
    }}}
+   // Boot the generated HEX with no Cutebot. A single physical B stops
+   // the endless loop after more than two minutes of simulated time.
+   for(const [firmware,expected] of [[fullImage,atLimit],[pulseImage,pulseCode]]){
+     const copy={...bare,input:{...ctx.input,buttonIsPressed:id=>id===2&&clock>=125000}}
+     vm.runInNewContext(firmware,copy)
+     assert.equal(vm.runInNewContext('program',copy),expected)
+     clock=0
+     buttons[1]()
+     if(firmware===pulseImage)assert.ok(clock>=125000&&clock<125040)
+     else assert.equal(clock,2500)
+     assert.equal(vm.runInNewContext('running',copy),false)
+     assert.equal(commands.length,3)
+     commands=[]
+     pixels.clear()
+     clock=0
+   }
    vm.runInNewContext(await installed(logoCode),bare)
    let reads=0
    bare.input={...ctx.input,logoIsPressed:()=>++reads%2===0}
@@ -286,7 +335,7 @@ for(const version of [1,2]){
    commands=[]
    const ask=s=>{cableLine=s;cableOut='';onUsb();return cableOut.trim()}
    const state=s=>vm.runInNewContext(s,native)
-   assert.equal(ask('B?0123abcd'),'B43:0123abcd:0')
+   assert.equal(ask('B?0123abcd'),'B44:0123abcd:0')
    for(const op of 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'){
      assert.equal(!needsRobot(op+'00'),state('onBoard("'+op+'")'))
    }
@@ -330,7 +379,7 @@ for(const version of [1,2]){
    vm.runInNewContext(js,slow)
    assert.deepEqual(commands[0],commands[1])
    assert.equal(commands.length,3)
-   assert.equal(ask('B?0123abcd'),'B43:0123abcd:'+version)
+   assert.equal(ask('B?0123abcd'),'B44:0123abcd:'+version)
    commands=[]
    clock=0
    pixels.clear()
@@ -371,10 +420,47 @@ for(const version of [1,2]){
  assert.ok(clock>=100&&clock<150)
  cancel=false
  bad=false
- for(const invalid of ['','A00','F00','B61','G99','S01','W00','W99W99W99','M08','M28','M37','C00T01S00','C05T01S00','D01T01S00','D20','C01S00','T01S00','I00','J02S00','J01D20T01S00','W1x','F35'.repeat(100)]){
+ for(const invalid of ['','A00','F00','B61','G99','S01','W00','W99'.repeat(13),'M08','M28','M37','C00T01S00','C05T01S00','D01T01S00','D20','C01S00','T01S00','I00','J02S00','J01D20T01S00','W1x','F35'.repeat(501)]){
    assert.equal(ctx.valid(invalid),false,invalid)
  }
  assert.ok(ctx.valid('G01H60W01D99T01M27W99S00'))
+ for(const code of malformed)assert.equal(ctx.valid(code),false,code)
+ // Compare every two-digit operand with the MakeCode decoder, including
+ // sensors with their required conditional and all four servo channels.
+ for(const op of 'FBLRGHSWMENPVXQYDCabcdefghijklmnopqruvwxZ'){
+   for(let n=0;n<100;n++){
+     const example=op+String(n).padStart(2,'0')+('DCabcdefghijklmnopqr'.includes(op)?'T01S00':'S00')
+     if(ctx.valid(example))assert.doesNotThrow(()=>checkProgram(example),example)
+     else assert.throws(()=>checkProgram(example),example)
+   }
+ }
+ for(let i=1;i<=maxOrders;i++)assert.equal(ctx.argument('T'+jump(i),0),i)
+ for(const code of [atLimit,pulseCode,twoMinutes,longBranch]){
+   assert.equal(ctx.valid(code),true)
+   assert.equal(ctx.valid(code,false),false)
+   await upload(code,ble)
+   assert.equal(vm.runInNewContext('program',ctx),code)
+ }
+ for(const touch of [true,false]){
+   ctx.input.logoIsPressed=()=>touch
+   buttons[1]()
+   assert.equal(pixels.size,touch?16:7)
+ }
+ ctx.input.logoIsPressed=()=>true
+ await upload(twoMinutes,ble)
+ clock=0
+ buttons[1]()
+ assert.ok(clock>=120000&&clock<121000)
+ // Bypass the browser check to prove the independent physical motor guard.
+ for(const code of ['F35W99W99R20W99W99','Z00F35W01']){
+   vm.runInNewContext('program="'+code+'"',ctx)
+   clock=0
+   buttons[1]()
+   assert.ok(code[0]==='Z'?clock<170:clock>=30000&&clock<30050)
+   assert.equal(vm.runInNewContext('movingSince',ctx),-1)
+   assert.equal(vm.runInNewContext('running',ctx),false)
+ }
+ clock=0
  const demo='D25T03M01S00J08M02C01T02G35J01H35W10S00'
  await upload(demo,ble)
  commands=[]
@@ -413,7 +499,7 @@ for(const version of [1,2]){
    const str=compile(workspace(cmd))
    assert.ok(ctx.valid(str),type+' '+str)
  }
- for(const invalid of ['N08','P45','P05','V00','E06','Q08','a00T01S00','r31T01S00','d91T01S00','f21T01S00','q07T01S00','u91','h16T01S00','N00'.repeat(2)+'W99W99W90']){
+ for(const invalid of ['N08','P45','P05','V00','E06','Q08','a00T01S00','r31T01S00','d91T01S00','f21T01S00','q07T01S00','u91','h16T01S00','N00'.repeat(7)+'W99'.repeat(12)]){
    assert.equal(ctx.valid(invalid),false,invalid)
  }
  for(const type of ['effect','signal']){
@@ -488,6 +574,10 @@ for(const version of [1,2]){
  await assert.rejects(upload('S00',ble),/en marxa/)
  vm.runInNewContext('running=false',ctx)
  old=true
+ await assert.rejects(upload(pulseCode,ble),/v4\.4/)
+ assert.equal(line,'BEGIN4')
+ await assert.rejects(stream(twoMinutes,ble,new AbortController().signal,()=>{},0,{manual:false}),/v4\.4/)
+ assert.equal(line,'LIVE5P')
  await assert.rejects(upload('S00',ble),/Receptor antic.*USB/)
  assert.equal(gatt.connected,false)
  await assert.rejects(stream('S00',ble,new AbortController().signal,()=>{}),/receptor v4/)
@@ -507,10 +597,60 @@ for(const version of [1,2]){
    assert.equal(get('program'),before)
  }
  vm.runInNewContext('busError=false;compassReady=false',ctx)
- assert.equal(usbLine('B?0123abcd'),'B43:0123abcd:'+version)
+ assert.equal(usbLine('B?0123abcd'),'B44:0123abcd:'+version)
  sendLine('B?12345678')
- assert.equal(new TextDecoder().decode(tx.value),'B43:12345678:'+version+'\n')
+ assert.equal(new TextDecoder().decode(tx.value),'B44:12345678:'+version+'\n')
  assert.equal(get('program'),before)
+ assert.equal(usbLine('BEGIN4'),'BEGIN4')
+ for(const packet of atLimit.match(/.{1,15}/g))assert.equal(usbLine('+'+packet),'+'+packet)
+ assert.equal(usbLine('+E02'),'ERR')
+ assert.equal(usbLine('END1500'),'ERR')
+ assert.equal(get('program'),before)
+ assert.equal(usbLine('BEGIN4'),'BEGIN4')
+ assert.equal(usbLine('+'+pulseCode),'+'+pulseCode)
+ assert.equal(usbLine('END15'),'END15')
+ const tick=ctx.basic.pause
+ clock=0
+ let pulseHalt=false
+ ctx.basic.pause=ms=>{
+   tick(ms)
+   assert.ok(clock<33000)
+   if(!pulseHalt&&clock>=32000){
+     pulseHalt=true
+     assert.equal(usbLine('HALT:abcde012'),'HALTED:abcde012')
+   }
+ }
+ buttons[1]()
+ ctx.basic.pause=tick
+ assert.ok(pulseHalt&&!get('running'))
+ assert.equal(get('program'),pulseCode)
+ await upload(before,ble)
+ assert.equal(usbLine('BEGIN3'),'BEGIN3')
+ assert.equal(usbLine('+'+pulseCode),'+'+pulseCode)
+ assert.equal(usbLine('END15'),'ERR')
+ assert.equal(get('program'),before)
+ for(const frame of [':00E01',':500E01',':0a2E01',':019Z00','AGAIN5']){
+   assert.equal(usbLine('LIVE5'),'READY5')
+   assert.equal(usbLine(frame),'ERR')
+   checkStop()
+ }
+ assert.equal(usbLine('LIVE5R'),'READY5R')
+ assert.equal(usbLine(':001F30'),'=001')
+ assert.equal(usbLine('AGAIN5'),'ERR')
+ checkStop()
+ assert.equal(usbLine('LIVE5RP'),'READY5RP')
+ assert.equal(usbLine('RESUME4'),'PLAY')
+ assert.equal(usbLine(':498F30'),'=498')
+ assert.equal(usbLine(':499W99'),'@499')
+ clock+=1001
+ watchdog()
+ checkStop()
+ assert.equal(usbLine('LIVE5'),'READY5')
+ for(let i=0;i<239;i++){clock+=500;assert.match(usbLine('!'),/^~/)}
+ assert.equal(usbLine(':499E01'),'=499')
+ assert.equal(usbLine('DONE4'),'DONE')
+ checkStop()
+ console.log('500 ordres, 120 s, salts llargs, bucle indefinit, botó B, HALT i límit de motors OK',version)
  assert.equal(usbLine('BEGIN3'),'BEGIN3')
  assert.equal(usbLine('+F25W99'),'+F25W99')
  sendLine('END6')
@@ -769,6 +909,41 @@ for(const version of [1,2]){
    const positions=()=>events.filter(e=>e.type==='paused').map(e=>e.index)
    const acked=()=>events.filter(e=>e.type==='ack').map(e=>e.index)
    const controls={manual:true,parts:[]}
+   await runStream(atLimit)
+   assert.deepEqual(acked(),Array.from({length:500},(_,i)=>i))
+   await runStream(longBranch)
+   assert.deepEqual(acked(),[0,...Array.from({length:100},(_,i)=>i+2)])
+   ctx.input.logoIsPressed=()=>false
+   await runStream(longBranch)
+   assert.deepEqual(acked(),[0,...Array.from({length:100},(_,i)=>i+103)])
+   ctx.input.logoIsPressed=()=>true
+   controls.manual=false
+   let mid=false
+   await steps('E01'.repeat(100)+'W02q01T01E02',controls,e=>{
+     if(e.type==='during'&&!mid){clock+=50;mid=true;controls.pause()}
+     if(e.type==='paused'){assert.equal(e.remaining,150);controls.resume()}
+   })
+   assert.deepEqual(positions(),[100])
+   assert.equal(acked().at(-1),103)
+   // A prefix runs once. Pause exactly at the boundary, step the first
+   // block in lap 2, then use physical B in the middle of lap 3.
+   const rounds=[]
+   await assert.rejects(steps('E02Z00E01W01E00',controls,e=>{
+     if(e.type==='ack'){
+       rounds.push([e.index,e.round])
+       if(e.round===1&&e.index===4)controls.pause()
+       if(e.round===3&&e.index===2)buttons[2]()
+     }
+     if(e.type==='paused'){
+       if(e.index===2)controls.step()
+       else controls.resume()
+     }
+   }),/aturada/)
+   assert.deepEqual(positions(),[2,3])
+   assert.deepEqual(rounds,[[0,undefined],[2,1],[3,1],[4,1],[2,2],[3,2],[4,2],[2,3]])
+   checkStop()
+   controls.manual=true
+   console.log('Directe · 500 ordres, salts a les dues branques, pausa de tres dígits i pas entre voltes OK',version)
    const repeatEffect=block('control_repeat',{TIMES:number(2,'TIMES'),SUBSTACK:{...block('effect'),getFieldValue:()=>'0'}})
    const expanded=compile(workspace(repeatEffect),[],controls.parts)
    await steps(expanded,controls,e=>{

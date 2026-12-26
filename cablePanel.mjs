@@ -1,6 +1,7 @@
 import {board,connection} from './ble.mjs'
 import {cableAvailable,cableError,openCable,openDapCable,receiverStatus,stopByCable} from './cable.mjs'
 import {compile,needsRobot,missingRobot} from './core.mjs'
+import {measure,upgrade} from './program.mjs'
 import {editor} from './editor.mjs'
 import {cancelOnEdit} from './simulation.mjs'
 import {saveHex} from './usb.mjs'
@@ -24,6 +25,7 @@ export function setupCable({level,updateUsb}){
     const supported=cableAvailable()
     const solo=connected&&board.link.info?.robot===0
     const needsCar=solo&&code&&needsRobot(code)
+    const needsUpdate=connected&&code&&board.link.info?.version!=='v4.4'&&measure(code).extended
     $('stopCable').hidden=!connected
     if($('lab').classList.contains('tutorial'))$('robotTools').hidden=!connected
     $('stopCable').disabled=$('haltCable').disabled=stopping
@@ -40,7 +42,7 @@ export function setupCable({level,updateUsb}){
     $('dapChoice').hidden=$('connectCable').hidden||!connection().usb||typeof navigator.serial?.requestPort!=='function'
     $('sendCable').hidden=!connected||level()===null
     $('cableLive').hidden=$('sendCable').hidden
-    $('cableLive').disabled=$('sendCable').disabled=stopping||!code||!!needsCar
+    $('cableLive').disabled=$('sendCable').disabled=stopping||!code||!!needsCar||!!needsUpdate
     $('haltCable').hidden=!connected
     $('useRemote').hidden=!connected||level()!==null||solo
     $('cableHeart').hidden=!solo||location.hash==='#cor'
@@ -52,7 +54,7 @@ export function setupCable({level,updateUsb}){
     text('useRemote',$('remote').hidden?'Obre el comandament':'Torna al comandament')
     text('cableHeading',connected?(board.link.dap?'WebUSB connectat':'USB connectat'):bluetooth?'Bluetooth connectat':
       supported?'Ja tens BlaiBot a la placa?':'Connexió USB no disponible')
-    text('cableText',needsCar?missingRobot:connected&&solo&&level()===null?
+    text('cableText',needsCar?missingRobot:needsUpdate?upgrade:connected&&solo&&level()===null?
       'Pots obrir la prova del cor o aturar el programa iniciat amb A.':connected?level()===null?
       'Ja pots obrir el taller, fer servir el comandament o aturar el programa iniciat amb A.':
       'Envia els blocs i prem A. En reiniciar la placa, es recuperarà el programa gravat.':

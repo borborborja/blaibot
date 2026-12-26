@@ -45,6 +45,7 @@ jobs:
           node cable.check.mjs
           node pairing.check.mjs
           node ipad.check.mjs
+          node tablet.check.mjs
           node remote.check.mjs
       - name: Empaqueta només la web estàtica
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

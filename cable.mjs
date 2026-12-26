@@ -88,7 +88,7 @@ async function dapLink(create,signal,chosen){
 // Never retry a stop, transfer or movement automatically.
 async function request(link,signal,halt=false){
   const id=ticket(),wireless=link.kind==='bluetooth'
-  const failure=halt?stopped:wireless?'El canal UART està obert, però el receptor no ha respost. Comprova que hi ha BlaiBot v4.3 a la placa.':wrong
+  const failure=halt?stopped:wireless?'El canal UART està obert, però el receptor no ha respost. Comprova que hi ha BlaiBot v4.4 a la placa.':wrong
   const unavailable=halt?stopped:wireless?'S’ha perdut la connexió Bluetooth.':lost
   let remove,timeout,retry,buf='',finished=false
   let cancel
@@ -108,10 +108,10 @@ async function request(link,signal,halt=false){
             if(line==='HALTED:'+id||line==='LOCAL:'+id)resolve({local:line.startsWith('LOCAL:')})
           }else if(line==='B42:'+id&&!wireless){
             resolve({version:'v4.2'})
-          }else if(line.startsWith('B43:'+id+':')&&/^[012]$/.test(line.slice(13))){
-            resolve({version:'v4.3',robot:Number(line[13])})
+          }else if(/^B4[34]:/.test(line)&&line.slice(4,13)===id+':'&&/^[012]$/.test(line.slice(13))){
+            resolve({version:'v4.'+line[2],robot:Number(line[13])})
           }else if(wireless&&line==='ERR'){
-            reject(Error('La placa ha respost, però no reconeix la prova. Per veure la versió i detectar el Cutebot, instal·la el receptor v4.3 per USB.'))
+            reject(Error('La placa ha respost, però no reconeix la prova. Per veure la versió i detectar el Cutebot, instal·la el receptor v4.4 per USB.'))
           }
         }
         if(buf.length>64)buf=buf.slice(-64)
@@ -138,7 +138,7 @@ async function request(link,signal,halt=false){
 
 export function receiverStatus(info){
   return 'Receptor '+info.version+' · '+(info.robot===0?'El Cutebot no ha respost en arrencar. Pots fer servir la micro:bit sola.':
-    info.robot?'Cutebot Pro V'+info.robot+' detectat.':'Per detectar el Cutebot, actualitza a la v4.3.')
+    info.robot?'Cutebot Pro V'+info.robot+' detectat.':'Per detectar el Cutebot, actualitza a la v4.4.')
 }
 
 export async function identify(link,signal){
@@ -158,7 +158,7 @@ export async function checkInstalled(usb){
   usb.addEventListener('status',status)
   try{
     const info=await identify(link,new AbortController().signal)
-    if(info.version!=='v4.3')throw Error(wrong)
+    if(info.version!=='v4.4')throw Error(wrong)
     return info
   }finally{
     usb.removeEventListener('serialdata',receive)
@@ -184,6 +184,10 @@ export async function openCable(signal,chosen=()=>{},nav=navigator,create=create
 export async function stopByCable(board){
   if(!board.wired)throw Error(stopped)
   const link=board.link
+  if(link.halting)throw Error('L’aturada ja està en curs.')
+  link.halting=true
+  link.cancelUpload?.()
   try{return await request(link,new AbortController().signal,true)}
   catch(e){if(board.link===link)board.disconnect();throw e}
+  finally{link.halting=false}
 }

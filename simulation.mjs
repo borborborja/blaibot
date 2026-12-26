@@ -1,4 +1,5 @@
 import {compile,icons,isSensor,specs} from './core.mjs'
+import {measure,operand} from './program.mjs'
 const $=id=>document.getElementById(id)
 const say=s=>$('status').textContent=s
 const colours=['#26334e','#ff3434','#31e372','#ffed48','#348aff','#cd55ff','#32eeff','#ffffff']
@@ -117,6 +118,15 @@ export function configure(project){
 export function cancelOnEdit(){
  if(running){stop();say('Has fet canvis. Torna a prémer Prova.')}
 }
+// Keep A and B available after the child changes the waits in Cor sense fi.
+// Sensor and chassis programs still need the controls of the normal track.
+export function boardDisplay(screenOnly){
+ const logo=!$('touchLogo').hidden,board=logo||screenOnly
+ $('demoPad').hidden=!board
+ $('touchPad').disabled=!logo
+ $('stage').classList.toggle('boardDemo',board)
+ $('stageTitle').textContent=board?'Simulador':'Pista de proves'
+}
 export async function simulate(ws,completed,failed,coach){
  resetStage()
  const token=run
@@ -134,19 +144,36 @@ export async function simulate(ws,completed,failed,coach){
  try {
    const source=[],parts=[]
    const code=compile(ws,source,parts)
+   const {extended,loop}=measure(code)
+   const limit=extended?150000:30000
+   let round=0
    let test=false,x=0,y=0,a=0,op='S',p=0
    let previous
 
    function paint(){
      $('car').style.transform='translate('+x+'px,'+y+'px) rotate('+a+'deg)'
+     // Keep a finite trail even when the program never ends.
+     if(path.length>12000)path='M'+path.slice(path.indexOf('L',4000)+1)
      path+='L'+(origin[0]+x).toFixed(1)+' '+(origin[1]+y).toFixed(1)
      trail.setAttribute('d',path)
    }
    paint()
-   for(let i=0;i<code.length;i+=3){
+   for(let i=0;i<code.length||loop>=0;i+=3){
+     if(run!==token||performance.now()-start>=limit)break
+     if(i===code.length){
+       // Give the browser time for Stop, even if the body has no wait.
+       await new Promise(resolve=>setTimeout(resolve,30))
+       if(run!==token)return
+       start=performance.now()
+       i=loop*3
+     }
      const cmd=code[i]
-     let n=Number(code.slice(i+1,i+3))
-     if(run!==token||performance.now()-start>=30000)break
+     let n=operand(code,i)
+     if(cmd==='Z'){
+       round++
+       say('Per sempre · Volta '+round+' · Prem Atura per acabar.')
+       continue
+     }
      const visible=!'JTU'.includes(cmd)
      if(visible&&coach&&previous){
        // Reading and thinking time is not part of the simulated program.
@@ -183,14 +210,17 @@ export async function simulate(ws,completed,failed,coach){
        continue
      }
      if(cmd!=='W'&&cmd!=='N'){op=cmd;p=n;continue}
-     if(!$('demoPad').hidden){
+     if(!$('touchLogo').hidden){
        const loop=parts[i/3].loops[0]
        say('Volta '+loop.cycle+'/'+loop.total+(test?' · Toc → cor':' · Sense toc → somriure'))
-     }else if(!coach)say('Simulació · '+({F:'Endavant',B:'Enrere',L:'Esquerra',R:'Dreta',S:'Aturat',G:'Corba esquerra',H:'Corba dreta'})[op])
+     }else if(!coach){
+       const action=({F:'Endavant',B:'Enrere',L:'Esquerra',R:'Dreta',S:'Aturat',G:'Corba esquerra',H:'Corba dreta'})[op]
+       say(round?'Per sempre · Volta '+round+(op==='S'?'':' · '+action):'Simulació · '+action)
+     }
      for(let j=0;j<n*2;j++){
        await new Promise(r=>setTimeout(r,50))
        if(run!==token)return
-       if(performance.now()-start>=30000)break
+       if(performance.now()-start>=limit)break
        if(op==='R'||op==='L')a+=(op==='R'?1:-1)*p*.12
        const curve=op==='G'||op==='H'
        const inner=Math.max(1,Math.floor(p/2))
@@ -203,12 +233,12 @@ export async function simulate(ws,completed,failed,coach){
    }
 
    if(run!==token)return
-   if(performance.now()-start>=30000){const message='S’ha acabat el temps. Fes una prova més curta.';say(message);failed?.(message);return}
+   if(performance.now()-start>=limit){const message='S’ha acabat el temps. Fes una prova més curta.';say(message);failed?.(message);return}
    if(coach&&previous){
      await coach.between(previous,true)
      if(run!==token)return
    }
-   say($('demoPad').hidden?'Prova acabada · motors aturats.':'Sis voltes fetes. Què passa si mantens el toc?')
+   say(!$('touchLogo').hidden?'Sis voltes fetes. Què passa si mantens el toc?':$('demoPad').hidden?'Prova acabada · motors aturats.':'Prova acabada. Prem A per repetir.')
    completed?.({code,inputs:initial})
  }catch(e){say(e.message);failed?.(e.message)}
  finally{if(token===run)stop()}

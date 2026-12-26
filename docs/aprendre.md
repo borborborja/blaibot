@@ -55,12 +55,20 @@ A la imatge, la pista simula un obstacle a 10 cm i el bloc pregunta si és a men
 
 **Per saber si ho ha entès**, demaneu a l’infant una predicció nova, una explicació amb «perquè» i una manera de comprovar-la. Encertar una opció a la primera és secundari. Una frase com «Si canvio el temps, arribarà més lluny perquè les rodes giraran més estona» ja proposa una prova possible.
 
+## El cor que no s’acaba
+
+Obriu [Cor sense fi](https://borborborja.github.io/blaibot/#batec) al simulador. Abans de prémer **A**, resseguiu els blocs amb el dit. Quan el dit arribi al fons del bloc taronja, on tornarà? Feu dues voltes i premeu **B**.
+
+Proveu de canviar només la segona espera a 2 segons. El cor estarà més estona encès o apagat? Intercanvieu els dos temps i compareu els batecs. Una volta dura el mateix en tots dos casos. Què és diferent?
+
+Per acabar, proveu de substituir **per sempre** per **repeteix 3 vegades**. Pregunteu quin dels dos programes necessita que algú l’aturi i com ho podeu demostrar.
+
 ## Del tutorial a la creació lliure
 
 - Cada **tutorial** conserva el pas i les tries al navegador. Es pot amagar la guia per veure millor els blocs. **Torna a practicar** reinicia l’experiment i conserva la marca de tutorial complet.
 - Cada **projecte** té els seus propis blocs. **Una pista** mostra una explicació i ressalta el control que pot ajudar. **Tutorial** obre la pràctica del mateix tema. L’estrella s’aconsegueix en resoldre el projecte.
 - **Copia al taller lliure** trasllada la creació i prepara els sensors simulats per repetir la prova. Si ja hi ha un programa desat, l’aplicació demana confirmació. Podeu cancel·lar sense perdre’l.
-- A **Taller lliure → Guia**, vuit targetes assenyalen controls de la pantalla. Utilitzeu **Anterior**, **Següent** o les fletxes del teclat. Podeu sortir en qualsevol moment amb la creu o amb Esc.
+- A **Taller lliure → Guia**, deu targetes assenyalen controls de la pantalla. Utilitzeu **Anterior**, **Següent** o les fletxes del teclat. Podeu sortir en qualsevol moment amb la creu o amb Esc.
 
 ![La guia del taller assenyala el nombre que canvia la durada de l’espera](guia.png)
 

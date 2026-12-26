@@ -1,7 +1,8 @@
+import {maxOrders,checkProgram} from './program.mjs'
 // The same approved, complete image is used for WebUSB and manual installation.
 export const receiver = {
-  board:'V2', version:'v4.3', bytes:1008744,
-  sha256:'a6c9588aac18ea34aa17097446dd84983a9b1a886fd6ce7eabd22f0e2b8afbe2'
+  board:'V2', version:'v4.4', bytes:1017609,
+  sha256:'3b57c782dc1c4bb1eb19203833058d8aec7a7495a20fc8ea6b35834f655dbda4'
 }
 export async function verifyReceiver(bytes, subtle=globalThis.crypto?.subtle) {
   if(!subtle || bytes.length!==receiver.bytes) throw new Error('image')
@@ -10,14 +11,13 @@ export async function verifyReceiver(bytes, subtle=globalThis.crypto?.subtle) {
   return new TextDecoder().decode(bytes)
 }
 
-// The V2 receiver reserves 297 ASCII bytes inside one constant. Locate that
+// The V2 receiver reserves 1500 ASCII bytes inside one constant. Locate that
 // exact slot in flash, even across Intel HEX records. Never rewrite a header,
 // an address, the entry point, UICR settings or an instruction.
-const width=297, prefix='BLAIBOT42[', slot=prefix+'.'.repeat(width)+']END42'
+const width=3*maxOrders, prefix='BLAIBOT44[', slot=prefix+'.'.repeat(width)+']END44'
 const hexByte=n=>n.toString(16).padStart(2,'0').toUpperCase()
 export async function programHex(bytes,code){
-  if(typeof code!=='string'||code.length>width||!/^([FBLRGHSWIMTJUENPVXQYDCa-ru-x]\d{2})+$/.test(code))
-    throw Error('Programa no vàlid. Revisa els blocs.')
+  checkProgram(code)
   const rows=(await verifyReceiver(bytes)).split('\r\n')
   const flash=new Uint8Array(512*1024)
   let base=0

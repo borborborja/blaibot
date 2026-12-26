@@ -4,7 +4,7 @@ import {extname} from 'node:path'
 import {createHash} from 'node:crypto'
 import {scripts} from './narration.mjs'
 import {programHex} from './receiver.mjs'
-import {logoCode} from './transfer.mjs'
+import {logoCode,pulseCode} from './transfer.mjs'
 import assert from 'node:assert/strict'
 const text=name=>readFileSync('dist/'+name,'utf8')
 function data(file){
@@ -52,4 +52,5 @@ assert.ok(html.includes('id="voice-welcome"')&&html.includes('<style>'+css.slice
 writeFileSync('dist/BlaiBot.html',html)
 writeFileSync('dist/BlaiBot-cor.hex',await programHex(readFileSync('dist/BlaiBot.hex'),'E01'))
 writeFileSync('dist/BlaiBot-placa.hex',await programHex(readFileSync('dist/BlaiBot.hex'),logoCode))
+writeFileSync('dist/BlaiBot-batec.hex',await programHex(readFileSync('dist/BlaiBot.hex'),pulseCode))
 console.log('BlaiBot.html',Buffer.byteLength(html),'bytes')

@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#fcfbf6">
   <title>BlaiBot · Projectes de robòtica</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=4.5.0">
+  <link rel="stylesheet" href="style.css?v=4.6.0">
 </head>
 <body>
-<header>
+<header id="siteHeader">
   <div class="top">
     <a class="brand" href="#projectes" aria-label="BlaiBot, inici"><span id="logo"></span>BlaiBot</a>
     <nav aria-label="Seccions">
@@ -49,14 +49,15 @@
   <footer>Tots els tutorials funcionen al simulador. <button class="link" id="openFamily">Guia per a famílies</button></footer>
 </main>
 <main id="lab" hidden>
-  <div class="lab-title">
+  <div class="lab-title" id="workTitle">
     <a id="backHome" href="#projectes" aria-label="Torna als projectes" class="outline square"><i data-icon="back"></i></a>
     <h1 id="labTitle"></h1>
     <div id="stepProgress"></div>
-    <button class="quiet" id="openTour" aria-label="Guia del taller" aria-haspopup="dialog" hidden><i data-icon="book"></i>Guia</button>
+    <button class="quiet" id="openTour" aria-label="Guia del taller" aria-haspopup="dialog" hidden><i data-icon="book"></i><span>Guia</span></button>
+    <button id="capacity" class="quiet" aria-haspopup="dialog"><i data-icon="meter"></i><span></span></button>
     <div id="freeTools">
       <select id="level" aria-label="Nivell"><option value="0">Principiant</option><option value="1">Mitjà</option><option value="2">Avançat</option></select>
-      <select id="examples" aria-label="Exemples"><option value="">Exemples</option><option value="walk">Primer viatge</option><option value="lights">Llums i so</option><option value="clap">Palmada</option><option value="line">Pista de línia</option><option value="obstacle">Obstacle</option><option value="wheel">Una volta</option></select>
+      <select id="examples" aria-label="Exemples"><option value="">Exemples</option><option value="walk">Primer viatge</option><option value="forever">Cor sense fi</option><option value="minute">Un minut</option><option value="lights">Llums i so</option><option value="clap">Palmada</option><option value="line">Pista de línia</option><option value="obstacle">Obstacle</option><option value="wheel">Una volta</option></select>
     </div>
     <button id="restart" class="quiet" title="Reinicia el projecte" aria-label="Reinicia el projecte"><i data-icon="reset"></i><span>Reinicia</span></button>
     <button id="toggleGuide" class="outline" aria-controls="guide" aria-expanded="true" hidden></button>
@@ -70,15 +71,19 @@
   <div class="panels">
     <section id="guide" class="panel" aria-label="Guia del projecte" aria-live="polite"></section>
     <section id="desk" class="panel" aria-label="Editor de blocs">
-      <div class="bar">
+      <div class="bar" id="deskTools">
         <h2>El teu programa</h2>
         <button id="blockBook" class="quiet" aria-haspopup="dialog" hidden><i data-icon="book"></i><span>Toca un bloc</span></button>
         <span id="trace" role="status" hidden></span>
-        <button id="paletteToggle" class="quiet" aria-expanded="true" aria-controls="editor"><i data-icon="blocks"></i>Blocs</button>
+        <button id="paletteToggle" class="quiet" aria-expanded="true" aria-controls="editor"><i data-icon="blocks"></i><span>Blocs</span></button>
         <button id="sendNow" title="Envia el programa i comença amb A"><i data-icon="upload"></i><span>Envia<span class="longSend"> al robot</span></span></button>
         <button id="liveStart" class="quiet" aria-haspopup="dialog"><i data-icon="signal"></i>En directe</button>
         <button id="undo" class="quiet" aria-label="Desfés" title="Desfés"><i data-icon="undo"></i><span>Desfés</span></button>
-        <button id="fit" class="quiet square" title="Centra els blocs" aria-label="Centra els blocs"><i data-icon="expand"></i></button>
+        <button id="fit" class="quiet square" title="Centra els blocs" aria-label="Centra els blocs"><i data-icon="center"></i><span>Centra</span></button>
+        <div id="viewTools" role="group" aria-label="Vista del taller">
+          <button id="toggleStage" aria-expanded="true" aria-controls="stage freeHelp"><i data-icon="pane"></i><span>Simulador</span></button>
+          <button id="toggleHeader" aria-expanded="true" aria-controls="siteHeader workTitle"><i data-icon="wider"></i><span>Amplia</span></button>
+        </div>
       </div>
       <div id="delivery" hidden>
         <div id="deliveryText" role="status"></div>
@@ -165,7 +170,7 @@
       <div class="measures">
         <div><small>Ordre de motor</small><strong id="motors">—</strong></div>
         <div><small>Última lectura</small><strong id="lastReading">—</strong></div>
-        <div><small>Temps actiu</small><strong id="timer">—</strong></div>
+        <div><small id="timerTitle">Temps actiu</small><strong id="timer">—</strong></div>
         <div><small>Temperatura de la placa</small><strong id="boardTemp">—</strong></div>
       </div>
       <h3 id="eventsHeading">Passos confirmats</h3>
@@ -269,7 +274,7 @@
 </dialog>
 <dialog id="pairGuide" aria-labelledby="pairTitle">
   <button class="close" aria-label="Tanca l’ajuda de connexió" data-close><i data-icon="close"></i></button>
-  <p class="kicker">Bluetooth · BlaiBot 4.5.0</p>
+  <p class="kicker">Bluetooth · BlaiBot 4.6.0</p>
   <h2 id="pairTitle">Connecta la micro:bit</h2>
   <div id="pairTabs" role="group" aria-label="Pas de connexió">
     <button id="goPair">1 · Vincula</button>
@@ -389,20 +394,38 @@
   <details id="importPanel">
     <summary>Enganxa els blocs que has copiat</summary>
     <label for="pastedBlocks">Codi BB1 o enllaç de BlaiBot</label>
-    <textarea rows="3" id="pastedBlocks" maxlength="8192" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+    <textarea rows="3" id="pastedBlocks" maxlength="33792" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
     <button class="outline" id="previewBlocks">Obre una còpia temporal</button>
     <p id="pasteResult" role="status"></p>
   </details>
-  <p id="usbOnComputer" hidden>La primera instal·lació del receptor BlaiBot v4.3 es fa per USB des d’un ordinador.</p>
+  <p id="usbOnComputer" hidden>La primera instal·lació del receptor BlaiBot v4.4 es fa per USB des d’un ordinador.</p>
   <div id="prepareRobot">
     <button id="openUsb" class="outline"><i data-icon="usb"></i>Actualitza el firmware</button>
     <span>Només per a la primera instal·lació o si el receptor és antic.</span>
   </div>
   <button class="link" id="heartTest">Obre la prova del cor sense moure les rodes</button>
 </dialog>
+<dialog id="capacityDialog" aria-labelledby="capacityTitle">
+  <button class="close" aria-label="Tanca" data-close><i data-icon="close"></i></button>
+  <p class="kicker">Taller lliure · micro:bit V2</p>
+  <h2 id="capacityTitle">Quant ocupa el programa?</h2>
+  <p id="capacityError" role="status" hidden></p>
+  <div id="capacityBars">
+    <label>Ordres <b id="orderTotal"></b><progress id="orderBar" max="500"></progress></label>
+    <label>Esperes i notes <b id="timeTotal"></b><progress id="timeBar" max="1200"></progress></label>
+  </div>
+  <p>Un bloc pot generar diverses ordres. «Repeteix» compta totes les voltes, i «si» compta els dos camins.</p>
+  <div class="box">
+    <h3>Vols repetir sense fi?</h3>
+    <p>A <b>Mitjà → Control</b>, encaixa <b>per sempre</b> al final. Només compta una volta. Si mous les rodes, posa <b>atura els motors</b> al final de la volta.</p>
+    <p>Prova <b>Exemples → Cor sense fi</b>. Prem <b>Atura</b> a la pantalla o <b>B</b> a la placa per acabar.</p>
+    <div class="loopActions"><div id="foreverVoice"></div><button id="openPulse" class="outline"><i data-icon="play"></i>Obre Cor sense fi</button></div>
+  </div>
+  <p>Per a «per sempre», més de 99 ordres o més de 29 segons, fes servir el receptor <b>v4.4</b>. L’opció <b>USB → Grava per USB</b> instal·la el receptor i els blocs junts.</p>
+</dialog>
 <dialog id="liveDialog" aria-labelledby="liveHeading">
   <button class="close" aria-label="Tanca" data-close><i data-icon="close"></i></button>
-  <p class="kicker" id="liveTransport">Robot real · Receptor v4.3</p>
+  <p class="kicker" id="liveTransport">Robot real · Receptor v4.4</p>
   <h2 id="liveHeading">Execució en directe</h2>
   <fieldset id="liveModes">
     <legend>Com vols començar?</legend>
@@ -410,6 +433,7 @@
     <label><input id="stepMode" type="radio" name="liveMode"> Bloc a bloc</label>
   </fieldset>
   <p id="modeInfo" aria-live="polite"></p>
+  <p id="loopNotice" hidden><b>Per sempre</b> repeteix els blocs fins que premis <b>Atura</b> o el botó <b>B</b>.</p>
   <p>El programa del botó A es conserva. Les rodes giren durant les esperes i les notes. Mantén aquesta pestanya a la vista.</p>
   <p>Prem <b>B</b> per aturar els motors. Si no responen, apaga el robot. La pausa i el botó B no desconnecten els servos.</p>
   <div class="box">
@@ -421,7 +445,7 @@
 </dialog>
 <dialog id="cable" aria-labelledby="cableTitle">
   <button class="close" aria-label="Tanca la connexió per cable" data-close><i data-icon="close"></i></button>
-  <p class="kicker">USB · micro:bit V2 · BlaiBot 4.5.0</p>
+  <p class="kicker">USB · micro:bit V2 · BlaiBot 4.6.0</p>
   <h2 id="cableTitle">Programa per USB</h2>
   <div id="cableSource"><i data-icon="blocks"></i><b id="cableName"></b><div id="cableVoice"></div></div>
   <p id="cableStatus" role="status" aria-live="polite"></p>
@@ -429,7 +453,7 @@
   <div id="cableChoices">
     <section id="keepProgram">
       <h3>Desa el programa a la placa</h3>
-      <p>Inclou el receptor v4.3 i els blocs. <b>Substitueix el programa anterior</b> i es conserva quan apaguis la placa.</p>
+      <p>Inclou el receptor v4.4 i els blocs. <b>Substitueix el programa anterior</b> i es conserva quan apaguis la placa.</p>
       <div class="cableActions">
         <button id="flashProgram" class="primary" aria-haspopup="dialog"><i data-icon="usb"></i>Grava per USB</button>
         <button id="downloadProgram" class="outline"><i data-icon="save"></i>Descarrega el .hex</button>
@@ -461,7 +485,7 @@
 <dialog id="firmware" aria-labelledby="usbTitle">
   <button id="closeUsb" class="close" aria-label="Tanca l’actualització"><i data-icon="close"></i></button>
   <p class="kicker">USB · Només per a adults</p>
-  <h2 id="usbTitle">Receptor BlaiBot v4.3</h2>
+  <h2 id="usbTitle">Receptor BlaiBot v4.4</h2>
   <p>Aquesta instal·lació <b>substitueix el programa actual</b> de la micro:bit V2. Guarda’n una còpia si el vols recuperar. No actualitza DAPLink.</p>
   <ol>
     <li>Apaga el Cutebot, treu la placa i connecta-la per USB amb un cable de dades.</li>
@@ -473,7 +497,7 @@
     <button class="outline" id="cancelUsbCheck" hidden>Cancel·la la comprovació</button>
     <div id="usbConfirm" hidden>
       <label><input type="checkbox" id="agree"> Vull substituir el programa de la placa seleccionada.</label>
-      <button class="primary" id="usbInstall" disabled>Instal·la el receptor v4.3</button>
+      <button class="primary" id="usbInstall" disabled>Instal·la el receptor v4.4</button>
     </div>
     <progress id="usbProgress" aria-label="Instal·lació del receptor" max="100" hidden></progress>
   </div>
@@ -551,5 +575,5 @@
   <input id="slider" type="range" aria-label="Tria el valor"><span id="help" role="status"></span>
   <div><button type="button" class="outline" id="cancel">Cancel·la</button><button class="primary" id="accept">Fet</button></div>
 </form></dialog>
-<script src="app.js?v=4.5.0"></script>
+<script src="app.js?v=4.6.0"></script>
 </body></html>

@@ -3,6 +3,7 @@ import {cableAvailable} from './cable.mjs'
 import {pairingHelp} from './pairing.mjs'
 import {stream,readingText,motion} from './live.mjs'
 import {compile,specs,needsRobot,missingRobot} from './core.mjs'
+import {measure,upgrade} from './program.mjs'
 import {editor} from './editor.mjs'
 import {cancelOnEdit} from './simulation.mjs'
 const $=id=>document.getElementById(id)
@@ -61,10 +62,13 @@ function open(){
   try{
     const code=compile(editor.workspace)
     if(board.link?.info?.robot===0&&needsRobot(code))throw Error(missingRobot)
+    const {extended,loop}=measure(code)
+    if(extended&&board.link?.info?.version&&board.link.info.version!=='v4.4')throw Error(upgrade)
     const duration=code.match(/.../g).reduce((t,s)=>t+(s[0]==='W'?Number(s.slice(1))*100:s[0]==='N'?200:500),0)
-    canSlow=duration<=22000
+    canSlow=duration<=(extended?155000:22000)
+    $('loopNotice').hidden=loop<0
     text('liveError','')
-  }catch(e){text('liveError',e.message);$('readyLive').disabled=true}
+  }catch(e){$('loopNotice').hidden=true;text('liveError',e.message);$('readyLive').disabled=true}
   mode()
   dialog.showModal()
 }
@@ -115,6 +119,7 @@ async function start(){
   try{code=compile(editor.workspace,source,parts)}
   catch(e){text('liveError',e.message);return}
   const controls={parts,manual:$('stepMode').checked}
+  text('timerTitle',measure(code).loop<0?'Temps actiu':'Temps de la volta')
   const pace=$('slow').checked&&!$('paceOption').hidden?500:0
   dialog.close()
   controller=new AbortController()
@@ -137,9 +142,9 @@ async function start(){
   $('resumeLive').onclick=e=>{if(e.detail<=1)controls.resume?.()}
   $('pauseLive').onclick=()=>controls.pause?.()
   buttons('busy')
-  let drive='Aturat',active=false,previous,timing,interactive
+  let drive='Aturat',active=false,previous,timing,interactive,steps=0
   const label=i=>source[i].toString(66).replaceAll('\u00a0',' ').replace(/(\d)\.(\d)/g,'$1,$2')
-  const loops=i=>parts[i].loops.map(({cycle,total})=>' · Volta '+cycle+' de '+total).join('')
+  const loops=(i,round)=>(round?' · ∞ Volta '+round:'')+parts[i].loops.map(({cycle,total})=>' · Volta '+cycle+' de '+total).join('')
   function countdown(e,ms,paused=false){
     if(!interactive||e.op!=='W'||!ms||e.n<5&&!paused)return
     const bar=$('timeLeft')
@@ -151,16 +156,16 @@ async function start(){
     $('countdown').hidden=false
     if(!paused)timing=e
   }
-  function show(index,number,caption,why,next){
+  function show({index,round},number,caption,why,next){
     timing=null
     $('countdown').hidden=true
     $('liveLesson').hidden=false
-    text('stepCaption','Pas '+number+' · '+caption+loops(index))
+    text('stepCaption','Pas '+number+' · '+caption+loops(index,round))
     text('activeBlock',label(index))
     text('explainLive',why)
     $('nextPreview').hidden=next===undefined
-    if(next!==undefined)text('nextBlock',label(next)+loops(next))
-    highlight(source[index],source[next])
+    if(next!==undefined)text('nextBlock',label(next.index)+loops(next.index,next.round))
+    highlight(source[index],source[next?.index])
   }
   function notify(e){
     if(e.type==='ready'){
@@ -194,7 +199,7 @@ async function start(){
       $('nextPreview').hidden=true
       return
     }
-    const i=e.index,block=source[i],part=parts[i],step=log.children.length+1
+    const i=e.index,block=source[i],part=parts[i],step=steps+1
     if(e.type==='paused'){
       const mid=!!(e.remaining||part.offset)
       text('liveState',mid?'En pausa dins del bloc':'En pausa · Tu tries quan seguim')
@@ -202,19 +207,19 @@ async function start(){
       buttons('paused',mid)
       if(mid){
         const left=e.remaining?(e.op==='N'?'Queden '+seconds(e.remaining)+' de la nota.':'L’espera continuarà des d’aquí.'):'Encara queden ordres dins d’aquest bloc.'
-        show(i,step,'En pausa','Les rodes estan quietes. '+left)
+        show(e,step,'En pausa','Les rodes estan quietes. '+left)
         countdown(e,e.remaining,true)
       }else if(previous){
-        show(previous.index,step-1,'Fet',previous.why,i)
+        show(previous,step-1,'Fet',previous.why,e)
       }else{
-        show(i,1,'A punt','Què creus que farà? Prem «Bloc següent» per provar-ho.')
+        show(e,1,'A punt','Què creus que farà? Prem «Bloc següent» per provar-ho.')
       }
       return
     }
     if(e.type==='during'){
       text('motors',drive)
       const now=e.op==='N'?'Sona la nota '+specs.note[3][e.n]+'.':e.duration<e.n*100?'El robot reprèn l’espera.':'El robot espera '+seconds(e.duration)+'.'
-      show(i,step,'Ara',now+(drive==='Aturat'?' Les rodes estan quietes.':' Les rodes giren.'))
+      show(e,step,'Ara',now+(drive==='Aturat'?' Les rodes estan quietes.':' Les rodes giren.'))
       countdown(e,e.duration)
       return
     }
@@ -224,7 +229,7 @@ async function start(){
     }
     if(e.op==='W'||e.op==='N')text('motors','Aturat')
     if(part.offset+1<part.size){
-      show(i,step,'Ara','El robot està fent la seqüència d’aquest bloc.')
+      show(e,step,'Ara','El robot està fent la seqüència d’aquest bloc.')
       return
     }
     let entry=label(i)
@@ -235,19 +240,24 @@ async function start(){
       entry=reading
     }
     const why=explain(e,block,part,drive)
-    previous={index:i,why}
-    show(i,step,'Fet',why)
+    previous={index:i,round:e.round,why}
+    steps=step
+    show(e,step,'Fet',why)
     const row=document.createElement('li')
     const review=document.createElement('button')
-    review.textContent=step+'. '+entry+loops(i)
+    review.textContent=step+'. '+entry+loops(i,e.round)
     review.disabled=true
     review.onclick=()=>{
-      show(i,step,'Revisió',why)
+      show(e,step,'Revisió',why)
       for(const b of log.querySelectorAll('button'))b.removeAttribute('aria-current')
       review.setAttribute('aria-current','step')
     }
     row.append(review)
     log.prepend(row)
+    if(log.children.length>500){
+      log.lastElementChild.remove()
+      text('eventsHeading','Últims 500 passos confirmats')
+    }
   }
   try{
     await stream(code,board,controller.signal,notify,pace,controls)
@@ -256,13 +266,13 @@ async function start(){
     $('liveHelp').hidden=!e.stage
     $('liveHelp').onclick=()=>{exit();pairingHelp(e)}
     text('motors',active?'Comprova el robot. Si cal, prem B o apaga’l.':'—')
-    if(previous)show(previous.index,log.children.length,'Últim pas fet',previous.why)
+    if(previous)show(previous,steps,'Últim pas fet',previous.why)
     else{highlight();$('liveLesson').hidden=true}
   }finally{
     controller=null
     lock(false)
     for(const b of log.querySelectorAll('button'))b.disabled=false
-    if(log.children.length)text('eventsHeading','Toca un pas per veure el bloc')
+    if(log.children.length)text('eventsHeading',steps>500?'Últims 500 passos · Toca’n un per veure el bloc':'Toca un pas per veure el bloc')
     if(location.hash!==route)exit()
   }
 }

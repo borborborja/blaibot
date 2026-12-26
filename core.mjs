@@ -1,4 +1,5 @@
 import {linkFor} from './ble.mjs'
+import {maxOrders,checkProgram,jump,tooMany,upgrade} from './program.mjs'
 export {service} from './ble.mjs'
 
 // Each row describes a block, its palette tier and the opcode understood by the receiver.
@@ -36,7 +37,7 @@ export const limits={
   SERVO:[0,90,1,'Parells de graus (× 2)'],X:[0,4,1,'Columna'],Y:[0,4,1,'Fila'],
   POWER:[1,60,1,'Velocitat (%)'],
   DURATION:[0.1,9.9,10,'Espera (segons)'],
-  TIMES:[1,10,1,'Repeticions'],
+  TIMES:[1,99,1,'Repeticions'],
   CM:[2,99,1,'Distància (cm)']
 }
 export function validNumber(name,raw) {
@@ -59,7 +60,7 @@ export function compile(ws,source=[],parts=[]) {
   const roots = ws.getTopBlocks(false)
   if (roots.length !== 1 || roots[0].type !== 'go') fail('Uneix tots els blocs sota un únic inici amb A.')
   function seq(block, depth=0, map=source, detail=parts) {
-    if (!block) fail('Afegeix blocs dins de cada inici, repeteix o si.')
+    if (!block) fail('Afegeix blocs dins de cada inici, repetició o «si».')
     if (depth>8) fail('Hi ha massa blocs encaixats.')
     let code = ''
     for(let b=block; b; b=b.getNextBlock()) {
@@ -94,10 +95,19 @@ export function compile(ws,source=[],parts=[]) {
         case 'signal': code+=['N00N04N02N07','N05W01N02N03N00'][choice(b,'STYLE',1)];break
         case 'S': code+='S00'; break
         case 'control_wait': code+='W'+arg(num('DURATION')); break
+        case 'control_forever': {
+          if(depth||b.getNextBlock())fail('Posa «per sempre» al final, fora dels altres blocs de control.')
+          map.push(b)
+          detail.push(null)
+          code+='Z00'+seq(field('SUBSTACK'),depth+1,map,detail)
+          break
+        }
         case 'control_repeat': {
           const nested=[],inner=[]
           const count=num('TIMES')
-          code+=seq(field('SUBSTACK'),depth+1,nested,inner).repeat(count)
+          const body=seq(field('SUBSTACK'),depth+1,nested,inner)
+          if(code.length+body.length*count>maxOrders*3)fail(tooMany)
+          code+=body.repeat(count)
           for(let i=0;i<count;i++){
             map.push(...nested)
             for(const item of inner)detail.push(item&&{...item,loops:[{cycle:i+1,total:count},...item.loops]})
@@ -127,7 +137,7 @@ export function compile(ws,source=[],parts=[]) {
           const body=seq(field('SUBSTACK'),depth+1,map,detail)
           if(b.type==='control_if_else'){map.push(b);detail.push(null)}
           const other=b.type==='control_if_else'?seq(field('SUBSTACK2'),depth+1,map,detail):''
-          code+=prefix+arg(body.length/3+(other?1:0))+body+(other?'J'+arg(other.length/3)+other:'')
+          code+=prefix+jump(body.length/3+(other?1:0))+body+(other?'J'+jump(other.length/3)+other:'')
           break
         }
         default:
@@ -141,38 +151,56 @@ export function compile(ws,source=[],parts=[]) {
           detail.push({offset,size,loops:[]})
         }
       }
-      if(code.length>297) fail('Redueix el programa a 99 ordres comptant les repeticions.')
+      if(code.length>maxOrders*3)fail(tooMany)
     }
     return code
   }
   const code=seq(roots[0].getNextBlock())
-  const ticks=code.match(/[WN]../g)?.reduce((sum,s)=>sum+(s[0]==='N'?2:Number(s.slice(1))),0) || 0
-  if(ticks>290) fail('Redueix les esperes i notes a 29 segons en total.')
+  checkProgram(code)
   return code
 }
 
 // Mirror firmware/main.ts onBoard(). Check every branch, even one that
 // the current sensor value would skip. The board independently enforces it.
-export const needsRobot=code=>/[^EPVNWabcdefgqTUJ0-9]/.test(code)
+export const needsRobot=code=>{
+  for(let i=0;i<code.length;i+=3)if(!'EPVNWabcdefgqTUJZ'.includes(code[i]))return true
+  return false
+}
 export const missingRobot='Aquest programa necessita el Cutebot. Apaga el robot, revisa el muntatge i torna a connectar. Per provar la micro:bit sola, fes servir la pantalla, els sensors de la placa o el so.'
 
 export async function upload(code,bluetooth,progress=()=>{}) {
+  const {extended}=checkProgram(code)
+  const begin=extended?'BEGIN4':'BEGIN3'
   const session=linkFor(bluetooth)
   const link=await session.connect({onChoose:()=>progress('connecting')})
-  let complete=false,refused=false
+  if(link.halting||link.cancelUpload)throw Error('Espera que acabi l’operació en curs.')
+  let complete=false,refused=false,interrupted=false,cancel
+  const stopped=Error('Enviament interromput. Torna a enviar els blocs abans de prémer A.')
+  // An explicit cable halt has priority over every pending fragment. Keep
+  // this connection open for its own, separately identified confirmation.
+  link.cancelUpload=()=>{
+    interrupted=refused=true
+    cancel?.()
+  }
   try {
     if(link.info?.robot===0&&needsRobot(code)){
       refused=true
       throw Error(missingRobot)
     }
-    const lines=['BEGIN3',...code.match(/.{1,15}/g).map(s=>'+'+s),'END'+code.length]
+    if(extended&&link.info?.version&&link.info.version!=='v4.4'){
+      refused=true
+      throw Error(upgrade)
+    }
+    const lines=[begin,...code.match(/.{1,15}/g).map(s=>'+'+s),'END'+code.length]
     let sentLines=0
     progress('uploading',0,lines.length)
     for(const line of lines) {
+      if(interrupted)throw stopped
       if(!session.connected||session.link!==link)throw Error('S’ha desconnectat la placa. Torna a enviar el programa.')
       let timer,unlisten
       try {
         await new Promise((resolve,reject)=>{
+          cancel=()=>reject(stopped)
           let data='',sent=false,confirmed=false
           const lost=()=>reject(Error('S’ha desconnectat la placa. Torna a enviar el programa.'))
           timer=setTimeout(()=>reject(Error('Sense confirmació. Torna a enviar el programa.')),5000)
@@ -187,12 +215,12 @@ export async function upload(code,bluetooth,progress=()=>{}) {
                 return
               }
               // No transfer was opened. Keep the cable available to stop A.
-              if(line==='BEGIN3'&&link.kind==='usb'&&data==='BUSY\n'){
+              if(line===begin&&link.kind==='usb'&&data==='BUSY\n'){
                 refused=true
                 reject(Error('El robot està en marxa. Prem Atura o B abans de tornar a enviar.'))
                 return
               }
-              const reason=data==='BUSY\n'?'El robot està en marxa. Prem B i torna-ho a provar.':line==='BEGIN3'?'Receptor antic o incompatible. Instal·la el receptor v4.3 per USB.':'El robot no ha confirmat el programa. Torna-ho a provar.'
+              const reason=data==='BUSY\n'?'El robot està en marxa. Prem B i torna-ho a provar.':line==='BEGIN4'?upgrade:line==='BEGIN3'?'Receptor antic o incompatible. Instal·la el receptor v4.4 per USB.':'El robot no ha confirmat el programa. Torna-ho a provar.'
               reject(Error(reason))
               return
             }
@@ -201,12 +229,17 @@ export async function upload(code,bluetooth,progress=()=>{}) {
           },lost)
           link.write(line).then(()=>{sent=true;if(confirmed)resolve()},reject)
         })
+        if(interrupted)throw stopped
         progress('uploading',++sentLines,lines.length)
       } finally {
+        cancel=null
         clearTimeout(timer)
         unlisten?.()
       }
     }
     complete=true
-  } finally { if(session.link===link&&((!complete&&!refused)||session!==bluetooth))session.disconnect() }
+  } finally {
+    delete link.cancelUpload
+    if(session.link===link&&((!complete&&!refused)||session!==bluetooth))session.disconnect()
+  }
 }

@@ -72,7 +72,7 @@ const script=(await build({stdin:{resolveDir:process.cwd(),contents:`
       if(!/^B\\?[a-f0-9]{8}\\n$/.test(line))throw Error('Unexpected command')
       state.probes++
       if(state.silent)return
-      for(const listener of serial)listener({data:'B43:'+line.slice(2,10)+':0\\n'})
+      for(const listener of serial)listener({data:'B44:'+line.slice(2,10)+':0\\n'})
     },
     async flash(source,opts){
       if(!serial.size)throw Error('Serial listener missing')
@@ -141,7 +141,7 @@ try{
     await p.evaluate(fails=>fails?testUsb.fail():testUsb.finish(),fails)
     await p.waitForSelector('#closeUsb:enabled')
     if(fails)assert.match(await p.innerText('#usbMessage'),/No s’ha pogut confirmar/)
-    else assert.match(await p.innerText('#usbMessage'),/Transferència completada.*v4\.3.*micro:bit sola/)
+    else assert.match(await p.innerText('#usbMessage'),/Transferència completada.*v4\.4.*micro:bit sola/)
   }
   assert.equal(await p.evaluate(()=>testUsb.calls),2)
   assert.equal(await p.evaluate(()=>testUsb.releases),4)
@@ -203,7 +203,7 @@ try{
   assert.deepEqual(await p.evaluate(()=>window.webUsbPickerFilters),[{vendorId:0x0d28,productId:0x0204}])
   assert.ok(await p.isHidden('#usbConfirm'))
   await p.click('#flashProgram')
-  assert.match(await p.innerText('#usbTitle'),/Grava el programa i el receptor v4\.3/)
+  assert.match(await p.innerText('#usbTitle'),/Grava el programa i el receptor v4\.4/)
   await p.click('#manual summary')
   const file=p.waitForEvent('download')
   await p.click('#hex')
@@ -214,7 +214,7 @@ try{
   await p.click('#closeUsb')
   await p.click('#openRobot')
   await p.click('#openUsb')
-  assert.match(await p.innerText('#usbTitle'),/^Receptor BlaiBot v4\.3$/)
+  assert.match(await p.innerText('#usbTitle'),/^Receptor BlaiBot v4\.4$/)
   assert.equal(await p.textContent('#hex'),'Descarrega BlaiBot.hex')
   assert.deepEqual(errors,[])
   console.log('WebUSB simulat, cancel·lació, rebuig de V1, desconnexió, confirmació, blocs i còpia manual OK')

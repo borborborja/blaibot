@@ -9,6 +9,7 @@ export const opt=(id,n,next='')=>block(id,attr('OPTION',n),next)
 export const conditional=(sensor,yes,no,next='')=>block('control_if_else',
   '<value name="CONDITION">'+sensor+'</value><statement name="SUBSTACK">'+yes+'</statement><statement name="SUBSTACK2">'+no+'</statement>',next)
 export const repeat=(n,body)=>block('control_repeat',val('TIMES',n)+'<statement name="SUBSTACK">'+body+'</statement>')
+export const forever=body=>block('control_forever','<statement name="SUBSTACK">'+body+'</statement>')
 const drive=(id,after='')=>block(id,val('POWER',35),after)
 const point=(x,y,next='')=>block('pixel',val('X',x)+val('Y',y),next)
 const sonar=block('sonar',val('CM',25))

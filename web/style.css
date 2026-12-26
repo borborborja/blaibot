@@ -150,7 +150,8 @@ body.working .top{max-width:1470px;width:95%;min-height:68px}
 .boardDemo #matrix{width:90px;height:90px;gap:5px;padding:5px;background:#1a283b}
 .boardDemo #matrix i{background:#475264;border-radius:3px}
 .boardDemo #matrix .on{background:#ff565a;box-shadow:0 0 5px #ff575fb5}
-@media(max-width:760px){#stage.boardDemo{order:0}}
+#touchPad:disabled{opacity:1;pointer-events:none}
+@media(max-width:760px){#lab:has(#copyNotice:not([hidden])) #stage.boardDemo{order:0}}
 .play{padding-top:12px}
 #status{font-size:14px;color:#3e586b;line-height:1.25;overflow-wrap:anywhere}
 #test{font-size:17px}#halt{color:#b72f44}
@@ -1107,4 +1108,158 @@ header:has(#stopCable:not([hidden])):not([inert]){position:sticky;top:0;z-index:
   #directions button{min-height:78px}
   #circuit{max-height:30vh}
   #padControls,#padView,#padInfo{padding:14px 18px}
+}
+
+/* Taller lliure. A single toolbar spans both columns, even on an iPad
+   in portrait. The same actions stay in the guided editor on other routes. */
+#viewTools,#fit span,#capacity{display:none}
+.free #capacity{display:inline-flex;font-size:14px;min-height:42px;gap:6px;color:#35546b;background:#e8eff4;font-variant-numeric:tabular-nums;white-space:nowrap}
+.free #capacity:hover{background:#dbe8f0}
+.free #capacity[data-state=near],.free #capacity[data-state=error],#capacityError{background:#fff0c8;color:#70420a}
+#capacityDialog{width:min(94vw,540px)}
+#capacityDialog p:not(.kicker){font-size:16px;line-height:1.4;margin:12px 0}
+#capacityDialog p:last-child{margin-bottom:0}
+#capacityError,#capacityBars{border-radius:14px;padding:12px 16px}
+#capacityBars{background:#e8f7f3;margin:16px 0}
+#capacityBars label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;font-size:15px}
+#capacityBars label+label{margin-top:12px}
+#capacityBars b{color:var(--green);font-variant-numeric:tabular-nums}
+#capacityBars progress{grid-column:1/-1;width:100%;height:13px}
+.loopActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#lab.free #workTitle{min-height:64px;gap:12px}
+#lab.free #freeTools select{max-width:155px}
+#lab.free #openTour{min-height:42px}
+.free>#deskTools{background:white;border:1px solid var(--line);border-radius:18px;gap:6px;padding:7px 10px;margin-bottom:12px;box-shadow:var(--shadow);flex:none}
+.free>#deskTools h2,.free.monitoring>#deskTools{display:none}
+.free>#deskTools button,.free #workTitle button,.free #stage button{touch-action:manipulation}
+.free>#deskTools>button,.free #viewTools button{min-height:44px;min-width:44px;white-space:nowrap;gap:7px;padding:9px 12px;font-size:15px}
+.free #fit span{display:inline}
+.free #sendNow{margin-left:auto}
+.free #liveStart{background:#e8f6f1;border:1px solid #abdcd0}
+.free #liveStart:hover{background:#d2f3e7}
+.free #viewTools{display:flex;align-items:center;gap:4px;padding-left:10px;border-left:1px solid var(--line);margin-left:4px}
+.free #viewTools button{border:1px solid var(--line);color:#29455e}
+.free #viewTools button:hover{background:#f2f6f8}
+.free #viewTools #toggleStage[aria-expanded=true]{background:var(--mint);border-color:#bce4d8;color:var(--green)}
+.free #viewTools #toggleHeader[aria-expanded=false]{background:var(--ink);border-color:var(--ink);color:white}
+.free #toggleStage[aria-expanded=false] .icon{color:var(--sub)}
+.free:not(.monitoring).no-stage :is(#stage,#freeHelp){display:none}
+#lab.free.no-stage:not(.monitoring) .panels{grid-template-columns:minmax(0,1fr);grid-template-areas:'desk';grid-template-rows:minmax(0,1fr)}
+.wide-workshop header,#lab.free.wide #workTitle{display:none}
+#lab.free.wide:not([hidden]){max-width:none;width:100%;height:100dvh;min-height:0;padding:0 10px max(10px,env(safe-area-inset-bottom))}
+#lab.free.wide #deskTools{border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;margin:0 -10px 9px;padding-inline:12px}
+#lab.free.wide #deskTools:has(#stopCable:not([hidden])){position:sticky;top:0;z-index:40}
+#lab.free.wide #robotTools :is(#connectRobot,#openRobot){display:none}
+#lab.free.wide #robotTools{margin:0 0 0 1px}
+#lab.free #desk{border-radius:18px}
+.free #desk #delivery{border-bottom:1px solid var(--line)}
+.free #stage .play{flex-wrap:wrap}
+.free #stage #status{flex:1 1 98px}
+.free #stage.running #halt{background:#ad2443;color:white;border-color:#ad2443;min-width:44px}
+.free #stage.running #halt:after{content:'Atura'}
+.free #stage.running #test{display:none}
+@media(min-width:700px){
+  #lab.free:not(.monitoring){padding-bottom:12px;min-height:620px}
+  #lab.free:not(.monitoring) .panels{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) clamp(285px,30%,402px);grid-template-areas:'desk stage' 'desk help';grid-template-rows:auto minmax(0,1fr)}
+  #lab.free:not(.monitoring) #desk{height:auto}
+  #lab.free #freeHelp{padding:14px 16px}
+  #lab.free #freeHelp .guideHead{align-items:center}
+  #lab.free #freeHelp h2{font-size:18px}
+  .free #stage{padding:0 14px 13px}
+  .free #stage .play{padding-top:8px}
+  .free #stage .bar{min-height:45px;padding:4px 0}
+  .free #stage #test{padding-inline:15px}
+  .free #stage .inputs{margin-top:5px}
+  #lab.free.no-stage.wide{min-height:330px}
+  #lab.free.wide:not(.no-stage){min-height:535px}
+  .free #board #editor{zoom:1}
+}
+@media(min-width:700px) and (max-width:760px){
+  #lab.free:not(.wide,.monitoring){height:calc(100dvh - 100px)}
+}
+@media(min-width:700px) and (max-height:740px){
+  .free #stage:not(.boardDemo) .track{height:clamp(115px,21dvh,158px)}
+  .free #stage .play #status{font-size:13px}
+  .free #stage .bar h2{font-size:18px}
+  #lab.free:not(.wide) #workTitle{min-height:56px}
+  #lab.free #deskTools{margin-bottom:8px}
+}
+@media(max-width:1090px){
+  .free #fit span{display:none}
+  .free>#deskTools>button,.free #viewTools button{padding-inline:9px;gap:6px}
+  #lab.free #workTitle{gap:9px}
+}
+@media(max-width:960px){
+  .free #undo span,.free #sendNow .longSend{display:none}
+  .free>#deskTools>button,.free #viewTools button{padding-inline:8px;font-size:14px;gap:5px}
+  .free #viewTools{padding-left:6px;margin-left:1px}
+  .free #deskTools #fit,.free #deskTools #undo{padding:8px}
+  .free #deskTools{gap:4px;padding-inline:7px}
+  #lab.free #workTitle{gap:7px}
+  #lab.free #labTitle{font-size:21px}
+  #lab.free #freeTools{gap:6px}
+  #lab.free #freeTools select{font-size:14px;padding-inline:10px;max-width:130px}
+  .free #stage #status{font-size:13px}
+}
+@media(max-width:850px){
+  .free #deskTools:has(#stopCable:not([hidden])) #cableMenu{display:none}
+  #lab.free.wide #deskTools{padding-inline:7px}
+  .free #stage .bar h2{font-size:17px}
+}
+@media(min-width:761px) and (max-width:890px){
+  body.working .top{gap:4px}
+  .top #stars .icon,#robotTools.capable #connectRobot .icon{display:none}
+  body .top nav a{padding-inline:6px}
+}
+@media(max-width:760px){
+  #lab.free #labTitle{display:none}
+  .free #deskTools #sendNow .icon,.free #deskTools #liveStart .icon{display:none}
+  #lab.free #workTitle{min-height:56px}
+  .free.wide #deskTools:has(#stopCable:not([hidden])) #paletteToggle .icon{display:none}
+}
+@media(max-width:699px){
+  #lab.free:not(.monitoring).wide{height:auto;padding-inline:6px;min-height:0}
+  #lab.free.wide #deskTools{margin-inline:-6px}
+  #lab.free:not(.monitoring).no-stage #desk{height:max(365px,calc(100dvh - 234px))}
+  #lab.free.wide:not(.monitoring) #desk{height:max(330px,calc(100dvh - 196px))}
+  #lab.free.wide.no-stage:not(.monitoring) #desk{height:max(240px,calc(100dvh - 84px - env(safe-area-inset-bottom)))}
+  #lab.free .bar#deskTools{gap:4px;flex-wrap:wrap;margin-bottom:8px}
+  #lab.free #deskTools #paletteToggle .icon{display:none}
+  #lab.free #deskTools #viewTools{margin-left:auto;padding:0;border:0}
+  #lab.free #deskTools>button,#lab.free #viewTools button{padding:7px;font-size:14px;gap:5px}
+}
+@media(max-width:650px){
+  #lab.free #deskTools{display:grid;grid-template-columns:auto 44px 44px 1fr auto;gap:5px;padding:6px}
+  #lab.free.monitoring #deskTools{display:none}
+  #lab.free #viewTools{grid-column:4/-1;grid-row:1}
+  #lab.free #deskTools #sendNow{grid-row:2;grid-column:1/4;width:100%;margin:0}
+  #lab.free #deskTools #liveStart{grid-row:2;grid-column:4/-1}
+  #lab.free #deskTools:has(#robotTools) #liveStart{grid-column:4/5}
+  #lab.free #deskTools #robotTools{grid-row:2;grid-column:5/6}
+  #lab.free #deskTools :is(#sendNow,#liveStart) .icon{display:inline-block}
+  #lab.free.wide.no-stage:not(.monitoring) #desk{height:max(220px,calc(100dvh - 132px - env(safe-area-inset-bottom)))}
+  #lab.free #workTitle{gap:4px}
+  #lab.free #freeTools{gap:4px}
+  #lab.free #freeTools select{max-width:113px;padding-inline:6px}
+}
+@media(max-width:490px){
+  #lab.free #openTour{padding:6px;min-width:36px}
+  #lab.free #openTour span,#lab.free #capacity span{display:none}
+  #lab.free #openTour .icon{display:block}
+  #lab.free #capacity{min-width:36px;padding:6px}
+  #lab.free #freeTools select{max-width:clamp(85px,28vw,114px);font-size:13px}
+  #lab.free #deskTools #sendNow .longSend{display:inline}
+  #lab.free #deskTools #robotTools~#viewTools{gap:3px}
+}
+@media(max-width:405px){
+  #lab.free #deskTools{gap:3px;grid-template-columns:auto 40px 40px 1fr auto;padding-inline:4px}
+  #lab.free #deskTools>button,#lab.free #viewTools button{padding:6px;min-width:40px;font-size:13px;gap:3px}
+  #lab.free #deskTools #liveStart .icon,#lab.free #deskTools #sendNow .longSend{display:none}
+  #lab.free #freeTools select{padding-inline:3px}
+}
+@media(max-width:360px){
+  #lab.free #toggleStage .icon,#lab.free #toggleHeader .icon{display:none}
+  #lab.free #workTitle{gap:2px}
+  #lab.free #freeTools{gap:2px}
+  #lab.free #freeTools select{max-width:calc((96vw - 120px)/2)}
 }

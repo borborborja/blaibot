@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url'
 import {chromium} from 'playwright'
 import {tutorials} from './tutorials.mjs'
 import {projects} from './lessons.mjs'
-import {blocks,blockKey,scripts} from './narration.mjs'
+import {blocks,blockKey,scripts,tour as tourSteps} from './narration.mjs'
 
 const file=pathToFileURL('dist/BlaiBot.html').href
 const base=process.env.URL||file
@@ -403,7 +403,7 @@ async function tour(width,height){
     await page.waitForSelector('#editor .blocklyBlockCanvas')
     const before=await page.evaluate(()=>localStorage.blaibot3)
     await click('#openTour')
-    for(let n=0;n<8;n++){
+    for(let n=0;n<tourSteps.length;n++){
       await page.waitForSelector('#tourVoice [data-read="tour'+n+'"]')
       assert.equal(await page.isDisabled('#tourPrev'),n===0)
       const visible=await page.evaluate(()=>{
@@ -434,6 +434,9 @@ async function tour(width,height){
 async function fallback(){
   const {page,click}=await setup(375)
   try{
+    // When run directly the initial URL is already the offline file.
+    // Force a new document so the simulated failures run before the app.
+    await page.goto('about:blank')
     await page.addInitScript(()=>{
       Object.defineProperty(window,'localStorage',{get(){throw Error('disabled')}})
       HTMLMediaElement.prototype.play=()=>Promise.reject(new Error('Audio unavailable'))

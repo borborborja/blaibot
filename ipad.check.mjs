@@ -34,7 +34,7 @@ for(const raw of ['','BB1-',domain,'#blocs/'+'B'.repeat(8500),'BB1-<img>',token(
   token([['flash',8]]),token([['line',1]]),token([['face','0']]),token([['toString']]),
   token([['__proto__']]),token([['F','<xml>']]),token([['control_if',['F',30],[['S']]]]),
   token([['control_if',['negate',['negate',['near']]],[['S']]]]),
-  token([['control_repeat',1,[]]]),token(Array(100).fill(['S'])),
+  token([['control_repeat',1,[]]]),token(Array(501).fill(['S'])),
   token(Array.from({length:9}).reduce(b=>[['control_repeat',1,b]],[['S']]))]){
   assert.throws(()=>decodeBlocks(raw),/còpia/)
 }
