@@ -465,8 +465,13 @@ try{
   await pulseFile.delete()
   await bare.click('#cable .close')
   await bare.click('#toFree')
+  // The example selector exists on both routes. Wait until the temporary
+  // preview has actually closed before changing the workshop's program.
+  await bare.waitForSelector('#copyNotice',{state:'hidden'})
+  await bare.waitForFunction(()=>document.querySelector('#labTitle').textContent==='Taller lliure')
   bare.once('dialog',d=>d.accept())
   await bare.selectOption('#examples','minute')
+  await bare.waitForFunction(()=>document.querySelector('#capacity span').textContent==='120 / 500')
   // Hold an echo after the receiver has staged a fragment. A stop must
   // discard the partial transfer and keep the cable usable for a new one.
   for(const wide of [false,true]){
