@@ -1263,3 +1263,202 @@ header:has(#stopCable:not([hidden])):not([inert]){position:sticky;top:0;z-index:
   #lab.free #freeTools{gap:2px}
   #lab.free #freeTools select{max-width:calc((96vw - 120px)/2)}
 }
+
+/* The split button keeps the actual destination next to Envia. */
+#sendTools,#sendIcon{display:flex;align-items:stretch}
+#sendTools{margin-left:auto}
+.tutorial #sendTools{display:none}
+#sendTools #sendNow,#sendTools #chooseSend{margin:0;min-height:44px;background:#245ec0;color:white;box-shadow:0 2px 0 #154491;touch-action:manipulation}
+#sendTools #sendNow{border-radius:12px 0 0 12px;flex:1}
+#sendTools #chooseSend{border-left:1px solid #ffffff69;border-radius:0 12px 12px 0;min-width:40px;padding:7px}
+#sendTools #sendNow:hover,#sendTools #chooseSend:hover{background:#194da7}
+#sendTools #sendNow:not([data-method=ask]) #sendLabel::before{content:' ·'}
+#sendIcon{align-items:center}
+#changeSend{margin-top:9px}
+#sendChoice{width:min(490px,95vw)}
+.methodList{display:grid;gap:12px;margin:18px 0}
+.methodList button{width:100%;padding:16px;gap:15px;text-align:left;border:2px solid #dfe8eb;border-radius:17px}
+.methodList button:hover,.methodList button.preferred{background:#eef9f5;border-color:#78cdb5}
+.methodList span{flex:1}
+.methodList b,.methodList small{display:block}
+.methodList b{font-size:19px}
+.methodList small{font-size:15px;line-height:1.35;color:var(--sub);font-weight:650;margin-top:3px}
+.methodList .icon:first-child{width:48px;height:48px;padding:10px;border-radius:14px;color:var(--green);background:#d6f4e9}
+#useBluetooth .icon:first-child{background:#dfecff;color:#245ec0}
+.choiceFooter{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#methodProblem{color:#8e1730;font-weight:800}
+#methodProblem:empty{display:none}
+@container(max-width:770px){
+  #desk #deskTools #sendTools{margin-left:0}
+  #desk #deskTools #sendNow .longSend{display:none}
+}
+@container(max-width:450px){
+  #desk #deskTools #chooseSend{min-width:32px;padding:5px}
+  #desk #deskTools #sendNow{padding-inline:6px;gap:3px}
+  #desk #deskTools #sendNow[data-method=ask] #sendIcon{display:none}
+  #desk #deskTools #liveStart{padding-inline:4px}
+}
+@media(min-width:651px) and (max-width:1000px){
+  #lab.free #sendNow .longSend{display:none}
+  #lab.free #sendNow{padding-inline:9px;font-size:14px;gap:5px}
+  #lab.free #chooseSend{min-width:38px;padding:6px}
+}
+@media(max-width:775px){
+  #lab.free #sendNow[data-method=ask] #sendIcon{display:none}
+}
+@media(max-width:650px){
+  #lab.free #deskTools #sendTools{grid-row:2;grid-column:1/4;margin:0}
+  #lab.free #deskTools #sendTools #sendNow{grid-row:auto;grid-column:auto;width:auto;font-size:14px;padding-inline:5px;gap:4px}
+  #lab.free #deskTools #sendTools #chooseSend{min-width:38px}
+  #lab.free #deskTools #sendTools #sendNow .longSend{display:none}
+}
+@media(max-width:370px){
+  #lab.free #deskTools #sendTools #chooseSend{min-width:32px;padding:5px}
+}
+@container(max-width:895px){
+  #lab #desk #deskTools #sendTools #sendNow:not([data-method=ask]) #sendLabel{display:block;font-size:12px}
+  #lab #desk #deskTools #sendTools #sendNow:not([data-method=ask]) #sendLabel::before{content:none}
+  #lab #desk #deskTools #sendTools #sendNow:not([data-method=ask]){padding-block:4px;line-height:1.15}
+  #desk #sendNow:not([data-method=ask]) #sendIcon{display:none}
+}
+@media(max-width:1120px){
+  #lab.free #deskTools #sendTools #sendNow:not([data-method=ask]) #sendLabel{display:block;font-size:12px}
+  #lab.free #deskTools #sendTools #sendNow:not([data-method=ask]) #sendLabel::before{content:none}
+  #lab.free #deskTools #sendTools #sendNow:not([data-method=ask]){padding-block:4px;line-height:1.15}
+  #lab.free #sendNow:not([data-method=ask]) #sendIcon{display:none}
+}
+
+
+/* Keep separate spaces for named programs, the palette and saved blocks. */
+#fileTools{display:none}
+.free #fileTools{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.free #labTitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:22vw}
+#fileTools button{gap:6px;min-height:42px;padding:8px 11px;white-space:nowrap;background:#e6effc;color:#204e96}
+#fileTools button:hover{background:#d6e5fc}
+#fileTools #myBlocks{background:#ffe5ee;color:#a91f4b}
+#fileTools #myBlocks:hover{background:#ffd3e2}
+#saveProgram{position:relative}
+#currentProgram{display:none}
+@media(max-width:1040px){
+  #lab.free #workTitle #fileTools #myPrograms:has(#currentProgram:not(:empty)){padding-block:3px;line-height:1.15}
+  #currentProgram:not(:empty){display:block;font-size:12px;max-width:6.25em;overflow:hidden;text-overflow:ellipsis;font-weight:650}
+}
+#saveProgram.changed:after{content:'';position:absolute;right:3px;top:3px;padding:4px;background:#ffc035;border:1px solid #825600;border-radius:50%}
+.shelfDialog{max-width:min(94vw,560px);overscroll-behavior:contain}
+.shelfDialog h2,.shelfDialog p,#shelfToast{overflow-wrap:anywhere}
+.shelfDialog h2{margin-bottom:18px}
+.shelfDialog .kicker{margin:0 0 7px}
+.shelfDialog .choiceFooter h3{margin:0}
+.shelfDialog .issue,#methodProblem{color:#98203d;font-weight:800}
+.shelfDialog p:empty{display:none}
+.shelfDialog label{font-weight:850}
+.shelfDialog .close{min-height:40px;width:40px}
+.shelfDialog.pink .kicker{color:#b52757}
+.shelfDialog.pink .primary,.shelfDialog .danger{background:#bc2554;color:white;box-shadow:0 3px 0 #8e1743}
+.shelfDialog .danger{background:white;border-color:#ffc2cb;box-shadow:none;color:#a3193f}
+.shelfDialog .danger:hover{background:#ffdae5}
+.shelfDialog.pink .primary:hover{background:#a51b4b}
+.shelfDialog.pink input{accent-color:#bd2654}
+.shelfName,.shelfDialog select{display:block;width:100%;margin:7px 0 16px;max-width:100%;height:48px;min-width:0;background:#fff;border:1px solid #aebfc8;border-radius:12px;padding:8px 12px;font-size:17px;font-weight:750}
+.shelfActions,.rowActions{display:flex;gap:9px;flex-wrap:wrap}
+.shelfActions button{min-height:44px}
+.shelfActions .outline{border-color:#bdd4d7}
+#saveDownload{margin-top:19px;min-height:34px}
+.shelfList{display:grid;grid-template-columns:100%;gap:9px;margin:17px 0 10px}
+.shelfRow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:5px;border:1px solid #d5e0e6;border-radius:16px;background:white;padding:6px 7px;box-shadow:0 2px 0 #16283a07}
+.shelfRow.current{border-color:#89cabb;background:#f4fcfa}
+.shelfRow .rowMain{background:transparent;text-align:left;justify-content:flex-start;padding:5px;min-width:0;gap:11px}
+.shelfRow .rowMain:hover{background:#f1f6fc}
+.rowMain .icon{width:44px;height:44px;background:#e6effc;color:#204e96;border-radius:11px;padding:10px}
+.pink .rowMain .icon{color:#b52757;background:#ffe5ee}
+.rowMain b,.rowMain small{display:block;overflow-wrap:anywhere}
+.rowMain b{font-size:17px}
+.rowMain small{font-size:14px;color:var(--sub);margin-top:4px;font-weight:650}
+.rowMain span{min-width:0}
+.shelfRow .rowGo{font-size:14px;min-height:42px;padding:8px 11px;gap:5px;border:none;color:#006658;background:#def6ee}
+.shelfRow .rowGo:hover{background:#c9f1e4}
+.shelfRow .moreRow{min-height:42px}
+.shelfRow .moreRow .icon{stroke-width:4}
+.shelfRow .moreRow[aria-expanded=true]{background:#e5eafd}
+.rowActions{grid-column:1/-1;border-top:1px solid var(--line);padding:10px 4px 5px}
+.rowActions button{font-size:14px;padding:7px 10px;gap:5px}
+.shelfFoot,.pickLine{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.shelfFoot,.finePrint,#pickHint,#saveInfo,#renameHint,.shelfEmpty p{color:var(--sub);font-size:15px}
+.shelfFoot #programVoice{flex-shrink:0}
+.shelfEmpty,.shelfList .intro{padding:18px;border-radius:15px;background:#f2f6fa}
+.shelfEmpty{text-align:center}
+.shelfList .intro{margin:0;padding:14px 16px;background:#fff1f6}
+.ideasHeading{margin-top:22px}
+#blockIdeas{margin-top:10px}
+#blockIdeas .rowMain .icon{color:#945500;background:#fff0c1}
+#pickHint{margin:8px 0 12px}
+#stackChoice{font-size:15px}
+.stepsList{display:flex;flex-direction:column;gap:4px;background:#f3f6f9;padding:12px;border-radius:15px;max-height:min(37dvh,350px);overflow:auto;overscroll-behavior:contain}
+#insideList{margin:14px 0 18px}
+.pickPiece{width:100%;min-height:43px;display:flex;flex-wrap:wrap;padding:4px;gap:8px;justify-content:flex-start;background:none;text-align:left;border:2px solid transparent;border-radius:11px}
+.pickPiece small{color:var(--sub);font-weight:750}
+.pickPiece[aria-pressed=true]{background:white;border-color:#d83769}
+.pieceIndex{border-radius:50%;height:26px;min-width:26px;padding:3px 5px;display:grid;place-items:center;background:#e1e9ed;color:#345268;font-size:14px}
+[aria-pressed=true] .pieceIndex{background:#b91e50;color:white}
+.codePill{display:inline-block;background:#7850c7;border-radius:7px;padding:8px 12px;color:white;font-size:15px;font-weight:850;box-shadow:inset 0 -2px 0 #1d234129;overflow-wrap:anywhere;max-width:100%}
+.pickPiece .codePill{max-width:calc(100% - 44px)}
+.codePill.custom{background:#c42856}
+.codePill.control{background:#ffb236;color:#4b2900}
+.codePill.drive{background:#2c6ec7}
+.insideBranch{margin:2px 0 3px 6px;padding:2px 0 1px 10px;border-left:5px solid #ffb236;display:grid;gap:3px}
+.pickLine{margin:6px 0 12px;color:#a4224d;font-size:15px}
+.pickLine button{min-height:36px;font-size:14px}
+.keepPieces{display:block;margin:10px 0 18px}
+#shelfToast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;width:max-content;max-width:min(92vw,570px);font-size:16px;font-weight:750;display:flex;align-items:center;gap:10px;border-radius:16px;padding:8px 8px 8px 16px;color:white;background:var(--ink);box-shadow:0 4px 20px #142f4d33}
+#shelfToast{pointer-events:none}
+#shelfToast button{padding:8px;min-height:40px;color:white;background:#ffffff1a;pointer-events:auto}
+#shelfToast>.icon{color:#79e6c6}
+@media(max-width:1120px){
+  #lab.free #workTitle{gap:7px}
+  .free #fileTools{gap:4px}
+  .free #fileTools button{padding-inline:9px;font-size:14px}
+  #lab.free #workTitle #openTour span{display:none}
+  #lab.free #workTitle #openTour .icon{display:block}
+}
+@media(max-width:1040px){
+  #lab.free #workTitle #labTitle{display:none}
+  #lab.free #workTitle #openTour,#lab.free #capacity{padding-inline:7px}
+}
+@media(max-width:860px){
+  #lab.free #workTitle #fileTools .icon{display:none}
+  #lab.free #fileTools button{padding-inline:8px}
+}
+@media(max-width:700px){
+  #lab.free #workTitle{gap:5px}
+  #lab.free #fileTools button{min-height:40px;font-size:13px;padding-inline:5px}
+  #lab.free #freeTools select{max-width:110px}
+  #lab.free #capacity span{display:none}
+}
+@media(max-width:580px){
+  #lab.free #workTitle{flex-wrap:wrap;padding:5px 0;gap:5px}
+  #lab.free #workTitle #fileTools{order:5;flex:0 0 100%;gap:5px}
+  #lab.free #workTitle #fileTools button{flex:1;padding:6px;min-height:38px;gap:5px;font-size:14px}
+  #lab.free #workTitle #fileTools button span{display:inline}
+  #lab.free #workTitle #fileTools .icon{display:block;width:17px;height:17px}
+  #lab.free #freeTools select{max-width:clamp(89px,calc((96vw - 106px)/2),120px)}
+  #lab.free #capacity span{display:none}
+  .shelfDialog,#sendChoice{padding:18px}
+  .shelfDialog h2,#sendChoice h2{font-size:23px}
+  .shelfFoot{flex-wrap:wrap;gap:0}
+  .shelfRow{padding:6px;gap:3px}
+  .shelfRow .rowMain{gap:7px}
+  .shelfRow .rowMain .icon{width:33px;height:36px;padding:6px}
+  .rowMain b{font-size:15px}
+  .rowMain small{font-size:13px}
+  .shelfRow .rowGo{padding:8px}
+  .shelfRow .rowGo .icon{display:none}
+  .shelfActions button{padding-inline:11px;font-size:14px}
+  .methodList button{padding:12px;gap:10px}
+  .methodList .icon:first-child{width:38px;height:38px;padding:7px}
+}
+@media(max-width:405px){
+  #lab.free #workTitle #fileTools #myBlocks .icon{display:none}
+  #lab.free #workTitle #fileTools button{font-size:13px}
+  .shelfRow .rowMain .icon{display:none}
+  .shelfDialog .shelfActions button{flex-grow:1}
+}

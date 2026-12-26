@@ -4,7 +4,7 @@ import {setupRobot,clearDelivery} from './robot.mjs'
 import {setupPairing,pairingHelp} from './pairing.mjs'
 import {connection} from './ble.mjs'
 import {setupRemote} from './remote.mjs'
-import {decodeBlocks,routePrefix,heartTest,logoTest,pulseTest} from './transfer.mjs'
+import {decodeBlocks,routePrefix,heartTest,logoTest,pulseTest,indicatorTest} from './transfer.mjs'
 import {editor,openEditor} from './editor.mjs'
 import {projects,pieces} from './lessons.mjs'
 import {brand,landscape,tile,icon} from './art.mjs'
@@ -12,9 +12,11 @@ import {simulate,stop,resetStage,configure,inputs,setInputs,cancelOnEdit,boardDi
 import {setupUsb} from './usb.mjs'
 import {setupTutorials} from './coach.mjs'
 import {speaker,readStep,silence} from './voice.mjs'
-import {heartHelp,logoHelp,pulseHelp} from './narration.mjs'
+import {heartHelp,logoHelp,pulseHelp,indicatorHelp} from './narration.mjs'
 import {tutorials} from './tutorials.mjs'
 import {workshopView,updateCapacity} from './workshop.mjs'
+import {setupPrograms} from './programs.mjs'
+import {setupRoutines} from './routines.mjs'
 import './tour.mjs'
 
 const $=id=>document.getElementById(id)
@@ -63,6 +65,32 @@ const openRobot=setupRobot({updateUsb,level:()=>$('lab').hidden||lesson?null:pro
 const remote=setupRemote(openRobot)
 setupMonitor(openRobot)
 const coach=setupTutorials({read,save,copyToWorkshop})
+const files=setupPrograms({read,save,openWorkshop})
+setupRoutines()
+const defaultSensors=inputs()
+function openWorkshop(item){
+  const previous=editor.snapshot()
+  const level=Number($('level').value)
+  try{
+    editor.load(item.xml)
+    editor.setLevel(item.level)
+  }catch(error){
+    editor.load(previous)
+    editor.setLevel(level,!received)
+    throw error
+  }
+  resetStage()
+  clearDelivery()
+  freeSensors={...defaultSensors,...item.values}
+  setInputs(freeSensors)
+  save('blaibot3',editor.snapshot())
+  if(received){
+    received=null
+    location.hash='taller'
+  }
+  updateCapacity()
+  say('Prem Prova per començar.')
+}
 function logoState(){
   const active=$('simq1').checked
   $('touchLogo').setAttribute('aria-pressed',String(active))
@@ -77,13 +105,19 @@ $('simq1').addEventListener('input',logoState)
 $('touchPad').onclick=()=>$('touchLogo').click()
 $('demoA').onclick=()=>$('test').click()
 $('demoB').onclick=()=>$('halt').click()
+const demos=new Map([
+  [heartTest,{name:'Prova del cor',voice:'cor',help:heartHelp}],
+  [pulseTest,{name:'Cor sense fi',voice:'batec',help:pulseHelp}],
+  [logoTest,{name:'Toca el logo',voice:'placa',help:logoHelp}],
+  [indicatorTest,{name:'Intermitents',voice:'intermitents',help:indicatorHelp}]
+])
 function showCopy(token){
-  const heart=token===heartTest,logo=token===logoTest,pulse=token===pulseTest
-  $('touchLogo').hidden=!logo
-  boardDisplay(pulse)
-  $('heartVoice').hidden=!heart&&!logo&&!pulse
-  if(heart||logo||pulse)$('heartVoice').innerHTML=speaker(logo?'placa':pulse?'batec':'cor')
-  $('copyMessage').textContent=logo?logoHelp:pulse?pulseHelp:heart?heartHelp:'Còpia temporal. Revisa els blocs i prem «Prova». Si surts sense desar, perdràs els canvis.'
+  const demo=demos.get(token)
+  $('touchLogo').hidden=token!==logoTest
+  boardDisplay(token===pulseTest)
+  $('heartVoice').hidden=!demo
+  if(demo)$('heartVoice').innerHTML=speaker(demo.voice)
+  $('copyMessage').textContent=demo?.help||'Còpia temporal. Revisa els blocs i prem «Prova». Si surts sense desar, perdràs els canvis.'
 }
 const step=()=>project?.steps[state.index]
 const earned=p=>record(p)?.done
@@ -144,7 +178,7 @@ function route(){
     received=null
   }
   $('badCopy').hidden=true
-  if(location.hash.startsWith(routePrefix)||['#cor','#placa','#batec'].includes(location.hash)){
+  if(location.hash.startsWith(routePrefix)||['#cor','#placa','#batec','#intermitents'].includes(location.hash)){
     try{received={...decodeBlocks(location.hash),previous:Number($('level').value)}}
     catch(e){$('badCopy').textContent=e.message;$('badCopy').hidden=false}
   }
@@ -174,7 +208,7 @@ function route(){
   window.scrollTo(0,0)
   stars()
   if(driving){document.title='Comandament · BlaiBot';remote.enter();return}
-  const name=project?.title||lesson?.title||(library?'Tutorials':received?.token===heartTest?'Prova del cor':received?.token===pulseTest?'Cor sense fi':received?.token===logoTest?'Toca el logo':received?'Blocs rebuts':free?'Taller lliure':'Projectes de robòtica')
+  const name=project?.title||lesson?.title||demos.get(received?.token)?.name||(library?'Tutorials':received?'Blocs rebuts':free?'Taller lliure':'Projectes de robòtica')
   document.title=name+' · BlaiBot'
   if(library){coach.library();return}
   if(!inLab){
@@ -193,11 +227,14 @@ function route(){
   for(const id of ['guide','restart','stepProgress','guidedEditor'])$(id).hidden=free
   for(const id of ['freeHelp','freeTools','editor','openTour'])$(id).hidden=!free
   $('labTitle').textContent=name
+  $('labTitle').title=name
   $('parts').replaceChildren()
   if(lesson){coach.open(lesson);return}
   configure(project)
   say('Prem Prova per començar.')
   if(free){
+    const restored=files.enter()
+    if(restored)freeSensors={...defaultSensors,...restored}
     updateCapacity()
     setInputs(freeSensors)
     logoState()
@@ -232,7 +269,7 @@ function route(){
 }
 function edited(){
   if($('lab').hidden||lesson)return
-  if(!project)updateCapacity()
+  if(!project){updateCapacity();files.edit()}
   clearDelivery()
   if(received&&!$('heartVoice').hidden){
     silence()
@@ -246,8 +283,13 @@ function edited(){
   saveWork()
 }
 $('guideInputs').addEventListener('input',edited)
-document.querySelector('.inputs').addEventListener('input',()=>{freeSensors=inputs()})
-$('sliders').addEventListener('input',()=>{freeSensors=inputs()})
+function sensorsChanged(){
+  if(project||lesson||received)return
+  freeSensors=inputs()
+  files.sensorsChanged()
+}
+document.querySelector('.inputs').addEventListener('input',sensorsChanged)
+$('sliders').addEventListener('input',sensorsChanged)
 function progress(){
   const n=project.steps.length+1
   const p=state.index+1
@@ -391,6 +433,7 @@ function copyToWorkshop(level,sensors={}){
   if((read('blaibot3')||read('blaibot2')||read('blaibot1'))&&!confirm('Vols substituir els blocs del taller lliure per aquesta còpia?'))return
   save('blaibot3',editor.snapshot())
   freeSensors={...freeSensors,...sensors}
+  files.detach(freeSensors)
   location.hash='taller'
   window.addEventListener('hashchange',()=>{editor.setLevel(level);editor.fit()},{once:true})
 }

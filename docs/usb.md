@@ -4,6 +4,8 @@
 
 Pots fer tot el recorregut sense vincular la placa per Bluetooth. **A** inicia el programa que té la placa. **B** demana l’aturada. Amb el cable connectat a BlaiBot també pots prémer **Atura** a la barra superior.
 
+**Per deixar USB com a opció habitual**, toca la fletxa d’**Envia**, marca **Recorda la tria** i prem **Per USB**. El botó indicarà USB. Si el cable no està connectat, obrirà les opcions del cable. Si ja està connectat al receptor, enviarà els blocs per USB. Per conservar una còpia editable al navegador, [desa el programa al taller](programes.md).
+
 ## Primer, un cor sense moure les rodes
 
 1. Amb un adult, apaga el Cutebot Pro, treu la micro:bit V2 i connecta-la al Chromebook amb un [cable USB de dades](https://support.microbit.org/support/solutions/articles/19000013984-how-do-i-connect-the-micro-bit-to-my-computer). Fes servir el connector de la micro:bit. Desa el projecte anterior si el vols recuperar.

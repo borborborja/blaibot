@@ -2,8 +2,11 @@ import {inject as injectWorkspace} from 'blockly/core'
 import {block,val,opt,program,conditional,repeat,forever,pause,attr,pieces} from './lessons.mjs'
 import * as S from 'scratch-blocks'
 import {validNumber,limits,hint,specs,isSensor} from './core.mjs'
+import {registerCustomBlock} from './customBlock.mjs'
+import {routineXml,decodeBlocks,indicatorTest} from './transfer.mjs'
 const $=id=>document.getElementById(id)
 S.ScratchMsgs.setLocale('ca')
+registerCustomBlock()
 const say=s=>$('status').textContent=s
 const dialog=$('numberDialog'), entry=$('entry'), slider=$('slider')
 // Scratch opens the editor on pointerup. A touch can otherwise synthesize
@@ -86,6 +89,14 @@ let tier=0
 try{tier=Number(localStorage.getItem('blaiTier'))||0}catch{}
 if(![0,1,2].includes(tier))tier=0
 $('level').value=String(tier)
+let routines=[]
+function setRoutines(items){
+ routines=items
+ if(!free)return
+ free.updateToolbox(palette())
+ free.getToolbox().forceRerender()
+ if(ws===free)resize()
+}
 function palette(){
  const group=(ids)=>ids.filter(id=>required(id)<=tier).map(id=>{
    const [,,label,key,n]=specs[id]||[]
@@ -106,10 +117,12 @@ function palette(){
  category('Sensor','#5cb1d6',['sonar','line','near','pattern','offset','gray0','gray1','gray2','gray3'])+
  category('Placa','#4bacbc',['bright','touch','heat','pitch','roll','strength','heading'])+
  category('Rodes','#4c97ff',['speed0','speed1','angle0','angle1'])+
- category('Extres','#9161eb',['servo0','servo1','servo2','servo3'])+'</xml>'
+ category('Extres','#9161eb',['servo0','servo1','servo2','servo3'])+
+ (routines.length?cat('Meus','#de4871',routines.map(item=>routineXml(item.name,item.rows)).join('')):'')+'</xml>'
 }
 const blockStyles={}
 for(const [id,primary,edge] of [["looks","#9161eb","#7046c1"],["motion","#4c97ff","#3373cc"],["control","#ffab19","#cf8b17"],["event","#ffbf00","#cc9900"],["sensing","#45b3da","#278fb4"],["text","#ffffff","#aaaaaa"],["textField","#ffffff","#aaaaaa"]]) blockStyles[id]={colourPrimary:primary,colourSecondary:edge,colourTertiary:edge}
+blockStyles.more={colourPrimary:'#dc416e',colourSecondary:'#c5335c',colourTertiary:'#b22652'}
 const theme=new S.Theme("blai",blockStyles,{},{})
 const example='<xml>'+block('go','',block('F',power,block('control_wait',val('DURATION',1),block('S')))).replace('<block ','<block x="38" y="46" ')+'</xml>'
 function load(xml){
@@ -134,6 +147,7 @@ const demo='<xml>'+block('go','',conditional(block('sonar',val('CM',25)),lamp(1,
  lamp(2,conditional(block('line',attr('CHANNEL',1)),block('G',power),block('H',power),
  block('control_wait',val('DURATION',1),block('S'))))))+'</xml>'
 const examples={
+ indicators:decodeBlocks(indicatorTest).xml,
  walk:example,
  forever:program(forever(opt('face',1,pause(.5,opt('face',0,pause(.5)))))),
  minute:program(repeat(30,opt('face',1,pause(1,opt('face',2,pause(1)))))),
@@ -209,6 +223,10 @@ function initialize(){
  for(const [w,id] of [[free,'editor'],[guided,'guidedEditor']]){
    new ResizeObserver(()=>{if(w===ws&&!$('lab').hidden)resize()}).observe($(id))
    w.addChangeListener(e=>{
+     if(w===ws&&w===free&&e.type===S.Events.CLICK&&e.blockId){
+       const b=w.getBlockById(e.blockId)
+       if(b?.type==='routine'&&!$('desk').inert)editor.onRoutine?.(b)
+     }
      if(w===ws&&w===free&&e.type===S.Events.VIEWPORT_CHANGE&&previousArea&&!resetView){
        const area=ws.getMetricsManager().getViewMetrics()
        if(area.width===previousArea.width&&area.height===previousArea.height)rememberView(area)
@@ -269,17 +287,65 @@ $('examples').onchange=()=>{
  if(!key||!confirm('Vols substituir els blocs per aquest exemple?'))return
 
  load(examples[key])
- if((key==='forever'||key==='minute')&&tier===0)setLevel(1,$('copyNotice').hidden)
+ editor.onExample?.(key)
+ if(['forever','minute','indicators'].includes(key)&&tier===0)setLevel(1,$('copyNotice').hidden)
  onEdit()
  reportLevel()
  if(key==='forever'){say('Prem Prova. El cor batega fins que premis Atura. A la placa, prem B.');return}
+ if(key==='indicators'){say('Prem Prova. Quin far s’encén primer? Toca un bloc rosa per veure’n les peces.');return}
  if(key==='minute'){say('Prem Prova. Cada volta dura dos segons. Quant dura tot el programa?');return}
  say(({clap:'Ajusta el so a Sensors i prem Prova.',obstacle:'Canvia els cm i la línia 1.',line:'Marca i desmarca la línia 2 durant la prova.',wheel:'Ajusta el gir a Sensors. El bloc posa els comptadors a zero.'})[key]||'Prem Prova per començar.')
 }
 
 $('undo').onclick=()=>ws.undo(false)
 $('fit').onclick=fit
-export const editor={snapshot,append,edit,fit,levels,load,example,setLevel,setPalette,
+// Replace a contiguous group without rebuilding the rest of the workshop.
+// One undo restores every original piece and its connections.
+function replace(first,last,xml){
+ if(ws!==free||first?.workspace!==ws||last?.workspace!==ws)throw Error('Torna a triar les peces al taller.')
+ const previous=first.previousConnection?.targetConnection
+ const next=last.getNextBlock()
+ const pos=first.getRelativeToSurfaceXY()
+ S.Events.setGroup(true)
+ try{
+   const newer=S.Xml.domToBlock(S.utils.xml.textToDom(xml),ws)
+   let tail=newer
+   while(tail.getNextBlock())tail=tail.getNextBlock()
+   if(next)last.nextConnection.disconnect()
+   if(previous)first.previousConnection.disconnect()
+   first.dispose(false)
+   if(previous)previous.connect(newer.previousConnection)
+   else newer.moveBy(pos.x,pos.y)
+   if(next)tail.nextConnection.connect(next.previousConnection)
+ }finally{S.Events.setGroup(false)}
+ onEdit()
+ reportLevel()
+}
+function insertRoutine(item){
+ if(!free||ws!==free)return
+ const xml=routineXml(item.name,item.rows)
+ const tops=ws.getTopBlocks(false)
+ const roots=tops.filter(b=>b.type==='go')
+ if(tops.length&&roots.length!==1)throw Error('Posa un sol inici groc o arrossega el bloc des de «Blocs → Meus».')
+ S.Events.setGroup(true)
+ try{
+   if(!roots.length){
+     S.Xml.domToBlock(S.utils.xml.textToDom(block('go','',xml)),ws)
+   }else{
+     let socket=roots[0].nextConnection
+     while(socket.targetBlock()){
+       const b=socket.targetBlock()
+       socket=b.type==='control_forever'?b.getInput('SUBSTACK').connection:b.nextConnection
+     }
+     const added=S.Xml.domToBlock(S.utils.xml.textToDom(xml),ws)
+     socket.connect(added.previousConnection)
+   }
+ }finally{S.Events.setGroup(false)}
+ onEdit()
+ fit()
+ reportLevel()
+}
+export const editor={snapshot,append,edit,fit,levels,load,example,setLevel,setPalette,setRoutines,replace,insertRoutine,
  get workspace(){return ws}
 }
 

@@ -37,6 +37,7 @@ try {
  const sendUI=async()=>{
    await p.click('#openRobot')
    await p.click('#send')
+   if(await p.isVisible('#sendChoice'))await p.click('#useBluetooth')
    await p.waitForSelector('#send:enabled')
    await p.click('#robot .close')
  }

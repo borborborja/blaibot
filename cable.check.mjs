@@ -113,10 +113,13 @@ assert.equal(handlers.size,0)
 console.log('WebUSB simulat · receptor, transmissió, aturada i desconnexió sense cap gravació OK')
 
 // Exercise Web Serial with native streams and the receiver's actual command
-// handlers. Advertise neither Bluetooth nor WebUSB on this simulated Chromebook.
+// handlers. One profile has both methods so a wrong default is observable.
 function installPort(source){
-  const bare=typeof source!=='string'
+  const both=source.both
+  const bare=!!source.bare
   if(bare)source=source.bare
+  if(both)source=source.code
+  window.btCalls=0
   window.usbCalls=[]
   window.lines=[]
   window.closes=0
@@ -177,7 +180,11 @@ function installPort(source){
       return port
     }
   }
-  Object.defineProperties(navigator,{serial:{value:serial},bluetooth:{value:undefined},usb:{value:undefined}})
+  const bluetooth=both?{async requestDevice(){
+    window.btCalls++
+    throw new DOMException('Cancel','NotFoundError')
+  }}:undefined
+  Object.defineProperties(navigator,{serial:{value:serial},bluetooth:{value:bluetooth},usb:{value:undefined}})
 }
 
 const browser=await chromium.launch({executablePath:process.env.CHROME})
@@ -503,6 +510,83 @@ try{
   assert.ok(await bare.isDisabled('#armConfirm'))
   assert.match(await bare.innerText('#armError'),/Cutebot/)
   await bare.close()
+  const dual=await browser.newPage({viewport:{width:820,height:1040},hasTouch:true})
+  dual.setDefaultTimeout(7500)
+  dual.on('pageerror',e=>errors.push(e.message))
+  await dual.addInitScript(installPort,{both:true,code:transformSync(firmware,{loader:'ts'}).code})
+  const tap=id=>dual.tap('#'+id)
+  const calls=()=>dual.evaluate(()=>[usbCalls.length,btCalls])
+  const pref=()=>dual.evaluate(()=>localStorage.getItem('blaiSendVia'))
+  await dual.goto(url+'#intermitents',{timeout:45000})
+  await tap('sendNow')
+  await dual.waitForSelector('#sendChoice[open]')
+  assert.deepEqual(await calls(),[0,0])
+  assert.ok(await dual.isChecked('#rememberSend'))
+  await tap('useUsb')
+  await dual.waitForSelector('#cable[open]')
+  assert.equal(await pref(),'usb')
+  assert.deepEqual(await calls(),[0,0])
+  const blinks='M23W03M20W03M13W03M10W03'.repeat(3)
+  const file=dual.waitForEvent('download')
+  await tap('downloadProgram')
+  const downloaded=await file
+  assert.equal(await readFile(await downloaded.path(),'utf8'),await program(blinks))
+  await downloaded.delete()
+  await dual.reload({timeout:45000})
+  await dual.waitForSelector('#sendNow[data-method=usb]')
+  assert.equal((await dual.innerText('#sendLabel')).trim(),'USB')
+  await tap('sendNow')
+  await dual.evaluate(()=>window.mode='cancel')
+  await tap('connectCable')
+  await dual.waitForSelector('#cableStatus[data-error=true]')
+  assert.deepEqual(await calls(),[1,0])
+  await dual.evaluate(()=>window.mode='normal')
+  await tap('connectCable')
+  await dual.waitForSelector('#sendCable:enabled')
+  await tap('sendCable')
+  await dual.waitForSelector('#delivery[data-state=sent]')
+  assert.equal(await dual.evaluate(()=>receiverState().program),blinks)
+  assert.match(await dual.innerText('#deliveryText'),/Enviat per USB/)
+  await tap('sendNow')
+  await dual.waitForFunction(()=>lines.filter(line=>line==='END72').length===2)
+  assert.deepEqual(await calls(),[2,0])
+  await tap('liveStart')
+  await dual.check('#stepMode')
+  await dual.check('#readyLive')
+  await tap('runLive')
+  await dual.waitForSelector('#stepLive:enabled')
+  await tap('stepLive')
+  await dual.waitForFunction(()=>document.querySelector('#events').children.length===1)
+  assert.match(await dual.innerText('#events'),/Intermitent dret.*›/)
+  await tap('resumeLive')
+  await dual.waitForSelector('#exitLive:visible')
+  assert.match(await dual.innerText('#events'),/Intermitent esquerre.*›/)
+  assert.equal(await dual.locator('#events button').count(),24)
+  await tap('exitLive')
+  await tap('chooseSend')
+  assert.match(await dual.innerText('#methodHint'),/USB connectat/)
+  await tap('useBluetooth')
+  await dual.waitForFunction(()=>btCalls===1)
+  assert.equal(await pref(),'bluetooth')
+  assert.deepEqual(await calls(),[2,1])
+  await dual.reload({timeout:45000})
+  await dual.waitForSelector('#sendNow[data-method=bluetooth]')
+  assert.ok(await dual.isVisible('#sendLabel'))
+  await tap('sendNow')
+  await dual.waitForFunction(()=>btCalls===1)
+  assert.deepEqual(await calls(),[0,1])
+  await tap('chooseSend')
+  await dual.uncheck('#rememberSend')
+  await tap('useUsb')
+  await dual.waitForSelector('#cable[open]')
+  assert.equal(await pref(),'ask')
+  await tap('cable .close')
+  await tap('sendNow')
+  await dual.waitForSelector('#sendChoice[open]')
+  assert.equal(await dual.isChecked('#rememberSend'),false)
+  assert.deepEqual(await calls(),[0,1])
+  await dual.close()
+  console.log('Tria i memòria USB/Bluetooth, cancel·lació sense canviar de via, intermitents en HEX, receptor i directe OK')
   assert.deepEqual(errors,[])
   console.log('ChromeOS simulat · .hex, port sèrie, reintent, enviament, bloc a bloc, pausa, comandament, aturada i desconnexió OK')
 }finally{await browser.close()}

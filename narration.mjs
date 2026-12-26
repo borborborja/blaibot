@@ -13,7 +13,7 @@ export const family=[
 export const modes=[
   ['Prova a la pantalla','Prem «Prova» per veure què fan els blocs al simulador. Dins d’un tutorial també pots prémer «Bloc següent» per avançar a poc a poc. Pots fer-ho sense tenir cap robot.'],
   ['En directe','Amb una persona adulta, obre «En directe» dins d’un projecte o del taller. Tria «Bloc a bloc». Amb el robot connectat pots fer un pas, mirar què ha passat i continuar. El navegador ha de quedar obert.'],
-  ['Envia al robot','Prem «Envia al robot» i tria la placa. Quan vegis «Enviat», prem A per començar. El botó B atura els motors. Pots tancar el navegador. Si apagues la placa, torna a enviar el programa.']
+  ['Envia al robot','Tria USB si fas servir el cable o Bluetooth si vols enviar sense fils. Pots canviar de connexió amb la fletxa del botó «Envia». Quan vegis «Enviat», prem A a la placa per començar. El botó B atura els motors.']
 ]
 export const tour=[
   ['freeTools','Per on començo?','Tria el nivell Principiant per veure pocs blocs. Vols una idea? A «Exemples» trobaràs programes per provar. Abans de substituir el teu, et demanarem permís.'],
@@ -23,9 +23,11 @@ export const tour=[
   ['undo','I si m’equivoco?','Amb «Desfés» pots tornar enrere un canvi. Per treure un bloc, arrossega’l de tornada a la paleta.'],
   ['test','Com ho comprovo?','Prem «Prova» i segueix el bloc que s’il·lumina. El quadrat vermell atura la simulació. Aquí pots provar tantes idees com vulguis sense connectar cap robot.'],
   ['simulate','Com provem un sensor?','Fes servir les barres per imaginar què detecta el robot. A «Sensors» pots canviar la llum o el so. Prova el mateix programa amb dos valors i compara què fa.'],
-  ['liveStart','I amb el robot real?','Tria «En directe» per seguir cada bloc a la pantalla. Amb «Envia al robot», la placa desa el programa fins que l’apaguis. El botó A el posa en marxa.'],
+  ['liveStart','I amb el robot real?','Tria «En directe» per seguir cada bloc a la pantalla. Prem «Envia» per triar entre USB i Bluetooth. Quan la placa tingui el programa, prem A per començar i B per aturar.'],
   ['viewTools','Necessites més espai?','Toca «Simulador» per amagar la pista. Toca’l de nou per recuperar-la. Amb «Amplia» també pots amagar la part de dalt. Per tornar-la a veure, prem «Menú».'],
-  ['capacity','Hi cabrà a la placa?','Toca el comptador per veure quantes ordres i quants segons portes. Si vols que una acció es repeteixi fins que tu l’aturis, prova l’exemple «Cor sense fi».']
+  ['capacity','Hi cabrà a la placa?','Toca el comptador per veure quantes ordres i quants segons portes. Si vols que una acció es repeteixi fins que tu l’aturis, prova l’exemple «Cor sense fi».'],
+  ['saveProgram','Com el deso?','Prem «Desa» i posa un nom al programa. Per recuperar-lo un altre dia, obre «Programes» en aquest navegador. També pots descarregar-ne una còpia per obrir-la en un altre aparell.'],
+  ['myBlocks','Què faig si repeteixo moltes peces?','A «Els meus blocs», tria «Crea un bloc». Marca la primera i l’última peça, posa-hi un nom i agrupa-les. Pots tornar a fer servir el bloc en un altre programa.']
 ]
 const options=answers=>answers.map(s=>s.replace(/[.?!]$/,'')+'.').join(' ')
 export const blocks={
@@ -53,10 +55,15 @@ export const blockKey=type=>'bloc-'+type.toLowerCase().replaceAll('_','-')
 export const connectionHelp='Pots continuar fent proves a la pantalla. Per connectar la placa, demana ajuda a una persona adulta. Copieu els blocs i obriu-los en un navegador que pugui fer servir el Bluetooth.'
 export const heartHelp='On sortirà el cor? Prem «Prova» i mira la pista. Amb un adult, aixequeu les rodes i trieu «En directe», «Bloc a bloc». Quan la placa estigui connectada, prem «Bloc següent». On surt ara el cor?'
 export const pulseHelp='Prem A al simulador. Quant triga el cor a tornar-se a encendre? Prem B per aturar-lo. Canvia una espera i torna a provar.'
+export const indicatorHelp='Prem Prova. Quin far s’encén primer? Toca un bloc rosa per veure’n les peces o desar-lo als teus blocs.'
 export const padHelp='Mantén premuda una fletxa per conduir. Quan la deixes anar, el robot s’atura. Amb la corba, una roda va més de pressa que l’altra. Prova de girar i de fer una corba. Quina diferència hi veus?'
 export const logoHelp='Què passarà si toques el logo daurat? Prem «Prova» i fes servir «Simula el toc». Cada segon, durant sis voltes, la placa tria entre un cor i un somriure. A la micro:bit, envia els blocs, prem A i toca el logo. També pots seguir les decisions bloc a bloc amb «En directe».'
-export const scripts={welcome,workshop,connexio:connectionHelp,cor:heartHelp,placa:logoHelp,batec:pulseHelp,comandament:padHelp}
+export const scripts={welcome,workshop,connexio:connectionHelp,cor:heartHelp,placa:logoHelp,batec:pulseHelp,intermitents:indicatorHelp,comandament:padHelp}
 scripts['bloc-control-forever']='Per sempre. Posa aquest bloc al final del programa. Quan arriba a baix, el robot torna al primer bloc de dins. Què passarà si canvies el temps que es veu el cor? Per acabar, prem Atura a la pantalla, o el botó B de la placa.'
+scripts['tria-connexio']='Si tens el cable, tria USB. Si vols enviar el programa sense cable, tria Bluetooth. Marca «Recorda la tria» per repetir la mateixa connexió la propera vegada. Per canviar-la, toca la fletxa del botó «Envia».'
+scripts.programes='Cada programa té un nom. Toca’l per tornar-lo a obrir al taller. Pots desar una còpia i provar una idea nova sense canviar l’original. Si canvies d’aparell, descarrega el fitxer i obre’l al nou taller.'
+scripts['els-meus-blocs']='Prova l’intermitent dret. El far s’encén, espera una mica i s’apaga. Posa aquest bloc dins de «repeteix» i afegeix l’intermitent esquerre a sota. Quantes vegades s’encendrà cada far?'
+scripts['crea-bloc']='Tria un grup de peces que vulguis tornar a fer servir. Toca la primera i després l’última. Posa un nom al bloc. Cada vegada que el robot el trobi, farà les peces de dins una vegada i seguirà amb el bloc següent.'
 scripts.vincula='Amb el robot aturat, mantén premuts els dos botons del davant. Prem i deixa anar el botó del darrere. Quan vegis el símbol de Bluetooth, deixa anar els botons del davant. Apareixeran unes barres. Prem «Vincula la placa». Si cal, tria la teva micro:bit i accepta la vinculació. BlaiBot esperarà que la placa es reiniciï i comprovarà la connexió.'
 scripts.usb='Vols endur-te el programa? Amb un adult, connecta la micro:bit amb el cable de dades. Grava el programa o copia el fitxer a la unitat de la micro:bit. Quan el llum deixi de parpellejar, prem el botó A per començar. El botó B atura el programa. Si deixes el cable connectat i vols fer canvis, tria Connecta per USB i després Envia per USB.'
 scripts.connecta='Si veus un tic, espera que desaparegui. Si ja havies vinculat la placa, potser no veuràs cap tic. Quan ja no hi hagi barres, comprova la connexió. Si no marxen, prem «Encara veig les barres». Pots acabar de vincular la placa als ajustos de Bluetooth o provar el cable. La comprovació no mou el robot.'

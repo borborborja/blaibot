@@ -12,7 +12,7 @@ const text=(id,value)=>$(id).textContent=value
 const dialog=$('cable')
 const notice=$('haltNotice')
 
-export function setupCable({level,updateUsb}){
+export function setupCable({level,updateUsb,destination}){
   let pending,stopping=false,code,problem
   $('cableVoice').innerHTML=speaker('usb')
   function status(message='',error=false){
@@ -107,6 +107,7 @@ export function setupCable({level,updateUsb}){
     $('cancelCable').focus({preventScroll:true})
     try{
       const link=await board.connect({usb,signal:request.signal,onChoose:()=>status('Comprovant el receptor USB…')})
+      if(pending===request)destination.useUsb()
       if(pending===request)status(receiverStatus(link.info)+(problem?' '+problem:''),!!problem)
     }catch(error){
       if(pending===request){
@@ -125,7 +126,7 @@ export function setupCable({level,updateUsb}){
   $('sendCable').onclick=()=>{
     if(!board.wired||!code||stopping)return
     dialog.close()
-    $('sendNow').click()
+    destination.sendUsb()
   }
   $('cableLive').onclick=()=>{
     if(!board.wired||!code||stopping)return
@@ -146,6 +147,7 @@ export function setupCable({level,updateUsb}){
     silence()
     try{
       const filename=await saveHex(code)
+      destination.useUsb()
       status('Copia '+filename+' a la unitat MICROBIT. Espera que acabi de parpellejar.'+
         (code.includes('g')?' Primer prem A per calibrar la brúixola.':''))
     }catch{
@@ -157,6 +159,7 @@ export function setupCable({level,updateUsb}){
     if(!code||stopping)return
     silence()
     const program=code
+    destination.useUsb()
     if(board.connected)await board.disconnect()
     if(!dialog.open||code!==program)return
     dialog.close()

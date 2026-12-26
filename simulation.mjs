@@ -88,7 +88,8 @@ export function resetStage(){
 $('halt').onclick=()=>{stop();say($('lab').classList.contains('tutorial')?'Prova aturada. Torna a provar quan vulguis.':'Prova aturada. Al robot, prem B.')}
 export function inputs(){
  return {
-   distance:Number($('distance').value),sima:Number($('sima').value),simb:Number($('simb').value),
+   distance:Number($('distance').value),
+   ...Object.fromEntries(Object.keys(sources).map(id=>['sim'+id,Number($('sim'+id).value)])),
    line:[1,2,3,4].reduce((v,i)=>v+($('ch'+i).checked?1<<(i-1):0),0)
  }
 }
@@ -96,7 +97,7 @@ export function setInputs(state){
  for(const [key,value] of Object.entries(state)){
    if(key==='line'){
      for(let i=1;i<=4;i++)$('ch'+i).checked=!!(value&(1<<(i-1)))
-   }else if(['distance','sima','simb'].includes(key)){
+   }else if(key==='distance'||key.startsWith('sim')&&Object.hasOwn(sources,key.slice(3))){
      $(key).value=value
      $(key).oninput()
    }
@@ -213,6 +214,11 @@ export async function simulate(ws,completed,failed,coach){
      if(!$('touchLogo').hidden){
        const loop=parts[i/3].loops[0]
        say('Volta '+loop.cycle+'/'+loop.total+(test?' · Toc → cor':' · Sense toc → somriure'))
+     }else if(!coach&&parts[i/3]?.inside){
+       const {inside,loops}=parts[i/3]
+       const lap=loops[0]
+       const progress=round?'Volta '+round+' · ':lap?'Volta '+lap.cycle+'/'+lap.total+' · ':''
+       say(progress+inside.replaceAll('\u00a0',' ').replace(/(\d)\.(\d)/g,'$1,$2'))
      }else if(!coach){
        const action=({F:'Endavant',B:'Enrere',L:'Esquerra',R:'Dreta',S:'Aturat',G:'Corba esquerra',H:'Corba dreta'})[op]
        say(round?'Per sempre · Volta '+round+(op==='S'?'':' · '+action):'Simulació · '+action)

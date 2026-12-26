@@ -37,7 +37,7 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build
           ONLY_VM=1 node check.mjs
-      - name: Prova el comandament i la connexió amb dispositius simulats
+      - name: Prova el taller, el comandament i la connexió amb dispositius simulats
         run: |
           export CHROME="$(command -v google-chrome)"
           test -x "$CHROME"
@@ -46,6 +46,7 @@ jobs:
           node pairing.check.mjs
           node ipad.check.mjs
           node tablet.check.mjs
+          node studio.check.mjs
           node remote.check.mjs
       - name: Empaqueta només la web estàtica
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

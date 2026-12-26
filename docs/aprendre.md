@@ -63,12 +63,18 @@ Proveu de canviar només la segona espera a 2 segons. El cor estarà més estona
 
 Per acabar, proveu de substituir **per sempre** per **repeteix 3 vegades**. Pregunteu quin dels dos programes necessita que algú l’aturi i com ho podeu demostrar.
 
+## Un bloc per a cada intermitent
+
+[Obriu els dos intermitents](https://borborborja.github.io/blaibot/#intermitents). Pregunteu «Què vol dir Intermitent dret?» abans de tocar el bloc rosa. A dins hi trobareu dues accions i dues esperes. Proveu de fer el primer flaix més llarg. Quina de les dues esperes cal canviar?
+
+Desagrupeu el bloc, canvieu la primera espera i feu **Els meus blocs → Crea un bloc**. Poseu-li el nom «Flaix llarg». Feu un altre programa que alterni un flaix llarg i dos de curts i deseu-lo amb un nom. Demà, demaneu a l’infant que el torni a obrir des de **Programes** i que expliqui què ha canviat. [Guia amb els passos i les captures](programes.md).
+
 ## Del tutorial a la creació lliure
 
 - Cada **tutorial** conserva el pas i les tries al navegador. Es pot amagar la guia per veure millor els blocs. **Torna a practicar** reinicia l’experiment i conserva la marca de tutorial complet.
 - Cada **projecte** té els seus propis blocs. **Una pista** mostra una explicació i ressalta el control que pot ajudar. **Tutorial** obre la pràctica del mateix tema. L’estrella s’aconsegueix en resoldre el projecte.
 - **Copia al taller lliure** trasllada la creació i prepara els sensors simulats per repetir la prova. Si ja hi ha un programa desat, l’aplicació demana confirmació. Podeu cancel·lar sense perdre’l.
-- A **Taller lliure → Guia**, deu targetes assenyalen controls de la pantalla. Utilitzeu **Anterior**, **Següent** o les fletxes del teclat. Podeu sortir en qualsevol moment amb la creu o amb Esc.
+- A **Taller lliure → Guia**, dotze targetes assenyalen controls de la pantalla. Utilitzeu **Anterior**, **Següent** o les fletxes del teclat. Podeu sortir en qualsevol moment amb la creu o amb Esc.
 
 ![La guia del taller assenyala el nombre que canvia la durada de l’espera](guia.png)
 

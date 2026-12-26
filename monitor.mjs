@@ -98,8 +98,8 @@ function explain(e,block,part,drive){
     }
     return 'El sensor diu que '+answer+'. '+inverse+action
   }
-  if(block.type==='effect')return 'Els fars han fet tota la seqüència de llums.'
-  if(block.type==='signal')return 'Ja han sonat totes les notes del bloc.'
+  if((part.innerType||block.type)==='effect')return 'Els fars han fet tota la seqüència de llums.'
+  if((part.innerType||block.type)==='signal')return 'Ja han sonat totes les notes del bloc.'
   if(e.op==='S')return 'Ara les rodes quedaran quietes fins a una altra ordre de moviment.'
   if(Object.hasOwn(motion,e.op))return 'Moviment preparat. Les rodes giraran durant una espera o una nota.'
   if(e.op==='W')return drive==='Aturat'?'El robot ha esperat sense moure les rodes.':'Ha acabat el temps de moviment. Les rodes tornen a estar quietes.'
@@ -143,7 +143,7 @@ async function start(){
   $('pauseLive').onclick=()=>controls.pause?.()
   buttons('busy')
   let drive='Aturat',active=false,previous,timing,interactive,steps=0
-  const label=i=>source[i].toString(66).replaceAll('\u00a0',' ').replace(/(\d)\.(\d)/g,'$1,$2')
+  const label=i=>(parts[i]?.inside||source[i].toString(66)).replaceAll('\u00a0',' ').replace(/(\d)\.(\d)/g,'$1,$2')
   const loops=(i,round)=>(round?' · ∞ Volta '+round:'')+parts[i].loops.map(({cycle,total})=>' · Volta '+cycle+' de '+total).join('')
   function countdown(e,ms,paused=false){
     if(!interactive||e.op!=='W'||!ms||e.n<5&&!paused)return

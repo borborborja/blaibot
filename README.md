@@ -4,6 +4,18 @@ Aprèn a programar en català amb un robot de blocs. **Pots fer deu tutorials am
 
 **[Obre BlaiBot](https://borborborja.github.io/blaibot/)** · **[Obre el comandament](https://borborborja.github.io/blaibot/#comandament)** · [Descarrega BlaiBot.html](https://github.com/borborborja/blaibot/releases/latest/download/BlaiBot.html) · [iPad i Bluetooth](docs/ipad.md) · [Aprendre en família](docs/aprendre.md) · [Guia del robot](docs/taller.md) · [Mode en directe](docs/directe.md) · [Docker](#docker)
 
+## Desa programes i inventa blocs
+
+**[Prova els dos intermitents](https://borborborja.github.io/blaibot/#intermitents)**. Quin far s’encén primer? Prem **Prova**, toca un dels blocs roses i tria **Desa als meus blocs**. L’exemple és una còpia temporal. Pots explorar-lo sense substituir el teu taller.
+
+![Els intermitents del taller amb el bloc dret en execució i el far encès](docs/intermitents.png)
+
+- **Desa** dona un nom al programa. **Programes** el torna a obrir al taller. Pots desar esborranys, duplicar una versió o descarregar un **.blaibot** editable per passar el programa complet a un altre aparell.
+- **Els meus blocs → Crea un bloc** agrupa peces que ja tens al taller. Toca la primera i l’última i posa-hi un nom. Per tornar-lo a fer servir, prem **Afegeix** o arrossega’l des de **Blocs → Meus**. El bloc fa les seves peces una vegada. Posa’l dins de **repeteix** o **per sempre** per fer més voltes.
+- **Envia ▾** permet triar **Per USB** o **Per Bluetooth**. Marca **Recorda la tria** per fer servir sempre el mateix mètode o desmarca-la perquè et torni a preguntar. La fletxa et deixa canviar la tria.
+
+Els programes, els blocs i les preferències es guarden en aquest navegador. Conserva una còpia dels programes importants abans d’esborrar les dades. [Guia amb captures i un repte per canviar el ritme dels intermitents](docs/programes.md).
+
 ## Més espai a la tauleta
 
 Al **[Taller lliure](https://borborborja.github.io/blaibot/#taller)**, toca **Simulador** per amagar o recuperar la columna de la dreta. **Amplia** amaga la capçalera i **Menú** la torna a mostrar. **Blocs** obre o tanca la paleta. Pots combinar els tres controls i girar la tauleta mentre edites.
@@ -82,7 +94,7 @@ Cada projecte conserva els blocs i el pas actual per separat. Els tutorials tene
 | Avançat | 9. El far de nit | Invertir una condició |
 | Avançat | 10. Missió de rescat | Construir i provar els dos camins d’una decisió |
 
-Per acompanyar un infant, abans de cada prova pregunteu «Què creus que passarà?». Deixeu que ho provi, que expliqui què ha vist i que canviï una sola cosa. El taller lliure conserva els sis exemples originals i permet arrossegar els blocs sense seguir una guia. En pantalles petites, prem **Blocs** per obrir la paleta.
+Per acompanyar un infant, abans de cada prova pregunteu «Què creus que passarà?». Deixeu que ho provi, que expliqui què ha vist i que canviï una sola cosa. El taller lliure té nou exemples i permet arrossegar els blocs sense seguir una guia. En pantalles petites, prem **Blocs** per obrir la paleta.
 
 ## Tres maneres de provar un programa
 
@@ -92,7 +104,7 @@ Per acompanyar un infant, abans de cada prova pregunteu «Què creus que passar�
 | **Autònom** | A la placa. **Grava per USB** el desa a la memòria flaix. **Envia al robot** o **Envia per USB** el canvien a la RAM | Quan acabi la gravació o l’enviament, prem A | Botó B o **Atura** amb l’USB connectat |
 | **En directe** | El navegador envia cada ordre i la placa en confirma el resultat | **Tot seguit** comença en triar la placa o prémer **Executa al robot**. **Bloc a bloc** espera que premis **Bloc següent** | **Pausa** per reprendre, **Atura el robot** o B per acabar |
 
-**Envia al robot** i **En directe** són al costat dels blocs. Per USB, fes primer **USB → Connecta per USB**. Per Bluetooth, tria la teva BBC micro:bit quan aparegui el selector. **Connecta** també permet triar la placa sense enviar cap ordre. Mentre vegis **Connectat**, la web reutilitza la connexió. Per canviar de placa, prem **Connectat → Desconnecta**.
+**Envia al robot** i **En directe** són al costat dels blocs. Tria el mètode amb la fletxa d’**Envia**. Amb el cable, fes **Per USB → Connecta per USB → Envia per USB** per provar canvis temporals. Amb **Per Bluetooth**, tria la teva BBC micro:bit quan aparegui el selector. **Connecta** també permet triar la placa sense enviar cap ordre. Mentre vegis **Connectat**, la web reutilitza la connexió. Per canviar de placa, prem **Connectat → Desconnecta**.
 
 **Robot real.** Feu les primeres proves amb un adult, les rodes aixecades i l’interruptor a mà. Si el robot no respon, talleu l’alimentació. Els servos poden quedar alimentats després de prémer B. La lectura del sonar només es fa quan el programa la demana. El simulador és orientatiu.
 
@@ -173,6 +185,6 @@ També pots indicar un executable Chromium local amb la variable `CHROME`. Les p
 
 Per recompilar el receptor, executa `sh firmware/build.sh`. El procés comprova les sumes de cada registre Intel HEX. Si canvies el firmware, revisa el binari, actualitza la mida i el SHA-256 de [receiver.mjs](receiver.mjs) i torna a executar les proves. La web rebutja una imatge que no coincideixi amb aquests valors.
 
-**Estat de la v4.6.0.** El receptor v4.4 incorpora els programes llargs i el bloc «per sempre». Les proves cobreixen el gir i la vista del taller en 17 mides de pantalla, l’edició tàctil, les 500 ordres, l’aturada i el pas entre voltes. El receptor admet programes amb els sensors, els LED i el so de la micro:bit sense el Cutebot. La prova «Toca el logo» compara el fitxer descarregable amb els blocs compilats al taller. Les proves de l’USB comproven la imatge Intel HEX, la gravació amb confirmació, la transferència i l’aturada amb ports simulats. Les proves inclouen el comandament tàctil i amb teclat, les còpies entre navegadors, l’enviament directe, la pausa, les aturades i les dues famílies de protocol I²C amb dispositius simulats. També cobreixen els deu tutorials, els deu projectes i la veu amb i sense connexió. GitHub Actions prova l’arrencada de la imatge en AMD64 i verifica el manifest ARM64. [La prova de vinculació](pairing.check.mjs) fa servir Web Bluetooth amb un adaptador emulat a Chromium. Les proves físiques amb el Chromebook, l’iPad, Bluefy i el robot queden pendents. Vegeu la [llista de comprovació](docs/directe.md#primera-prova-física).
+**Estat de la v4.7.0.** Les proves del [taller](studio.check.mjs) cobreixen la recuperació de programes i esborranys, les còpies entre navegadors, els blocs propis amb repeticions i sensors i la falta d’espai. Les [proves de connexió](cable.check.mjs) comproven la tria de cable o Bluetooth i els intermitents en directe i en HEX. El receptor v4.4 incorpora els programes llargs i el bloc «per sempre». Les proves cobreixen el gir i la vista del taller en 17 mides de pantalla, l’edició tàctil, les 500 ordres, l’aturada i el pas entre voltes. El receptor admet programes amb els sensors, els LED i el so de la micro:bit sense el Cutebot. La prova «Toca el logo» compara el fitxer descarregable amb els blocs compilats al taller. Les proves de l’USB comproven la imatge Intel HEX, la gravació amb confirmació, la transferència i l’aturada amb ports simulats. Les proves inclouen el comandament tàctil i amb teclat, les còpies entre navegadors, l’enviament directe, la pausa, les aturades i les dues famílies de protocol I²C amb dispositius simulats. També cobreixen els deu tutorials, els deu projectes i la veu amb i sense connexió. GitHub Actions prova l’arrencada de la imatge en AMD64 i verifica el manifest ARM64. [La prova de vinculació](pairing.check.mjs) fa servir Web Bluetooth amb un adaptador emulat a Chromium. Les proves físiques amb el Chromebook, l’iPad, Bluefy i el robot queden pendents. Vegeu la [llista de comprovació](docs/directe.md#primera-prova-física).
 
 Projecte independent. [Fonts i atribucions](docs/taller.md#fonts-i-atribució) · [Llicències de tercers](web/NOTICE.txt).

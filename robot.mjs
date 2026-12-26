@@ -1,7 +1,7 @@
 import {board,connection,connectionError} from './ble.mjs'
 import {pairingHelp} from './pairing.mjs'
 import {setupCable} from './cablePanel.mjs'
-import {cableAvailable} from './cable.mjs'
+import {setupDestination} from './destination.mjs'
 import {compile,upload} from './core.mjs'
 import {editor} from './editor.mjs'
 import {cancelOnEdit} from './simulation.mjs'
@@ -23,8 +23,6 @@ function buttons({available}){
   $('connectRobot').hidden=!available||board.wired
   $('robotTools').classList.add('capable')
   available=available||board.wired
-  $('sendNow').setAttribute('aria-label',available?'Envia al robot':'Envia al robot, ajuda per connectar')
-  $('sendNow').title=available?'Envia el programa i comença amb A':'Com puc enviar el programa al robot?'
   $('liveStart').classList.toggle('unavailable',!available)
   $('liveStart').title=available?'Segueix el robot en directe':'Com puc connectar el robot en directe?'
   $('liveStart').setAttribute('aria-label',available?'En directe':'En directe, ajuda per connectar el robot')
@@ -51,7 +49,7 @@ function explain(info){
     text('btIntro',why+' Pots continuar programant i provant els blocs al simulador.')
     text('helpHeading','Com puc connectar el robot?')
     text('openInBrowser','Copia l’enllaç de sota i enganxa’l a la barra d’adreces de Bluefy.')
-    text('appleAction',remote()?'Al comandament, tria «Robot real» i selecciona la teva BBC micro:bit.':'Prem «Envia al robot» o «En directe» i tria la teva BBC micro:bit.')
+    text('appleAction',remote()?'Al comandament, tria «Robot real» i selecciona la teva BBC micro:bit.':'Prem «Envia al robot» i tria «Per Bluetooth», o prem «En directe». Selecciona la teva BBC micro:bit.')
     text('altBrowser','Si no funciona, prova Chrome en un ordinador compatible o en un dispositiu Android.')
   }else{
     text('btIntro','Pots continuar programant i provant els blocs al simulador.')
@@ -77,7 +75,7 @@ function copying(base,level){
   manual.value=''
   text('copyResult','')
   text('whatToCopy',pad?'El comandament s’obrirà en mode simulador.':warning+(token?
-    'L’enllaç inclou els blocs i el nivell. El progrés es queda aquí.':
+    'L’enllaç inclou els blocs i el nivell. També comparteix els noms i les peces dels blocs propis. El progrés es queda aquí.':
     'L’enllaç obre un exemple que només mostra un cor. Per copiar els teus blocs, obre un programa complet al taller o en un projecte.'))
   async function copy(value,success){
     try{
@@ -124,10 +122,11 @@ function delivery(kind,message,done,total){
 
 export function setupRobot({level,updateUsb}){
   buttons(connection())
-  setupCable({level,updateUsb})
   $('connectVoice').innerHTML=speaker('connexio')
   let pending=false,showPrecaution=true,deliveryIssue
   const connect=$('connectRobot')
+  const destination=setupDestination({upload:sendProgram,help:open,busy:()=>pending||level()===null||board.opening})
+  setupCable({level,updateUsb,destination})
   function refresh(event){
     const paired=board.connected
     buttons(connection())
@@ -258,14 +257,9 @@ export function setupRobot({level,updateUsb}){
   $('startHeart').onclick=$('heartTest').onclick=()=>{modal.close();location.hash='cor'}
   $('startLogo').onclick=()=>{modal.close();location.hash='placa'}
   $('pastedBlocks').oninput=()=>text('pasteResult','')
-  $('send').onclick=$('sendNow').onclick=async()=>{
+  async function sendProgram(){
     if(level()===null||pending)return
     deliveryIssue=null
-    if(!board.connected&&!connection().available){
-      if(cableAvailable()&&!connection().apple)$('cableMenu').click()
-      else open()
-      return
-    }
     silence()
     cancelOnEdit()
     const route=location.hash
@@ -289,7 +283,7 @@ export function setupRobot({level,updateUsb}){
       const extra=code.includes('g')?'Primer prem A per calibrar la brúixola. ':''
       const wheels=showPrecaution&&code.match(/.../g).some(cmd=>'FBLRGH'.includes(cmd[0]))?'Aixeca les rodes per a la primera prova. ':''
       if(wheels)showPrecaution=false
-      status('sent',(board.wired?'Enviat per USB. ':'Enviat. ')+extra)
+      status('sent',(board.wired?'Enviat per USB. ':'Enviat per Bluetooth. ')+extra)
       if(wheels){
         const note=document.createElement('small')
         note.textContent=wheels

@@ -101,12 +101,14 @@ function capacityInfo(){
     capacity.dataset.state=orders>=maxOrders*.9||ticks>=maxTicks*.9?'near':'ok'
   }catch(error){
     boardDisplay(false)
-    status='Revisa'
-    label=error.message
+    const roots=editor.workspace.getTopBlocks(false)
+    const empty=!roots.length||roots.length===1&&roots[0].type==='go'&&!roots[0].getNextBlock()
+    status=empty?'0 / '+maxOrders:'Revisa'
+    label=empty?'Afegeix peces des de «Blocs» o «Els meus blocs».':error.message
     $('capacityError').textContent=label
     $('capacityError').hidden=false
     $('capacityBars').hidden=true
-    capacity.dataset.state='error'
+    capacity.dataset.state=empty?'ok':'error'
   }
   capacity.querySelector('span').textContent=status
   capacity.title='Capacitat del programa · '+label

@@ -90,6 +90,23 @@ export function compile(ws,source=[],parts=[]) {
       }
       const start=code.length,previous=map.length
       switch(b.type){
+        case 'routine': {
+          // Expand through the same compiler as ordinary stacks. Only the
+          // display mapping changes: highlight the call, explain each step.
+          if(!b.recipe||!b.withBody)fail('Revisa el bloc personalitzat.')
+          const nested=[],inner=[]
+          code+=b.withBody(first=>{
+            const fragment=seq(first,depth+1,nested,inner)
+            for(let i=0;i<nested.length;i++){
+              const step=inner[i]
+              map.push(b)
+              detail.push(step&&{...step,inside:b.recipe.name+' › '+(step.inside||nested[i].toString(56)),
+                innerType:step.innerType||nested[i].type})
+            }
+            return fragment
+          })
+          break
+        }
         case 'F': case 'B': case 'L': case 'R': case 'G': case 'H': code+=b.type+arg(num('POWER')); break
         case 'effect': code+=['M11M24W02M14M21W02Q00','Q01W02Q02W02Q04W02Q00','Q07W01Q00W01Q07W01Q00'][choice(b,'STYLE',2)];break
         case 'signal': code+=['N00N04N02N07','N05W01N02N03N00'][choice(b,'STYLE',1)];break

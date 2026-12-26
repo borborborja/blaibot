@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fcfbf6">
   <title>BlaiBot · Projectes de robòtica</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=4.6.0">
+  <link rel="stylesheet" href="style.css?v=4.7.0">
 </head>
 <body>
 <header id="siteHeader">
@@ -53,11 +53,16 @@
     <a id="backHome" href="#projectes" aria-label="Torna als projectes" class="outline square"><i data-icon="back"></i></a>
     <h1 id="labTitle"></h1>
     <div id="stepProgress"></div>
+    <div id="fileTools" role="group" aria-label="El meu taller">
+      <button id="saveProgram" aria-haspopup="dialog" aria-label="Desa el programa" title="Desa el programa"><i data-icon="disk"></i><span>Desa</span></button>
+      <button id="myPrograms" aria-haspopup="dialog" aria-label="Els meus programes" title="Obre els meus programes"><i data-icon="folder"></i><span>Programes<small id="currentProgram"></small></span></button>
+      <button id="myBlocks" aria-haspopup="dialog" aria-label="Els meus blocs" title="Crea i reutilitza blocs"><i data-icon="piece"></i><span>Els meus blocs</span></button>
+    </div>
     <button class="quiet" id="openTour" aria-label="Guia del taller" aria-haspopup="dialog" hidden><i data-icon="book"></i><span>Guia</span></button>
     <button id="capacity" class="quiet" aria-haspopup="dialog"><i data-icon="meter"></i><span></span></button>
     <div id="freeTools">
       <select id="level" aria-label="Nivell"><option value="0">Principiant</option><option value="1">Mitjà</option><option value="2">Avançat</option></select>
-      <select id="examples" aria-label="Exemples"><option value="">Exemples</option><option value="walk">Primer viatge</option><option value="forever">Cor sense fi</option><option value="minute">Un minut</option><option value="lights">Llums i so</option><option value="clap">Palmada</option><option value="line">Pista de línia</option><option value="obstacle">Obstacle</option><option value="wheel">Una volta</option></select>
+      <select id="examples" aria-label="Exemples"><option value="">Exemples</option><option value="walk">Primer viatge</option><option value="forever">Cor sense fi</option><option value="indicators">Intermitents</option><option value="minute">Un minut</option><option value="lights">Llums i so</option><option value="clap">Palmada</option><option value="line">Pista de línia</option><option value="obstacle">Obstacle</option><option value="wheel">Una volta</option></select>
     </div>
     <button id="restart" class="quiet" title="Reinicia el projecte" aria-label="Reinicia el projecte"><i data-icon="reset"></i><span>Reinicia</span></button>
     <button id="toggleGuide" class="outline" aria-controls="guide" aria-expanded="true" hidden></button>
@@ -76,7 +81,10 @@
         <button id="blockBook" class="quiet" aria-haspopup="dialog" hidden><i data-icon="book"></i><span>Toca un bloc</span></button>
         <span id="trace" role="status" hidden></span>
         <button id="paletteToggle" class="quiet" aria-expanded="true" aria-controls="editor"><i data-icon="blocks"></i><span>Blocs</span></button>
-        <button id="sendNow" title="Envia el programa i comença amb A"><i data-icon="upload"></i><span>Envia<span class="longSend"> al robot</span></span></button>
+        <div id="sendTools" role="group" aria-label="Envia al robot">
+          <button id="sendNow"><span id="sendIcon"></span><span>Envia<span class="longSend" id="sendLabel"> al robot</span></span></button>
+          <button id="chooseSend" title="Tria USB o Bluetooth" aria-label="Tria USB o Bluetooth" aria-haspopup="dialog"><i data-icon="down"></i></button>
+        </div>
         <button id="liveStart" class="quiet" aria-haspopup="dialog"><i data-icon="signal"></i>En directe</button>
         <button id="undo" class="quiet" aria-label="Desfés" title="Desfés"><i data-icon="undo"></i><span>Desfés</span></button>
         <button id="fit" class="quiet square" title="Centra els blocs" aria-label="Centra els blocs"><i data-icon="center"></i><span>Centra</span></button>
@@ -274,7 +282,7 @@
 </dialog>
 <dialog id="pairGuide" aria-labelledby="pairTitle">
   <button class="close" aria-label="Tanca l’ajuda de connexió" data-close><i data-icon="close"></i></button>
-  <p class="kicker">Bluetooth · BlaiBot 4.6.0</p>
+  <p class="kicker">Bluetooth · BlaiBot 4.7.0</p>
   <h2 id="pairTitle">Connecta la micro:bit</h2>
   <div id="pairTabs" role="group" aria-label="Pas de connexió">
     <button id="goPair">1 · Vincula</button>
@@ -343,6 +351,119 @@
     </details>
   </div>
 </dialog>
+<div id="shelfToast" hidden role="status"><i data-icon="check"></i><span></span><button aria-label="Tanca l’avís"><i data-icon="close"></i></button></div>
+<dialog id="fileShelf" class="shelfDialog" aria-labelledby="filesHeading">
+  <button class="close" aria-label="Tanca" data-close><i data-icon="close"></i></button>
+  <p class="kicker">Taller lliure</p>
+  <h2 id="filesHeading">Els meus programes</h2>
+  <div class="shelfActions">
+    <button class="primary" id="newProgram"><i data-icon="plus"></i>Nou programa</button>
+    <button class="outline" id="openFile"><i data-icon="folder"></i>Obre un fitxer</button>
+    <input id="programFile" type="file" accept=".blaibot,.json,application/json" hidden>
+  </div>
+  <p class="issue" id="fileProblem" role="alert"></p>
+  <div id="programList" class="shelfList"></div>
+  <div class="shelfFoot"><p>Es desen en aquest navegador. Descarrega una còpia per obrir-la en un altre aparell.</p><div id="programVoice"></div></div>
+</dialog>
+<dialog id="saveDialog" class="shelfDialog" aria-labelledby="saveHeading">
+  <button class="close" aria-label="Tanca" data-close><i data-icon="close"></i></button>
+  <p class="kicker">Els meus programes</p>
+  <h2 id="saveHeading">Desa el programa</h2>
+  <form id="saveForm">
+    <label for="programName">Nom del programa</label>
+    <input class="shelfName" id="programName" placeholder="El viatge a la Lluna" maxlength="40" autocomplete="off" required>
+    <p id="saveInfo"></p>
+    <p class="issue" id="saveProblem" role="alert"></p>
+    <div class="shelfActions">
+      <button class="primary" id="saveHere" type="submit"><i data-icon="disk"></i><span>Desa</span></button>
+      <button id="saveAs" class="outline" type="button"><i data-icon="copy"></i>Desa una còpia</button>
+    </div>
+    <button id="saveDownload" class="link" type="button"><i data-icon="save"></i>Descarrega un fitxer editable</button>
+  </form>
+</dialog>
+<dialog id="editName" class="shelfDialog" aria-labelledby="editHeading">
+  <button class="close" aria-label="Tanca" data-close><i data-icon="close"></i></button>
+  <p class="kicker" id="editKind"></p>
+  <h2 id="editHeading">Canvia el nom</h2>
+  <form id="renameForm">
+    <label for="newName">Nom nou</label>
+    <input class="shelfName" id="newName" autocomplete="off" required>
+    <p id="renameHint"></p>
+    <p class="issue" id="renameProblem" role="alert"></p>
+    <button id="confirmName" class="primary">Desa</button>
+  </form>
+</dialog>
+<dialog id="askShelf" class="shelfDialog" aria-labelledby="askHeading">
+  <button class="close" aria-label="Torna" data-close><i data-icon="close"></i></button>
+  <p class="kicker">Taller lliure</p>
+  <h2 id="askHeading"></h2>
+  <p id="askText"></p>
+  <p class="issue" id="askProblem" role="alert"></p>
+  <div class="shelfActions">
+    <button id="saveFirst" class="primary">Desa abans</button>
+    <button id="askYes" class="outline"></button>
+    <button class="quiet" data-close>Torna</button>
+  </div>
+</dialog>
+<dialog id="blockShelf" class="shelfDialog pink" aria-labelledby="piecesHeading">
+  <button class="close" aria-label="Tanca" data-close><i data-icon="close"></i></button>
+  <p class="kicker">Taller lliure</p>
+  <h2 id="piecesHeading">Els meus blocs</h2>
+  <div class="choiceFooter">
+    <button id="newBlock" class="primary"><i data-icon="plus"></i>Crea un bloc</button>
+    <div id="customVoice"></div>
+  </div>
+  <p class="issue" id="blockProblem" role="alert"></p>
+  <div id="blockList" class="shelfList"></div>
+  <h3 class="ideasHeading">Prova els intermitents</h3>
+  <div id="blockIdeas" class="shelfList"></div>
+  <button id="tryIndicators" class="link">Obre l’exemple amb tots dos</button>
+  <p class="finePrint">Toca un nom per veure les peces. «Afegeix» posa el bloc al final del programa o dins de «per sempre». També pots arrossegar els blocs desats des de «Blocs → Meus».</p>
+</dialog>
+<dialog id="makeBlock" class="shelfDialog pink" aria-labelledby="createHeading">
+  <button class="close" aria-label="Tanca" data-close><i data-icon="close"></i></button>
+  <p class="kicker">Els meus blocs</p>
+  <h2 id="createHeading">Crea un bloc</h2>
+  <form id="makeForm">
+    <label for="blockName">Nom del bloc</label>
+    <input class="shelfName" id="blockName" maxlength="32" placeholder="Intermitent dret" autocomplete="off" required>
+    <div class="choiceFooter"><h3>Quines peces vols agrupar?</h3><div id="makeVoice"></div></div>
+    <p id="pickHint">Toca la primera i després l’última. Per triar-ne una de sola, toca-la una vegada.</p>
+    <select id="stackChoice" aria-label="D’on vols agafar les peces?"></select>
+    <div id="pieceChoices" class="stepsList" role="group" aria-label="Tria les peces"></div>
+    <div class="pickLine"><b id="pickSummary" aria-live="polite"></b><button type="button" class="link" id="pickAll">Tria-les totes</button></div>
+    <label class="keepPieces"><input id="groupHere" type="checkbox" checked> Agrupa-les també al taller</label>
+    <p class="issue" id="makeProblem" role="alert"></p>
+    <div class="shelfActions"><button id="createBlock" class="primary" type="submit"><i data-icon="piece"></i><span>Crea el bloc</span></button><button type="button" class="quiet" data-close>Torna</button></div>
+  </form>
+  <div id="noPieces" hidden><p>Encaixa les peces que vols reutilitzar sota l’inici groc. Després torna aquí per agrupar-les.</p><button class="primary" id="buildFirst">Torna al taller</button></div>
+</dialog>
+<dialog id="insideBlock" class="shelfDialog pink" aria-labelledby="insideHeading">
+  <button class="close" aria-label="Tanca" data-close><i data-icon="close"></i></button>
+  <p class="kicker">Què fa aquest bloc?</p>
+  <h2 id="insideHeading"></h2>
+  <p>Fa les peces de dins una vegada i continua. Si el vols repetir, posa’l dins de «repeteix» o «per sempre».</p>
+  <div id="insideList" class="stepsList"></div>
+  <p class="issue" id="insideProblem" role="alert"></p>
+  <div class="shelfActions">
+    <button class="primary" id="addRoutine"><i data-icon="plus"></i>Afegeix al taller</button>
+    <button class="primary" id="unpackRoutine"><i data-icon="blocks"></i>Desagrupa al taller</button>
+    <button class="outline" id="keepRoutine"><i data-icon="disk"></i>Desa als meus blocs</button>
+  </div>
+  <p class="finePrint" id="insideHelp"></p>
+</dialog>
+<dialog id="sendChoice" aria-labelledby="sendHeading">
+  <button class="close" aria-label="Tanca" data-close><i data-icon="close"></i></button>
+  <p class="kicker">Envia al robot</p>
+  <h2 id="sendHeading">Com el vols enviar?</h2>
+  <p id="methodHint">La fletxa del botó «Envia» et permet canviar de connexió.</p>
+  <div class="methodList">
+    <button id="useUsb"><i data-icon="usb"></i><span><b>Per USB</b><small id="usbHint"></small></span><i data-icon="next"></i></button>
+    <button id="useBluetooth"><i data-icon="bluetooth"></i><span><b>Per Bluetooth</b><small id="btHint"></small></span><i data-icon="next"></i></button>
+  </div>
+  <div class="choiceFooter"><label><input id="rememberSend" type="checkbox" checked> Recorda la tria</label><div id="sendVoice"></div></div>
+  <p id="methodProblem" role="status"></p>
+</dialog>
 <dialog id="robot" aria-labelledby="robotTitle">
   <button class="close" aria-label="Tanca" data-close><i data-icon="close"></i></button>
   <p class="kicker">micro:bit V2 · Cutebot Pro</p>
@@ -374,7 +495,8 @@
   </div>
   <div id="robotActions">
     <div id="sendBox">
-      <button id="send"><i data-icon="upload"></i>Envia al robot</button>
+      <button id="send"><i data-icon="upload"></i><span>Envia al robot</span></button>
+      <button id="changeSend" class="link" aria-haspopup="dialog">Tria USB o Bluetooth</button>
       <p>Desa el programa a la placa fins que l’apaguis. Prem <b>A</b> per començar i <b>B</b> per aturar.</p>
     </div>
     <div id="liveBox">
@@ -445,7 +567,7 @@
 </dialog>
 <dialog id="cable" aria-labelledby="cableTitle">
   <button class="close" aria-label="Tanca la connexió per cable" data-close><i data-icon="close"></i></button>
-  <p class="kicker">USB · micro:bit V2 · BlaiBot 4.6.0</p>
+  <p class="kicker">USB · micro:bit V2 · BlaiBot 4.7.0</p>
   <h2 id="cableTitle">Programa per USB</h2>
   <div id="cableSource"><i data-icon="blocks"></i><b id="cableName"></b><div id="cableVoice"></div></div>
   <p id="cableStatus" role="status" aria-live="polite"></p>
@@ -575,5 +697,5 @@
   <input id="slider" type="range" aria-label="Tria el valor"><span id="help" role="status"></span>
   <div><button type="button" class="outline" id="cancel">Cancel·la</button><button class="primary" id="accept">Fet</button></div>
 </form></dialog>
-<script src="app.js?v=4.6.0"></script>
+<script src="app.js?v=4.7.0"></script>
 </body></html>

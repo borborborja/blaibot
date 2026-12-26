@@ -1,5 +1,13 @@
 // Original inline illustrations so the workshop also works without a network.
 const paths={
+  down:'M6 9l6 6 6-6',
+  folder:'M3 19V5a1 1 0 0 1 1-1h6l3 3h7a1 1 0 0 1 1 1v3M3 19l3-8h16l-3 9H4a1 1 0 0 1-1-1Z',
+  disk:'M4 3h13l4 4v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM8 3v6h8V3M7 21v-8h10v8',
+  piece:'M4 4h5a3 3 0 1 1 6 0h5v5a3 3 0 1 0 0 6v5h-5a3 3 0 1 0-6 0H4v-5a3 3 0 1 1 0-6Z',
+  pencil:'m15 6 3 3M5 16 17 4a2 2 0 0 1 3 3L8 19l-5 2Z',
+  more:'M5 12h.2M12 12h.2M19 12h.2',
+  trash:'M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7',
+  copy:'M8 8h13v13H8zM15 5V3H3v12h2',
   grid:'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z',
   blocks:'M3 13h8v8H3z M13 13h8v8h-8z M8 3h8v8H8z',
   usb:'M12 19V3m-3 3 3-4 3 4m-3 8 6-4V8m-6 9-6-4v-3 M16 6h4v3h-4z M8 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M14 20a2 2 0 1 1-4 0 2 2 0 0 1 4 0',

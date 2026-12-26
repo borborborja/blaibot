@@ -156,6 +156,8 @@ try{
   }
   await p.goto(url+'#taller')
   await p.click('#sendNow')
+  assert.ok(await p.isVisible('#sendChoice'))
+  await p.click('#useBluetooth')
   await p.waitForSelector('#delivery[data-state=sent]')
   assert.deepEqual(await lines(),['BEGIN3','+F35W10S00','END9'])
   assert.deepEqual(await p.locator('#delivery kbd').allTextContents(),['A','B'])
