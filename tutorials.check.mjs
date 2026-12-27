@@ -198,7 +198,8 @@ async function walkthrough(width){
       const result={viatge:v,cara:c===2?2:0,semafor:0,ball:c,radar:v===0?1:0,palmada:c,linia:0,punts:c,nit:v===0?1:0,rescat:0}
       await key('end'+result[id],id)
       await visible('[data-action="copy"]')
-      assert.equal(await page.innerText('#stars'),'0 / 10')
+      assert.equal(await page.locator('#stars').count(),0)
+      assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('blaiProject1.'))),false)
       await click('#toTutorials')
       await visible('#library')
     }

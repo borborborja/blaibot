@@ -24,6 +24,7 @@ async function layout(p){
   const result=await p.evaluate(names=>{
     const rect=id=>document.getElementById(id).getBoundingClientRect()
     const issue=[],buttons=names.map(rect)
+    if(/\d+\s*\/\s*10\b/.test(document.getElementById('siteHeader').textContent))issue.push('project counter')
     if(document.documentElement.scrollWidth>innerWidth+1)issue.push('overflow')
     for(const [i,r] of buttons.entries()){
       if(r.left<0||r.right>innerWidth+1||r.width<39||r.height<41)issue.push(names[i])

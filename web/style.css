@@ -34,8 +34,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 nav{display:flex;gap:6px;margin:0 auto 0 21px}
 nav a,.top button{font-size:16px}
 nav a[aria-current]{background:var(--mint);color:var(--green)}
-#stars{display:inline-flex;gap:6px;align-items:center;font-size:17px;font-weight:900;white-space:nowrap}
-#stars .icon,.won .icon{color:#945d00;width:23px;height:23px}
+.won .icon{color:#945d00;width:23px;height:23px}
 #home{width:92%;max-width:var(--inner);margin:30px auto}
 #hero{background:linear-gradient(110deg,#ddf7ed 12%,#c9f1f1 78%);position:relative;isolation:isolate;border-radius:28px;overflow:hidden;padding:32px 4%;min-height:260px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 #hero p:not(.kicker){font-size:19px;color:#294a5d;margin:8px 0 20px;max-width:55%}
@@ -255,7 +254,6 @@ dialog progress{width:100%}
   .top{gap:6px}
   nav{gap:3px}
   nav a,.top button{font-size:14px;padding:7px 9px;min-height:38px;gap:5px}
-  #stars{font-size:14px;gap:3px}
   #lab{height:auto;min-height:0;padding-bottom:12px;width:96%}
   .lab-title{min-height:56px;gap:8px}
   #labTitle{font-size:21px}
@@ -288,7 +286,7 @@ dialog progress{width:100%}
   .top,body.working .top{width:93%;min-height:0;flex-wrap:wrap;justify-content:space-between;padding:9px 0;gap:6px 12px}
   nav{order:4;flex-basis:100%;margin:0;gap:8px}
   nav a{flex:1;min-height:35px;font-size:15px}
-  #stars{margin-left:auto;font-size:15px}#openRobot span{display:inline}
+  #openRobot span{display:inline}
   .top button{font-size:14px;padding:7px 10px}
   #hero{padding:20px 19px 0;border-radius:21px;display:block}
   #hero h1{font-size:32px}
@@ -834,19 +832,16 @@ header:has(#stopCable:not([hidden])):not([inert]){position:sticky;top:0;z-index:
 @media(min-width:761px) and (max-width:840px){
   .top .brand{font-size:21px}
   .top #logo,.top #logo svg{width:33px}
-  .top #stars .icon{display:none}
   .top #robotTools.capable button{padding-inline:7px}
   body .top nav a{padding-inline:6px}
 }
 @media(max-width:430px){
-  .top #stars .icon{display:none}
   body .top,body.working .top{column-gap:4px;width:95%}
   .top .brand{font-size:21px}
   .top #logo,.top #logo svg{width:33px}
   body .top #robotTools.capable button{font-size:13px;padding:7px}
 }
 @media(max-width:360px){
-  .top #stars{font-size:12px}
   .top #logo,.top #logo svg{width:25px}
   .top .brand{font-size:18px}
   body .top #robotTools.capable button{padding-inline:5px}
@@ -963,7 +958,6 @@ header:has(#stopCable:not([hidden])):not([inert]){position:sticky;top:0;z-index:
   #logo,#logo svg{width:41px}
   nav a{padding-inline:7px;font-size:14px;white-space:nowrap}
   nav{gap:2px}
-  #stars{font-size:15px;gap:3px}
 }
 @media(min-width:581px) and (max-width:850px){
   .top,.working .top{gap:5px}
@@ -975,7 +969,6 @@ header:has(#stopCable:not([hidden])):not([inert]){position:sticky;top:0;z-index:
   .top,body.working .top{width:95%;flex-wrap:wrap;justify-content:space-between;padding:7px 0;gap:4px}
   nav{order:5;width:100%;margin:0;justify-content:space-between}
   nav a{flex:auto}
-  #stars{margin-left:auto}
 }
 @media(max-width:580px){
   nav a{font-size:14px;gap:0;min-height:38px;padding-inline:5px}
@@ -989,7 +982,6 @@ header:has(#stopCable:not([hidden])):not([inert]){position:sticky;top:0;z-index:
   #robotTools.capable #connectRobot .icon{display:none}
 }
 @media(max-width:365px){
-  #stars .icon{display:none}
   .top .brand{font-size:22px}
   .top #connectRobot{font-size:13px}
   nav a{font-size:12px;padding-inline:2px}
@@ -1204,7 +1196,7 @@ header:has(#stopCable:not([hidden])):not([inert]){position:sticky;top:0;z-index:
 }
 @media(min-width:761px) and (max-width:890px){
   body.working .top{gap:4px}
-  .top #stars .icon,#robotTools.capable #connectRobot .icon{display:none}
+  #robotTools.capable #connectRobot .icon{display:none}
   body .top nav a{padding-inline:6px}
 }
 @media(max-width:760px){

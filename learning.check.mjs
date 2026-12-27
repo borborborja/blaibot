@@ -24,6 +24,11 @@ async function walkthrough(width,height){
   p.on('pageerror',err=>errors.push(err.message))
   p.setDefaultTimeout(4500)
   const click=id=>p.locator(id).click()
+  const completed=id=>p.evaluate(id=>JSON.parse(localStorage.getItem('blaiProject1.'+id)).done,id)
+  async function checkHeader(){
+    assert.equal(await p.locator('#stars').count(),0)
+    assert.doesNotMatch(await p.innerText('#siteHeader'),/\d+\s*\/\s*10\b/)
+  }
   const blockValue=txt=>p.locator('#guidedEditor .blocklyBlockCanvas').first().getByText(txt,{exact:true})
   const noOverflow=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow '+p.url())
   async function change(n){
@@ -33,6 +38,7 @@ async function walkthrough(width,height){
   try{
     await p.goto(base)
     assert.equal(await p.locator('.card').count(),10)
+    await checkHeader()
     await noOverflow()
     await click('[data-tier="1"]')
     assert.equal(await p.locator('.card').count(),4)
@@ -55,7 +61,7 @@ async function walkthrough(width,height){
     await click('#halt')
     assert.ok(!await p.isVisible('#nextStep'))
     await click('#retry')
-    for(const [index,[id,steps,answer]] of routes.entries()){
+    for(const [id,steps,answer] of routes){
       await p.waitForFunction(id=>location.hash==='#projecte/'+id,id)
       assert.equal(p.url().split('#').at(-1),'projecte/'+id)
       for(const [i,actions] of steps.entries()){
@@ -96,16 +102,18 @@ async function walkthrough(width,height){
       }
       await click('[data-answer="'+(answer===0?1:0)+'"]')
       assert.ok(await p.innerText('#mistake'))
-      assert.equal(await p.innerText('#stars'),index+' / 10')
+      assert.equal(await completed(id),false)
       await click('[data-answer="'+answer+'"]')
       await p.waitForSelector('#remix')
-      assert.equal(await p.innerText('#stars'),index+1+' / 10')
+      assert.equal(await completed(id),true)
+      await checkHeader()
       assert.deepEqual(errors,[])
       console.log(width,id,'OK')
       await click('#guide a.primary')
     }
     await p.reload()
-    assert.equal(await p.innerText('#stars'),'10 / 10')
+    await checkHeader()
+    assert.equal(await p.locator('#cards .won').filter({hasText:'Superat'}).count(),routes.length)
     await click('#toFree')
     await p.waitForSelector('#editor .blocklyBlockCanvas')
     assert.match(await p.locator('#editor').textContent(),/41/)

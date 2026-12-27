@@ -127,12 +127,6 @@ function showCopy(token){
 }
 const step=()=>project?.steps[state.index]
 const earned=p=>record(p)?.done
-function stars(){
-  const count=projects.filter(earned).length
-  $('stars').innerHTML=icon('star')+count+' / '+projects.length
-  $('stars').setAttribute('aria-label',count+' de '+projects.length+' projectes superats')
-  return count
-}
 function cards(){
   $('filters').innerHTML=['Tots',...editor.levels].map((s,i)=>
     `<button data-tier="${i-1}" aria-pressed="${filter===i-1}">${s}</button>`).join('')
@@ -226,7 +220,6 @@ function route(event){
     else $(id).removeAttribute('aria-current')
   }
   window.scrollTo(0,0)
-  stars()
   if(driving){document.title='Comandament · BlaiBot';remote.enter();return}
   const name=project?.title||lesson?.title||example?.title||demos.get(received?.token)?.name||(explained?'Exemples explicats':library?'Tutorials':received?'Blocs rebuts':free?'Taller lliure':'Projectes de robòtica')
   document.title=name+' · BlaiBot'
@@ -438,7 +431,6 @@ function ask(){
     }
     state.done=true
     saveWork()
-    stars()
     render()
     say('Has guanyat una estrella!')
   }
