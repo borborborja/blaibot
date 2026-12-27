@@ -12,7 +12,7 @@ Si no sents res, revisa el volum i torna a prémer **Escolta**. En alguns navega
 
 ## Per a qui modifica els guions
 
-Els textos provenen de [lessons.mjs](../lessons.mjs), [tutorials.mjs](../tutorials.mjs) i [narration.mjs](../narration.mjs). [voice.mjs](../voice.mjs) gestiona la reproducció. Cada fitxer MP3 del [catàleg](../web/voice) té una entrada a [index.json](../web/voice/index.json) amb les empremtes del text, la lectura normalitzada i l’àudio.
+Els textos provenen de [lessons.mjs](../lessons.mjs), [tutorials.mjs](../tutorials.mjs), [examples.mjs](../examples.mjs) i [narration.mjs](../narration.mjs). [voice.mjs](../voice.mjs) gestiona la reproducció. Cada fitxer MP3 del [catàleg](../web/voice) té una entrada a [index.json](../web/voice/index.json) amb les empremtes del text, la lectura normalitzada i l’àudio.
 
 La compilació normal i la imatge de Docker només necessiten els fitxers del repositori. En executar `npm run build`, [offline.mjs](../offline.mjs) comprova que no faltin àudios, que no en sobrin, que el text coincideixi amb el guió enregistrat i que els MP3 no s’hagin alterat. Tot seguit els incrusta a l’HTML autònom.
 

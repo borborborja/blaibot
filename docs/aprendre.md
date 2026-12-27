@@ -2,6 +2,12 @@
 
 [Obre les descàrregues](https://github.com/borborborja/blaibot/releases/latest) · [Torna a la portada](../README.md) · [Guia del robot](taller.md)
 
+## Dos tipus de tutorial
+
+A **Pas a pas**, cada activitat presenta una idea nova i acompanya l’infant durant cinc fases. A **[Exemples explicats](https://borborborja.github.io/blaibot/?v=4.9.0#tutorials/exemples)**, comenceu per un programa complet que desperti curiositat. Trieu una situació i intenteu predir la resposta abans de prémer **Prova**.
+
+Proveu [dues palmades](https://borborborja.github.io/blaibot/?v=4.9.0#tutorial/exemple/palmades). Atureu-vos quan els fars es tornin blaus. Si el robot ja hagués avançat, com podria saber que volíem recular? Compareu una segona palmada a temps amb dues de molt seguides. Canvieu només l’espera blava al taller i torneu a provar. La [guia dels 60 exemples](exemples.md) inclou més preguntes per investigar amb els sensors.
+
 ## Per començar amb un infant
 
 Descarrega **BlaiBot.html**, obre’l al navegador i tria **Tutorials → Comença aquí**. Si encara li costa llegir, prem **Escolta**. A la dreta de l’altaveu hi ha les **Opcions de veu**. Proveu **A poc a poc** i marqueu **Llegeix cada pas en veu alta** si voleu sentir les explicacions a mesura que avanceu.

@@ -38,7 +38,7 @@ Si la placa ja surt com a vinculada però ha deixat de funcionar després de can
 
 Prem **Cancel·la l’intent** a l’assistent o **Cancel·la la connexió** al comandament. També pots tancar la finestra amb la creu. Amb el selector de Chrome obert, cancel·la primer el selector. Al mode en directe, prem **Atura**. Espera un moment i torna-ho a provar quan ja no hi hagi barres.
 
-Si una pestanya antiga continua dient «Hi ha una connexió en curs», [obre la versió nova](https://borborborja.github.io/blaibot/?v=4.8.0#vincula). Després de triar la placa, cada intent té un límit de temps. Tancar l’assistent, passar al cable o canviar de pantalla cancel·la l’espera. No es repeteixen enviaments ni ordres de moviment.
+Si una pestanya antiga continua dient «Hi ha una connexió en curs», [obre la versió nova](https://borborborja.github.io/blaibot/?v=4.9.0#vincula). Després de triar la placa, cada intent té un límit de temps. Tancar l’assistent, passar al cable o canviar de pantalla cancel·la l’espera. No es repeteixen enviaments ni ordres de moviment.
 
 ### Què ha respost?
 

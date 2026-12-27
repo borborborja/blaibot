@@ -1,9 +1,10 @@
 import {inject as injectWorkspace} from 'blockly/core'
-import {block,val,opt,program,conditional,repeat,forever,pause,attr,pieces} from './lessons.mjs'
+import {block,val,pieces} from './lessons.mjs'
 import * as S from 'scratch-blocks'
 import {validNumber,limits,hint,specs,isSensor} from './core.mjs'
 import {registerCustomBlock} from './customBlock.mjs'
-import {routineXml,rowsXml,decodeBlocks,indicatorTest} from './transfer.mjs'
+import {exampleById,exampleXML,exampleLink} from './examples.mjs'
+import {routineXml,rowsXml} from './transfer.mjs'
 const $=id=>document.getElementById(id)
 S.ScratchMsgs.setLocale('ca')
 // The category flyout scales with the workspace. Leave room for a finger.
@@ -148,21 +149,6 @@ function load(xml){
  ws.clearUndo()
  fit()
 }
-const lamp=(n,next='')=>block('lights',attr('SIDE',0)+attr('RGB',n),next)
-const demo='<xml>'+block('go','',conditional(block('sonar',val('CM',25)),lamp(1,block('S')),
- lamp(2,conditional(block('line',attr('CHANNEL',1)),block('G',power),block('H',power),
- block('control_wait',val('DURATION',1),block('S'))))))+'</xml>'
-const examples={
- indicators:decodeBlocks(indicatorTest).xml,
- walk:example,
- forever:program(forever(opt('face',1,pause(.5,opt('face',0,pause(.5)))))),
- minute:program(repeat(30,opt('face',1,pause(1,opt('face',2,pause(1)))))),
- lights:program(opt('flash',2,opt('face',1,opt('note',0,pause(.2,opt('flash',4,opt('note',4))))))),
- obstacle:demo,
- line:program(repeat(8,conditional(block('line',attr('CHANNEL',2)),block('G',power),block('H',power),pause(.2)))),
- clap:program(repeat(10,conditional(block('hear',val('PCT',45)),opt('face',1,lamp(2)),opt('face',0,lamp(0)),pause(.2)))),
- wheel:program(block('zero','',block('F',power,repeat(9,conditional(block('angle0',val('TURN',36)),block('S'),pause(.1))))))
-}
 function reportLevel(){
  const extra=ws.getAllBlocks(false).filter(b=>required(b.type)>tier)
  const types=[...new Set(extra.map(b=>b.toString(32).split(' ?')[0]))]
@@ -206,9 +192,17 @@ function resize(reset=false){
      surface().style.setProperty('--palette',left+'px')
      S.svgResize(ws)
    }
-   const area=ws.getMetricsManager().getViewMetrics()
    const bounds=ws.getBlocksBoundingBox()
    if(!Number.isFinite(bounds.left))return
+   if(ws===guided&&$('lab').classList.contains('studying')){
+     // Keep the text readable on long programs. The board scrolls around
+     // this inert surface, leaving taps available for spoken block help.
+     const style=$('guidedEditor').style
+     style.minWidth=Math.ceil((bounds.right-bounds.left)*.76+40)+'px'
+     style.minHeight=Math.ceil((bounds.bottom-bounds.top)*.76+32)+'px'
+     S.svgResize(ws)
+   }
+   const area=ws.getMetricsManager().getViewMetrics()
    const before=previousArea
    // Opening a panel or turning a tablet should leave the same blocks
    // in view. Only loading a stack or pressing Centra resets the zoom.
@@ -388,11 +382,16 @@ $('level').onchange=()=>setLevel(Number($('level').value),!ws.isDefinition&&$('c
 $('examples').onchange=()=>{
  const key=$('examples').value
  $('examples').value=''
- if(!key||!confirm('Vols substituir els blocs per aquest exemple?'))return
-
- load(examples[key])
+ const item=exampleById.get(key)
+ if(!item||!confirm('Vols substituir els blocs per aquest exemple?'))return
+ if(!$('copyNotice').hidden){
+   if(location.hash===exampleLink(item))editor.resetExample?.()
+   else location.hash=exampleLink(item)
+   return
+ }
+ load(exampleXML(item))
  editor.onExample?.(key)
- if(['forever','minute','indicators'].includes(key)&&tier===0)setLevel(1,$('copyNotice').hidden)
+ if(!['obstacle','line','clap','wheel'].includes(key)&&tier<item.tier)setLevel(item.tier)
  onEdit()
  reportLevel()
  if(key==='forever'){say('Prem Prova. El cor batega fins que premis Atura. A la placa, prem B.');return}

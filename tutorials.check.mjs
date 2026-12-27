@@ -202,7 +202,9 @@ async function walkthrough(width){
       await click('#toTutorials')
       await visible('#library')
     }
-    assert.equal(seen.size,Object.keys(blocks).length)
+    // The original ten lessons teach this subset. The example library
+    // additionally covers the other spoken blocks (see examples.check.mjs).
+    assert.deepEqual(seen,new Set('go F S L R G H control_wait control_repeat control_if_else negate flash face note pixel sonar hear line bright'.split(' ')))
     assert.match(await page.textContent('#welcome'),/10 de 10/)
     assert.equal(await page.evaluate(()=>localStorage.blaibot3),undefined)
     await click('#lessons a[href="#tutorial/cara"]')

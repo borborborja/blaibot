@@ -9,15 +9,35 @@
     "spoken": "aedfa1799f5c3b10a43493a0f8c58be92bc37eba9eb7b0bcdb94ea3a35c012a2",
     "mp3": "add9e2ba0c06451e98a3efd0881aa5f543f2ba669fc6ca713402ce486460342d"
   },
+  "bloc-angle0": {
+    "text": "e9ec1dbbdc50b5121f1a2d522af991f5126ce9cd9a678bbb247b67baa4ac6573",
+    "spoken": "9467f4f7e749d291d98e17070354bfd0f873dbd41280f3798dd80b65038adb75",
+    "mp3": "3f4c3e7972065ed3e5947df73e7a06944a4a94b619d83c9960cf7ef911c0d5f7"
+  },
+  "bloc-angle1": {
+    "text": "f4f2ec58ae0f1c35c1f81784d23620092958d2026f236055dbe15ded5f4b04b3",
+    "spoken": "0ce162023a7c77fe3f0b8793675eb36b249e190fc13abc2d1372935186e6f8b3",
+    "mp3": "7f28faa26e44fa945c32aa83811482adc9c75eb6ee1a22f4d66864ed66a09915"
+  },
+  "bloc-b": {
+    "text": "ad93cd176a0d88f33a4b4f1cfbee850f8d86f3aace2db4d15a5ecf7353f4e80b",
+    "spoken": "ad93cd176a0d88f33a4b4f1cfbee850f8d86f3aace2db4d15a5ecf7353f4e80b",
+    "mp3": "365ab6e52324d406305348217a5ec11b989215fb1b1fd1cecf76ab65b072c4b3"
+  },
   "bloc-bright": {
     "text": "64bbeb06d6899a4266a33be4ffcb3c6be48cdf4dc8d7a40d1490d8dc412d1987",
     "spoken": "64bbeb06d6899a4266a33be4ffcb3c6be48cdf4dc8d7a40d1490d8dc412d1987",
     "mp3": "67a19e0528138ba410a79965c56b6be2bcfad9d30ea4e1f07491bdb84999a16a"
   },
   "bloc-control-forever": {
-    "text": "a85423b4037be8f59960ee1e9ad4c68f3f18b4f1f6f614725457fbb9e791e5b5",
-    "spoken": "13c9ea060b24a39278f28f7ba37168f058968017e61cf587934cfbb1afa1bf16",
-    "mp3": "0f182542ed3b2d24b44aa6cacb7ce7fb673a8b3ff601a9ad658f51e042d906b4"
+    "text": "a4f741bf2e695e6b30100715803f00c07695dfa959f02193f14f184b8ded5012",
+    "spoken": "dae6c7a880772ade0056a1cf1aa1daef82b5512cf28307f327c45b6a192c0dde",
+    "mp3": "ec85a8aacfe1422948087a6177ab2bc3e92ba31fc3df1656eb6c7b38ff4731cd"
+  },
+  "bloc-control-if": {
+    "text": "438dd79d6d4a9590476f23dd2a2bf6333e266396bb9f908e2c7f1cea89cc52ae",
+    "spoken": "438dd79d6d4a9590476f23dd2a2bf6333e266396bb9f908e2c7f1cea89cc52ae",
+    "mp3": "c664272c7d4ac2818abc72b1f2a29b8c63e1d78b84832a8ec1465e738bff40e4"
   },
   "bloc-control-if-else": {
     "text": "68d1a1ee7029f3d680aa2252fa1c9610fddefc03ec62210912e257410283a202",
@@ -59,6 +79,16 @@
     "spoken": "d2b71dec32cec3cd9d385e914d5ad11974f9293b10127d74f1d89763223fdc6f",
     "mp3": "a1da73a69e3a111412cd775ba5f5f40d5e6319f1eeb1ec08e37d7152fd8b5e93"
   },
+  "bloc-gray1": {
+    "text": "39ee8157c19302486c5cd5567cf4a13c58b5d7a7e4f359bc119c09cd783ae1be",
+    "spoken": "39ee8157c19302486c5cd5567cf4a13c58b5d7a7e4f359bc119c09cd783ae1be",
+    "mp3": "e9d616baa124053196edf93e8ac014889596f098204eda450a4473a6382b1f30"
+  },
+  "bloc-gray2": {
+    "text": "3a6196564d742a89ba3bebe1826c824bc5aac522761e3bf1a2df359d8da5f22a",
+    "spoken": "3a6196564d742a89ba3bebe1826c824bc5aac522761e3bf1a2df359d8da5f22a",
+    "mp3": "9be1ff0111319b3905c0d0cfc2ce1d0afea32601f20741c0040a81ae406ad566"
+  },
   "bloc-h": {
     "text": "ac51c03ecf8a3e1a7744a0df08c4c42d2964c18a5e1784d9bada15cb2c72e6db",
     "spoken": "ac51c03ecf8a3e1a7744a0df08c4c42d2964c18a5e1784d9bada15cb2c72e6db",
@@ -69,10 +99,20 @@
     "spoken": "83499ce23c9897afd25cfb87740f02a689b86c9b0028303437a2aabda1866d95",
     "mp3": "168c6634f56c5fc67a3460292887ccdd9eca8ad1174bf4608ce5792e92978c1f"
   },
+  "bloc-heat": {
+    "text": "b06267d6a2a1335435ce27cfb5b2308fe2427ce2332c7adbc3df5f42cdc51563",
+    "spoken": "b06267d6a2a1335435ce27cfb5b2308fe2427ce2332c7adbc3df5f42cdc51563",
+    "mp3": "edad9cea13318a2ffdf8e89e1e1c25eb71a9fc2e3e0ab45931209ef4feff9afa"
+  },
   "bloc-l": {
     "text": "535c6479b1036960cb4b79b461a9d04f40577296628497e28cd24fe4902f91f7",
     "spoken": "ce52cf26c5efeaaa96a1919d2ebe865ee53965721d3dc24f1e2ae1e378fc8646",
     "mp3": "7daa876df1c99c0d5b71994019e40b7379504a0ce4872b5df93751bcea01ab1c"
+  },
+  "bloc-lights": {
+    "text": "03baa69f3acaa04a8a849cb92bf6c626702c70d3a4615ca147b53912c7f9e5c7",
+    "spoken": "9f123362c62f54c429b3001572907a219803192978962d80f00fdb04a4fbccc4",
+    "mp3": "d28054c0cdaf024a215b95c73ca67cdd6c5e95a746ba759c49c50603cc7532b7"
   },
   "bloc-line": {
     "text": "38ce51b6b8e8a2b0092e47e783e50edb4aaefd40f73f4235fa1d31c235eade3c",
@@ -89,6 +129,21 @@
     "spoken": "d5e59493a01173c480a046fd97d464211e5c0b0a4595f376efc4b45a4d542c7f",
     "mp3": "8af7db3efecc4a513bdfd6f1409acd708608cfe6bf69a7cefb326c1555f1436e"
   },
+  "bloc-offset": {
+    "text": "a865a26257a09123fadbb583068896ca23d28388afccfcd1a93fa8d0931dd1cb",
+    "spoken": "a865a26257a09123fadbb583068896ca23d28388afccfcd1a93fa8d0931dd1cb",
+    "mp3": "6fa69ed3624a78f1f8939588928e855c6dcc67cd85b851abf1ef18a9a6f64368"
+  },
+  "bloc-pattern": {
+    "text": "cf8023d0d33a6265b07cefde864897411db4c342fa50673d3613f1cca907abb9",
+    "spoken": "22b602c8f71c2f531f7d608d8e6297b7b85202c0650d797e308f68e912dab412",
+    "mp3": "4215bd459d2f7772c322d94a444ee90467446d649a8085f68b2fb597df4b05e1"
+  },
+  "bloc-pitch": {
+    "text": "a0df4a5c2cd612ba028db0086f619c4efce18061bb44420be125dc141b95e641",
+    "spoken": "ee4bf28c63a0a5458f6e3565cd4be9a8f22bb2f5c5d16b90d26c17fefb5dc2b7",
+    "mp3": "604787b30e0ab4dbefc04f6a1ffac4fdc3edce16424265b64f000a06f027469d"
+  },
   "bloc-pixel": {
     "text": "3af2464161313e2af9ffa0f573907e23b3336b7196e48310112e8f8d307595f3",
     "spoken": "25d5dbe479f522627eff589790e6ddf5b3e98579c8da17a45e74bd0815b5056b",
@@ -99,6 +154,16 @@
     "spoken": "63c5e8e292feb68170df0596c8e7d664385f63b0f871f7bb35f2ef7922bf4dc7",
     "mp3": "afdee50ab661bf7b3a106ccd7599409390d475e45c0ca6e98b78a90169535654"
   },
+  "bloc-roll": {
+    "text": "f485cd87d4917cb785afec8897416d6595f07e02b2c543af417f77ca47ddfaa8",
+    "spoken": "d84bae6d0065d85c26d2dd240dafbe9d564f66d6e4b0848892dc216a0c9d4252",
+    "mp3": "3bbd6ad32e8b66cbeabdab6cc7cb5d9dffddc114115e50c389d9b5bb29d08bb5"
+  },
+  "bloc-routine": {
+    "text": "1b7444e91d6d97622fdc8ea3125fc00a3e0c9cf0950a3973d6e8db6be1c60f28",
+    "spoken": "d1b3e5abe776d23244aa6c6e61ee7dc0a0859cec5b190e182bab2b84b16a38bc",
+    "mp3": "e608e0c350198c6315393d27606eadec654cdf7fe10545e1105a859af032c9a8"
+  },
   "bloc-s": {
     "text": "0d2286e6f465fe3611a7b490d542e6b51398fa216c54bcfdbed756a6e22e175c",
     "spoken": "0d2286e6f465fe3611a7b490d542e6b51398fa216c54bcfdbed756a6e22e175c",
@@ -108,6 +173,36 @@
     "text": "e1f0d4b1e1d690e393c9dbc8ec9610a6a0681add7fd6590414709244be4176da",
     "spoken": "e1f0d4b1e1d690e393c9dbc8ec9610a6a0681add7fd6590414709244be4176da",
     "mp3": "b482e51b5f7523c052dad25480d023dad9e7715c542f2960b22a2bae0b6af02a"
+  },
+  "bloc-speed0": {
+    "text": "42c9ee6b69353d6a8b8b89f4147ce51984ddfc658bdc7db96d2c6bc7058ff4ba",
+    "spoken": "42c9ee6b69353d6a8b8b89f4147ce51984ddfc658bdc7db96d2c6bc7058ff4ba",
+    "mp3": "5fe3628c6ccf5256026fa47dd56562721955e9168ea15570ea84123fd18441b8"
+  },
+  "bloc-speed1": {
+    "text": "dad36db82790c46e3faddc12240b0964f2126713778d80040aed72e6a7d61aab",
+    "spoken": "2c8d430b3fc6014dd8f2ec381c35fc08882a6e662128175ae521ddf5068996c2",
+    "mp3": "cff69eed4d03935b4fe5a0d8bca617d0abb9cb9ac9ce529f426d48b812e4e891"
+  },
+  "bloc-strength": {
+    "text": "f18e5dd07fcefd9055519525d7dfa7b593134cb98032ab687747831d9f94fc57",
+    "spoken": "f18e5dd07fcefd9055519525d7dfa7b593134cb98032ab687747831d9f94fc57",
+    "mp3": "4e91144c9c9b49b6fe3209a75d0c6c0f02a8ce9071eafd563b97db34250442ba"
+  },
+  "bloc-touch": {
+    "text": "56f1cb2347c4a2fa30701d29fe0cf748230109ec585e5ca3d80d18a418bc6d79",
+    "spoken": "8a72b21f6d4e926b2fdb44caced91e319878003aadd45926b4a98f62157ba0a0",
+    "mp3": "2b4bc21e80adf722944bca1359219443514ea92f66c606264ac6415bb50d3f5d"
+  },
+  "bloc-under": {
+    "text": "9be920e165a04d540143acb6afba50b0a5aad231a4cd643a0df67b0fd4c187e8",
+    "spoken": "9be920e165a04d540143acb6afba50b0a5aad231a4cd643a0df67b0fd4c187e8",
+    "mp3": "d8ec6aea7e7fe6b146835276059197401648967c49d20bcbbc60f9a596849868"
+  },
+  "bloc-zero": {
+    "text": "f9d9d19bc92d59b7d9a239ecc61052f5889c4f84c2530800bfbb5f8045a5dd00",
+    "spoken": "f9d9d19bc92d59b7d9a239ecc61052f5889c4f84c2530800bfbb5f8045a5dd00",
+    "mp3": "f30cbfd8d8510ea6d2a3f93643471ee36184e4af86c1c76bb4ae2b52fb101cd5"
   },
   "comandament": {
     "text": "5b94cb781dcd266ca300777099a3b64ab21f0bf3cd4c2c14f774c056810c9993",
@@ -138,6 +233,911 @@
     "text": "579e8b80e5c913f8aa2eed57f3ff8fac4d9153349fa2447b84eff37875913376",
     "spoken": "579e8b80e5c913f8aa2eed57f3ff8fac4d9153349fa2447b84eff37875913376",
     "mp3": "311ae784ad215b9abd1229808c9d4f4956d0318dd22f8c9f3b7bccdee62c59f5"
+  },
+  "ex-anada-tornada-q": {
+    "text": "7de59aa71ffdf178288c298f29fd1418a5d7da1ecc54c24236b0ccf3925bcc25",
+    "spoken": "7de59aa71ffdf178288c298f29fd1418a5d7da1ecc54c24236b0ccf3925bcc25",
+    "mp3": "b9fa3ed67635329001efd6f838f55157e8b6e23f9ea56cc21f4dc6fbd5b94836"
+  },
+  "ex-anada-tornada-try": {
+    "text": "0ce68e937a898d3867686880668c3cb3e6ebbbc94ab1597e9ddd4971e3738bca",
+    "spoken": "0ce68e937a898d3867686880668c3cb3e6ebbbc94ab1597e9ddd4971e3738bca",
+    "mp3": "49bfcea7e7052adf4a21874a7a12975158652021dafa0c4f67483e058b395397"
+  },
+  "ex-anada-tornada-why": {
+    "text": "b54a0fe50afe18cb99fa022f99b8b644704d52be85858621ed4e7ddd2baf3bd7",
+    "spoken": "26237726728f2ac148448bdfab2bc9f8b7d390cc921c19c46669ad13b7971739",
+    "mp3": "9767222ecdac59ac3a3a208be575b47ba76f999f74549e109f3cb898416bd803"
+  },
+  "ex-aparca-q": {
+    "text": "60e14e3616e51d5c31cfd957778b801b4c01287bd7b627afa58c05530a307c46",
+    "spoken": "439eecb9ef573c4936bbcc6534e8682b09be8fc0521a3e7697ccb7853cb87a92",
+    "mp3": "f6cd613592b5c230ef46106e6b667b1e1262c661247a36f3ed77f4182db59b84"
+  },
+  "ex-aparca-try": {
+    "text": "facaef6824327d86d7e5448986004c2bdf1339620b210954e8c87554f0b504de",
+    "spoken": "facaef6824327d86d7e5448986004c2bdf1339620b210954e8c87554f0b504de",
+    "mp3": "571febe3aa4cab88dd39720a4f0550515f6562b65288b243b96fc7a636d91781"
+  },
+  "ex-aparca-why": {
+    "text": "65f00ef823da801696c660500e8ec111e0b30c968eee4fa8961aafa3b9f83eca",
+    "spoken": "4abe2ef82c9860fe82e106c6aa5f4c615bbd3a9cf000519182281c09b7a021cf",
+    "mp3": "f9cf9ab99df721ac70240c083cf4bd0fe823b20ca5d2817fe6467a68aea7c94c"
+  },
+  "ex-balisa-q": {
+    "text": "ac850bc2d80b388d88e496923c6b9b0d210ac014b2d3b8b972a8af423e63395a",
+    "spoken": "ac850bc2d80b388d88e496923c6b9b0d210ac014b2d3b8b972a8af423e63395a",
+    "mp3": "3960f576c08ac9666c850d9f976e66cb4d21f6ef465b84c88345924553d13521"
+  },
+  "ex-balisa-try": {
+    "text": "d16a2e3df99040283963fbb50b95ddbe500f33c7969dfdd5c96a08c94e500349",
+    "spoken": "d16a2e3df99040283963fbb50b95ddbe500f33c7969dfdd5c96a08c94e500349",
+    "mp3": "40b68cf5c0b003d61cad084e05f5049f7e0366d51490ca22c62311b67025b54a"
+  },
+  "ex-balisa-why": {
+    "text": "b23c4ee31a4e93f09a7f888bc558f823edf0a26a69752205eb088c52a9645790",
+    "spoken": "fb869c67d4eee49bc4eb00d4ebfc474399e25403ca8fe81c7f6a7c2f9f6f70d4",
+    "mp3": "0a34659b4981b65c0cc0f7bc6f1be2c2e56081041c5f3723e5a796710da684d7"
+  },
+  "ex-blanc-negre-q": {
+    "text": "253b161ee0abafbca6a5a0503d565db8593f19b0baaffc5a65a4af1ddc5fe249",
+    "spoken": "f971e95605be127bb4f8c76e5a6253ae06184353005f68b1268da639400828d4",
+    "mp3": "5036331c3e0880050c922555e6a0e7801837b0d1978e8920ed95fb9b51e23e50"
+  },
+  "ex-blanc-negre-try": {
+    "text": "16954f0462c66da8650fae8a6217dd7691657429b55c84b63ee8a8c331421cc6",
+    "spoken": "16954f0462c66da8650fae8a6217dd7691657429b55c84b63ee8a8c331421cc6",
+    "mp3": "374284cfaaf7d6e8f4584fd4f37c53051e761df7c9c327a83f75a12d7e6c7d6a"
+  },
+  "ex-blanc-negre-why": {
+    "text": "6228341162249d7f7abc80af7f1939e2877feeee7ed47712fd9e4bbb790e8300",
+    "spoken": "6228341162249d7f7abc80af7f1939e2877feeee7ed47712fd9e4bbb790e8300",
+    "mp3": "c9e370505f1fa06789fb9b90bc1c8cf745aec14991f1b822e3c34170ebec9adc"
+  },
+  "ex-boxes-q": {
+    "text": "82598e6b23e1ce9a806adfa34ecf94c9c6806e2251ed22f247f3df748c86fe19",
+    "spoken": "562494bbad4844105ad5f4b84b8f6afcb6d42a7ceacdb4eb163a538d32bd1341",
+    "mp3": "953cb2754e90cc8cd0589480c0fea0502ad753a8c61307b3d19c8e47fbcc6986"
+  },
+  "ex-boxes-try": {
+    "text": "07f9f722196316a4d52ad4dd1fb3719429e59cf3af64df5078de0946c5898023",
+    "spoken": "07f9f722196316a4d52ad4dd1fb3719429e59cf3af64df5078de0946c5898023",
+    "mp3": "da96812bc88c2379d6fe9b0691f73a22dc3458ed5b3dc6991d4a73a4c3221d10"
+  },
+  "ex-boxes-why": {
+    "text": "d97910ff74d3481d75aee5ca6782a0bc448983688166e726409c96c30c31d9c0",
+    "spoken": "d97910ff74d3481d75aee5ca6782a0bc448983688166e726409c96c30c31d9c0",
+    "mp3": "aab9fd2065851a5b81798e11b48b4bebfd0a42cfad37455ee71d369742391607"
+  },
+  "ex-cantonada-q": {
+    "text": "d8c1370a7424c9ae9968e2a5112451e8d5e1f6c86ee091803ab0375e8cb2f6ac",
+    "spoken": "3ffcb686069d007127c62522de1ec6a5bb4f43f3ea108ce4e95ce3f01ca59d58",
+    "mp3": "63feba8220d9f094fa0e1264854dee10c108d66596d32c0c4fa5b77564ba9b0d"
+  },
+  "ex-cantonada-try": {
+    "text": "aeb53808b4d087e354cd7a93261d9cd3d473023502c90e1112c3512f0ca0d7de",
+    "spoken": "aeb53808b4d087e354cd7a93261d9cd3d473023502c90e1112c3512f0ca0d7de",
+    "mp3": "7e74f1e942ee47ecab20e6bdbb3d559e1d5ad0d8474b70bd66ffe8a9d7e3943e"
+  },
+  "ex-cantonada-why": {
+    "text": "af0507b3abd86bbcef6a3fca25f57fb9555136c5279c469df5d7f1ef6c143643",
+    "spoken": "6596695e534865c3aedb261828d246d466e0641cd3530276dcb8976ce3fda499",
+    "mp3": "50cc945d5cfe41836148ff270d43956f0183e13a403e63439a5c420d3c9a06a8"
+  },
+  "ex-clap-q": {
+    "text": "c89096f8f293d76e702f1f56ada05d546361d1bbaf543b143262cc58a5408778",
+    "spoken": "64c264dbfad60f4b10ec619bdc3165ee9f46d83e8efb5f3cda5f2f3c25232378",
+    "mp3": "e9909417f320372acd751f093a2956d422cb8c8c7cda6a6287b6d89de1fdc115"
+  },
+  "ex-clap-try": {
+    "text": "f8eb0c3633df2bfe2175bd2d13757ad642ccca5ff2a44a8d67c4cb785e0f980c",
+    "spoken": "baf9a0aa63b11d19a3d0d993d6212c24c35f1eadbab40969c84e62a35f807c39",
+    "mp3": "ad137c59ebf9aba356beb2ecbb94266dcedc5d5be64cf647f8aaab563692afe9"
+  },
+  "ex-clap-why": {
+    "text": "8b1d5730cd8b1698209e2495b2679dacc7f46c238efb77ca25c2e1e3fd3df44b",
+    "spoken": "8b1d5730cd8b1698209e2495b2679dacc7f46c238efb77ca25c2e1e3fd3df44b",
+    "mp3": "f5a32111d255db430b0916df03658c4d885880a36effd6b03ffd9ad46e7ef999"
+  },
+  "ex-compta-palmades-q": {
+    "text": "8e7edae61e838951da87a4c41e771114fb0219b8e06c458687f8271f8b3554ad",
+    "spoken": "8e7edae61e838951da87a4c41e771114fb0219b8e06c458687f8271f8b3554ad",
+    "mp3": "74c4275f9df512f0561418735385a51f98dacdf5dab83bcd7b58d01e67508030"
+  },
+  "ex-compta-palmades-try": {
+    "text": "987f8d05fe5a14946ee2699a3ed86a0a35d2c2138d4da387e90b12db5bfb25f5",
+    "spoken": "987f8d05fe5a14946ee2699a3ed86a0a35d2c2138d4da387e90b12db5bfb25f5",
+    "mp3": "7cddcb50eb0c89c1281e1ef12b02e2a82d6dcc73e2a145b9034448fd4f6f6de6"
+  },
+  "ex-compta-palmades-why": {
+    "text": "202ba928dd8ca1c5721ecc91d058b436664a2ca56e14c1401725f1e418e333d6",
+    "spoken": "202ba928dd8ca1c5721ecc91d058b436664a2ca56e14c1401725f1e418e333d6",
+    "mp3": "3eb916b810989e10a47b7a1972ff9d597c2f1676393b1da86e3ba23bade4b98e"
+  },
+  "ex-comptador-q": {
+    "text": "05839bd88f788d8ae0f324c240eb1f46e3400842a60843a751ecc6426d762507",
+    "spoken": "05839bd88f788d8ae0f324c240eb1f46e3400842a60843a751ecc6426d762507",
+    "mp3": "13327a688a3378e75e2790b641304e9bcc39dc1d30ddd791eed73bb0f04e095b"
+  },
+  "ex-comptador-try": {
+    "text": "7df4f9c32fa5d94c48830d781df05b426a5e619c19aa469a9ed0f65a9267dd63",
+    "spoken": "7df4f9c32fa5d94c48830d781df05b426a5e619c19aa469a9ed0f65a9267dd63",
+    "mp3": "429c374ff09e50434e0d06bc097854c2e106127084c7847c6ee9de80a5877b42"
+  },
+  "ex-comptador-why": {
+    "text": "5cc4011d3fa0b6378cc5aa92581574ab334aca83487ccd896229489737a7887b",
+    "spoken": "5cc4011d3fa0b6378cc5aa92581574ab334aca83487ccd896229489737a7887b",
+    "mp3": "3f5b6c5e5c4dae3eb2ab7cb842a5f80ded2f3ce9ffc9f3410fb8f54deb8924d7"
+  },
+  "ex-compte-enrere-q": {
+    "text": "3c894a12a5bad603052d673f8b8145db561fcc27558ecd007708e5840df56d81",
+    "spoken": "3c894a12a5bad603052d673f8b8145db561fcc27558ecd007708e5840df56d81",
+    "mp3": "e34591b1f19d0f8b685dcd149e181dbb8a1fa4dbb5dba64e81c8861d6b77793d"
+  },
+  "ex-compte-enrere-try": {
+    "text": "8578edc58d381bf31b697eceaa34fffd63868d7145b1a6479805475d97b06ec3",
+    "spoken": "8578edc58d381bf31b697eceaa34fffd63868d7145b1a6479805475d97b06ec3",
+    "mp3": "66c9ce9a94fb65d06391b60290eb78e7b0d1d418bbd6f92b0bde015dfb666cf9"
+  },
+  "ex-compte-enrere-why": {
+    "text": "e34b956fcd237f549f5928790b1240a5cf3f22331466472232e27188b2868062",
+    "spoken": "e34b956fcd237f549f5928790b1240a5cf3f22331466472232e27188b2868062",
+    "mp3": "34dd84228de68df4b1e814b114294cf044da2812a0535cfee3cef99314db6f34"
+  },
+  "ex-corbes-q": {
+    "text": "8e326876e93e83ea1aa554ac198f89e29dccc9a817e108093eb1c545962c9ac2",
+    "spoken": "035c53ab02be0a817023cb3fec3c8148c3147b80b2fd9a0de419ecfa3013e55d",
+    "mp3": "0d09518ee158c0a0a0698a9e916053944fa39532314133c15fee0286c33f5031"
+  },
+  "ex-corbes-try": {
+    "text": "f6bbc4fa839c7f9f1a9c16cb0f7be442f40f89f342973a5e57fb8195cd1f8b14",
+    "spoken": "1daa9fbecd5dacae0b28af7253d94e0c0e7bb42123587b61771e3df474a05ea4",
+    "mp3": "39f6b6e69b617a0dec77229b3624d7e4e480e36aba25d43b51662537b1304d56"
+  },
+  "ex-corbes-why": {
+    "text": "3e4580fd0df7df93f30fbd08d291c2ece8d313c59f37c5b7a4cc2b08f435cfb3",
+    "spoken": "61d2986913ef7b412a7cec346a31a046db767509f53e59076e5b0d4a4a3f6242",
+    "mp3": "58f751fc6ff68513c556fcf85e8dc8a642fc4970388cbc6c2968bc22f24261ec"
+  },
+  "ex-desviacio-q": {
+    "text": "b2e283d6ab5cccb983e26dbfc2f8be7310316d6074ab6f40bbaba682b9bb767d",
+    "spoken": "663e8993d7b9f0ec707e5298434a287660873d220e375762d162bde88b20e17a",
+    "mp3": "1fbd3769c66ef78825cda083220c79626d5050d0724f0a26fb2385bd9efe6e5f"
+  },
+  "ex-desviacio-try": {
+    "text": "c34f1d1060ceb4a04101b3710d66760389d3a1f63cf41c9afbe000a3773df11f",
+    "spoken": "c34f1d1060ceb4a04101b3710d66760389d3a1f63cf41c9afbe000a3773df11f",
+    "mp3": "de435aa9e66f31c69c1a1bb0e20f2154258be771c662f32fc045f20122fc99b7"
+  },
+  "ex-desviacio-why": {
+    "text": "904430cf027d5c69beec1d0b9dae25cc3fe0c72bee51db9eb54d386236a0a2a4",
+    "spoken": "bed081c02ff87cc6f578e946898627bff6d3bbbd69fb30303976c5bde986e1ae",
+    "mp3": "1655b2f97377cf064e4078204a98e52341f41c048592f015d1f7745a03b6abb3"
+  },
+  "ex-distancia-q": {
+    "text": "a21f12005df02bc8c4aa32c073133941a871d2c1a00e14fc7f92196167a6e8e3",
+    "spoken": "a21f12005df02bc8c4aa32c073133941a871d2c1a00e14fc7f92196167a6e8e3",
+    "mp3": "a91eaa9513774110613518b1e17f3be39ffc48960db662dc2efe376121cdc20e"
+  },
+  "ex-distancia-try": {
+    "text": "9b4fe63738a13b7e22d3c503de400140b9dc8d878bbb3dcfc218e401038ba55e",
+    "spoken": "9b4fe63738a13b7e22d3c503de400140b9dc8d878bbb3dcfc218e401038ba55e",
+    "mp3": "fc005ee7441247a7c6ec0764147c359e738c7e7b02cbd89b7cb9e245a05c45e1"
+  },
+  "ex-distancia-why": {
+    "text": "2acda4d0e97b51ec89da10329603699bd5f7443f13482d9231b2951ac2d67689",
+    "spoken": "2acda4d0e97b51ec89da10329603699bd5f7443f13482d9231b2951ac2d67689",
+    "mp3": "574fb896a9fb39ba397ea9914483d85cb2dc0ab64fd1e5f5344b1b926eacac5b"
+  },
+  "ex-dos-ulls-q": {
+    "text": "f2795054e66e0d12f53174a9dd7db082d2e3358203722d2fb859755433c236c5",
+    "spoken": "d48146ed5505788745de3f357be06cdea10a132dbee4c1ea8d3155ab9749c7f6",
+    "mp3": "f12805026ef2d3f4470b9ca63c56ef2d3a93eb0adc1ae39ee6e9a138b1bbd806"
+  },
+  "ex-dos-ulls-try": {
+    "text": "e86f2bd9904429daec5c0c9680b4074a15e9b1af2b8e2b35fdeacce084b7a72c",
+    "spoken": "e86f2bd9904429daec5c0c9680b4074a15e9b1af2b8e2b35fdeacce084b7a72c",
+    "mp3": "bbc44429e7da46469f9e708866051f4319ca3ac11e0314f37b083c9c78868dd0"
+  },
+  "ex-dos-ulls-why": {
+    "text": "fbb0b65d949cacd3d1bd72229113cc34557c4ac8d5666c792af98e71d54d1e0c",
+    "spoken": "5cade1097ed05270f4d24b8dcf1a6a4dd182e1e03e9438c8ec51c0174985c55a",
+    "mp3": "92cc5a2c7e42c8479f4537f9477be68a0a3b3ad60d52fa7a9d737541d24bbb5d"
+  },
+  "ex-dues-rodes-q": {
+    "text": "3edfb4ec4857894818509e3cce19b6ad80e274eeefa2d564f2e000af5ff98cac",
+    "spoken": "de6dbb0b98082b4f781d7c1cf4c3cdcc12b2dd97a539cf0132cce664bbcc1c88",
+    "mp3": "e9e670b34e9b3a24434697ec3cdbbc1185dc5ff293f5c6f7fc43977443abc1d7"
+  },
+  "ex-dues-rodes-try": {
+    "text": "9df268dd760f46401be17cf311a1443dad3b1eb95883761eb6d6528df067f0d5",
+    "spoken": "9df268dd760f46401be17cf311a1443dad3b1eb95883761eb6d6528df067f0d5",
+    "mp3": "eb35985cb8aed74ac3aa48073ce56a354cac53887eddc4c4220f96564dd5a57f"
+  },
+  "ex-dues-rodes-why": {
+    "text": "d7b2549c1cd8f85be3be47d0fc4e98f0d0cefd763940e8f74859e0309117b622",
+    "spoken": "d7b2549c1cd8f85be3be47d0fc4e98f0d0cefd763940e8f74859e0309117b622",
+    "mp3": "a27469f56cf2277dabe42e092e5fff91c58e86909bb4eb1e37151b6679529b58"
+  },
+  "ex-dues-velocitats-q": {
+    "text": "76319c26893c7830ed1784c3df3f4d4cc9618d3859e919dfea230851d5635048",
+    "spoken": "76319c26893c7830ed1784c3df3f4d4cc9618d3859e919dfea230851d5635048",
+    "mp3": "98580d0f8c1a8bada499acbaa8f2dbe86fe8cebe6651cf738c35706159c2cce2"
+  },
+  "ex-dues-velocitats-try": {
+    "text": "0f08ae1f5d12276e6ce41731df03fad3406e43263ee39db7ec87e49a8f18ffd5",
+    "spoken": "0f08ae1f5d12276e6ce41731df03fad3406e43263ee39db7ec87e49a8f18ffd5",
+    "mp3": "046892090e2bb0d0021657b044cbbdb54879d6b21b3e6b7504d84e8602b34cef"
+  },
+  "ex-dues-velocitats-why": {
+    "text": "d60c9f842e8d68eb1019888069e72c77c11d72581cc7f873dae8ca50b6f9478b",
+    "spoken": "d60c9f842e8d68eb1019888069e72c77c11d72581cc7f873dae8ca50b6f9478b",
+    "mp3": "35b9437e34bf58666e53ad31b6a46d91278960974eb60540d7955e5896c743a8"
+  },
+  "ex-esquiva-q": {
+    "text": "e32c8b6f0b838787e3f5b92cbcb92212f325a5f99d60bcb9d88fd644891ba3d8",
+    "spoken": "991f7f0d3b77be7c423756a1fac676ea69f494f6c779da7c87e03e326315bba9",
+    "mp3": "ca9c3675f110cd5b5a665f2051a405d4fc7dc81a3a7f703cb7b3218c0a9f280f"
+  },
+  "ex-esquiva-try": {
+    "text": "f3ea2b2a90c092b71b053c1211d81f53681d739dbfb2a24b3037002a2dae568c",
+    "spoken": "f3ea2b2a90c092b71b053c1211d81f53681d739dbfb2a24b3037002a2dae568c",
+    "mp3": "2dffee849d0228122521b570e07ce67a6636013a88aea5c66745638216680947"
+  },
+  "ex-esquiva-why": {
+    "text": "f785aa8945b66ac8cb96685e5885ec472fcb1a507dab20e763a5d51f31dc3c1b",
+    "spoken": "d529d297bd58420ee037d327b3387b1f0802cbf96f23ac865ccedd33b10f2456",
+    "mp3": "3103e41c32a252a3bab606d53ca75b5da47add277e75077ddb73266480a2b7d2"
+  },
+  "ex-essa-q": {
+    "text": "52fcd17cec93a7eac18d5755f1667c6258c98f6dddfae46efb165f8dc3f02ec9",
+    "spoken": "52fcd17cec93a7eac18d5755f1667c6258c98f6dddfae46efb165f8dc3f02ec9",
+    "mp3": "0b2a7cb7347a9199a49c1f1014b71b6f02c91dfa57b0ee4cec31e997a6ca4f29"
+  },
+  "ex-essa-try": {
+    "text": "1aab92837272b46d0809261a27c14a5b23969547db2ccf18dfc7efff33615c77",
+    "spoken": "a256b86e93ecc89879049abb710caff1d575b0309457dfcf444cb5feff7c4b0f",
+    "mp3": "6b7a85c0934b728796c23fdef5be3a85c4b0d77f20d8c54b2a4e9a81f52fa1b3"
+  },
+  "ex-essa-why": {
+    "text": "d0edb54171ffdeea4f312a50239ac48e0692e9b45f1a85b211be6e19221f7adf",
+    "spoken": "459cc2032b5067f383d5a55258c32e57cad2f96bcf4052588ec93c5f9f5b945e",
+    "mp3": "6aa35bc2c672b424d6906683287f93d2979503b326f469889f5ce9c9b49081bf"
+  },
+  "ex-expres-q": {
+    "text": "4054acc86c24935281377d77cfab1a618faedaef67009ddc53c6f17ca33b33d5",
+    "spoken": "e211fc454b5a04181d274879dc77ae3db2b2fd436089b679dbbd48fbccbc5f56",
+    "mp3": "88a86ccc98c277d49514ab9855ed2ec071d96cb086fbf03ab69e202726a9d2d7"
+  },
+  "ex-expres-try": {
+    "text": "cb249c887e983e0ee9bcb01d7523c66b87f6c1e0fd08f13a64a80e5de4a2e197",
+    "spoken": "5fd30511267950eec8863294cce4dc77050d2daec0f472817a607d186243283d",
+    "mp3": "02f6f64884635b5483b0a054009eca0d44e41e94884949e9ae0036d343d0d34b"
+  },
+  "ex-expres-why": {
+    "text": "bb6ca426badea692d884e86fe4d9f5c3cf7fa7fd47c7278a7e727c6f051bf6ed",
+    "spoken": "f4603b34ee9bc1d9a31f077864747ca8b74cc83bf20b9d741904a380637d2573",
+    "mp3": "c8d20f3f31d4233886f80dad5a7277e9bab86990fcd04eea8fe34ecf53992fd3"
+  },
+  "ex-forever-q": {
+    "text": "5aa1a8e48a112948a7502a35f954a714188c5d9024860ef4ac4616cc30e4b457",
+    "spoken": "5aa1a8e48a112948a7502a35f954a714188c5d9024860ef4ac4616cc30e4b457",
+    "mp3": "2681afb1207b9a1b8f7f82fb28971ed6d69b8e636cc2ffb10aa4c42ada7cac63"
+  },
+  "ex-forever-try": {
+    "text": "20beede23e49add37e65cea917ebeb8eac07b6a615c08d9916bf8f7c430fd723",
+    "spoken": "20beede23e49add37e65cea917ebeb8eac07b6a615c08d9916bf8f7c430fd723",
+    "mp3": "88db5a65b942a339abf17360791def5a9d9cb63e03861793f31ba293dfe07d98"
+  },
+  "ex-forever-why": {
+    "text": "e236ad31e9bd79c3b50b6beee1295a49f0dc1aac2ca87c4965502d98285aacc4",
+    "spoken": "4554ec69b270dc4712034dadcabda0ab6a2c873abc6e46901841e2234a3aa27f",
+    "mp3": "bf291398606f3fc72f56f02cfe5c8ade9c49554355356c207ebf1ef3dff2d0ca"
+  },
+  "ex-fre-q": {
+    "text": "cf6d87d83c32d0465871614f1561c7e52a6ae4c5d64a5938da8b3dc80623c488",
+    "spoken": "cf6d87d83c32d0465871614f1561c7e52a6ae4c5d64a5938da8b3dc80623c488",
+    "mp3": "d147d5ae5e7b7826906c006d02baf9d4c524f40b694087d7b0cf50505df36479"
+  },
+  "ex-fre-try": {
+    "text": "22dc385e1c6794e76ae21c4ac6d8936b84c4df5be654bdb8ff85836f67055970",
+    "spoken": "3800a225c777bd423673a17976dc603b9df90d4f90cbe60908d3c29a857255a1",
+    "mp3": "f6c6d0d80701e3582691d231800fdcc8f10695bbb8d1cac5d175fe6bbccf5f3c"
+  },
+  "ex-fre-why": {
+    "text": "7cd336f72e824003cac7ee87dc6686c9417b230d65f7d06c57c406b41c3a1b80",
+    "spoken": "601a12b6a6e1e728c58840def484bc847d79754bf2d9f007814ac053130f40ef",
+    "mp3": "2b14dd22656e06c5c5cfbc3f6e534f8b7ce079b9b8f72fefa9665f8ac10b8f86"
+  },
+  "ex-frena-q": {
+    "text": "edb2f5f24cb57149772320f1727bf233e6bb8d3d9bb74723ace6d26de19ad157",
+    "spoken": "effa727acdd718d48d0c3bfeabad8dfaa053af771fabdfe3f53c2a5e1a8189d5",
+    "mp3": "83063400415ebca1fb412e5d6189543a4c01f8deeeb0f65e7d98a457e0f201ab"
+  },
+  "ex-frena-try": {
+    "text": "2174484834155f3f487f68260a00d649146d32f3aa2e6875c63e86ea354c2823",
+    "spoken": "2174484834155f3f487f68260a00d649146d32f3aa2e6875c63e86ea354c2823",
+    "mp3": "0656319f4916106e8b31a7d6a64c6d142f6e2bba1774bdcdcef2d73b361414c9"
+  },
+  "ex-frena-why": {
+    "text": "35756c527a37afcfad28d33dd146c60c40cdf4d768b082eeb88d44a26204bf48",
+    "spoken": "35756c527a37afcfad28d33dd146c60c40cdf4d768b082eeb88d44a26204bf48",
+    "mp3": "0e016380b3839611c2bb733aa4ec924f59025a3a1539517c7a366fdf4c441627"
+  },
+  "ex-garatge-q": {
+    "text": "0ed662e995dfbec253015e2562a59f8085d1e3326290fa0bfb28e20f4f8bffaa",
+    "spoken": "ca3fe66522d9669f54b50d99e18d57cfde623ebdb39e7d5ff31a8b71a868569f",
+    "mp3": "44256d0e7bff0783a789e56282f46ff3b4d6875ac142240849fb22a48f798c95"
+  },
+  "ex-garatge-try": {
+    "text": "ed456f5609eef8aa15960e804d9cd847687130a3ee091437f980012853a3fa1d",
+    "spoken": "ed456f5609eef8aa15960e804d9cd847687130a3ee091437f980012853a3fa1d",
+    "mp3": "4a75e28966b1303bc8243edf91103f1cf8cc8385c1d380201093d42c839d715d"
+  },
+  "ex-garatge-why": {
+    "text": "21b443b716232dce8827de136bd9ccfd2694cd4a5e7cd4a6c0039b53966df79b",
+    "spoken": "43be05ae249a42c2cbcc26c87833df35d31f9c9448bf0b8d01b16f480b3b8b1a",
+    "mp3": "c469c5a5d399a5a30e59bf3b0912af5ae095e9cdfbd4566cea32b268d2d348df"
+  },
+  "ex-gir-avisat-q": {
+    "text": "dde0744bae5fae4a1d28215cfd023f062770df2a6bc77e20a662f60272cc5b84",
+    "spoken": "9ef92c4e41132c9f35955d3e67be2a55e8de5884887d8bf7a185c509cf1e17d0",
+    "mp3": "7d8bae6915b93bca14cac8b09f14af1169eca3c0783edffff2a1e3a556817ff1"
+  },
+  "ex-gir-avisat-try": {
+    "text": "13a8f7bcd646b418b49c28f9820e1280abf8bdadec0b020d6a9befcf8d32d6c7",
+    "spoken": "13a8f7bcd646b418b49c28f9820e1280abf8bdadec0b020d6a9befcf8d32d6c7",
+    "mp3": "06a78c29c1e14c2ca0404bd3c689f1a784d3b42d438afc8e6565b00e958e00e6"
+  },
+  "ex-gir-avisat-why": {
+    "text": "3b68570e73d4d41ce73d48f7e8e3c5e7e20d90b2590f4ba661dbd7000cc95579",
+    "spoken": "69a142f89b1dc045c4cb35ff9b1905bd1cbe0fbd5a32f2781f01ad08b21c35d2",
+    "mp3": "14761245b85e5064d996085f89ccc7f14a0aa8154eaa3427aadfc50dd4a6b6c6"
+  },
+  "ex-gris-q": {
+    "text": "79de918d4ce9245d7a1fdf10d72be166b5b354292c4529c10e61a589ddaef30c",
+    "spoken": "79de918d4ce9245d7a1fdf10d72be166b5b354292c4529c10e61a589ddaef30c",
+    "mp3": "447ba32e75a28122a9a7ec8458abb25be15adf542e953407e58ebf3fb6b56414"
+  },
+  "ex-gris-try": {
+    "text": "1608af33a371d215483d912cbc1dbbe7ca6d21cd2c6fb544437e11987f22ed1c",
+    "spoken": "1608af33a371d215483d912cbc1dbbe7ca6d21cd2c6fb544437e11987f22ed1c",
+    "mp3": "17d190838856b4cdb4ea9b507aa98ac8e39c919d256e69765a2cc4ded7aa4a81"
+  },
+  "ex-gris-why": {
+    "text": "c6797e79669cf172a75013b3e36367af150b292edb0f3b66a83f3de60c27dde4",
+    "spoken": "7870a562653a6b2f86620c36791d636ccb0ccfdad09362d4f43c0914634c810f",
+    "mp3": "392f017330467e95691d2b575b3605018cf1cf349056ae5d7fcd102fabb1f992"
+  },
+  "ex-inclinacio-q": {
+    "text": "f68e76bc59b88ebfed7f28565ee199de7b2a323b280e44a5475586ff7306bf05",
+    "spoken": "f68e76bc59b88ebfed7f28565ee199de7b2a323b280e44a5475586ff7306bf05",
+    "mp3": "fb4c19f4bd0e35cdcc551f2b042a5fda50bda4aab643c19618bdeda252268188"
+  },
+  "ex-inclinacio-try": {
+    "text": "dfaff06a479991534ad75a8de65a0ce4ff698593805eed912c3fb24ebc8c0785",
+    "spoken": "dfaff06a479991534ad75a8de65a0ce4ff698593805eed912c3fb24ebc8c0785",
+    "mp3": "6d7ab8d53c89f08cab26598299e6b4fd98f61323f9a1a522172cf3c5c34927dc"
+  },
+  "ex-inclinacio-why": {
+    "text": "468f14cf97c4a357811cf85fde14f372aa50c7e7ef218725cc3b85e1cd6e886d",
+    "spoken": "c1f510fe1d44fb00a77a8d00e5c5f441bac20fb1a37ef73b829e04b4f4651b0c",
+    "mp3": "7064dedd9e9b79b9eb2f759e1b1fb92d4279327dc271937aa55fccab9e1ad016"
+  },
+  "ex-indicators-q": {
+    "text": "daa13e7d7ef5e3dfb187e6994a4e9cd8d7871e71a1f6c00420f175fc976c2cbd",
+    "spoken": "daa13e7d7ef5e3dfb187e6994a4e9cd8d7871e71a1f6c00420f175fc976c2cbd",
+    "mp3": "2c58acde8e41d2f7abfe945e418f8d5765921b89808b27d9af4771620bb64879"
+  },
+  "ex-indicators-try": {
+    "text": "670852315fdc416047fc1413efc4e65f7b2b6a709f6f3acbebcc2b4b1ecb0666",
+    "spoken": "670852315fdc416047fc1413efc4e65f7b2b6a709f6f3acbebcc2b4b1ecb0666",
+    "mp3": "fdc70bebcbac392b85f01861bc84f3988cf860d628919ff82379c7587cbb42ee"
+  },
+  "ex-indicators-why": {
+    "text": "8432acd0d77a4425766910d130b4ee9c6aaccb3a497c4feb1b9a775d2e1693fa",
+    "spoken": "9172b848269daf40ca2851cac7b7bd2596ad0d06e7dd11a0e4a51893ac85da94",
+    "mp3": "bbca01cc5414cd9bee237b56cf5def8f50b6b44d4368b1360a1b86897bcf2ff1"
+  },
+  "ex-lights-q": {
+    "text": "26498a1a768590a96360f106d863b448c122a6a8c2a038ff4259bab9415aed3b",
+    "spoken": "26498a1a768590a96360f106d863b448c122a6a8c2a038ff4259bab9415aed3b",
+    "mp3": "e29aa46b6ea3b127f8ba7218413fdda5d83d86dc88f2fa1652ca12bca09899f2"
+  },
+  "ex-lights-try": {
+    "text": "8ee43213006b3ae0ff4c89cbca7a31ec49b30e0067d6066e2a7b0cdfd3610d89",
+    "spoken": "8ee43213006b3ae0ff4c89cbca7a31ec49b30e0067d6066e2a7b0cdfd3610d89",
+    "mp3": "f46d30834bd41787adf8268815984cd0eaad8ff0ce0b7e839daa777f47d8b661"
+  },
+  "ex-lights-why": {
+    "text": "c0f354724004e6a214573309eea5302002828ab3c3738782838065fb999b0153",
+    "spoken": "cf74f70221d31737ffc6719e9bf1df202a8efc899e8675164388daebb1a6a0e9",
+    "mp3": "9213650363053e7bc8986598c0af2dfeeff605ca1ad11cdf0a74793229411b86"
+  },
+  "ex-line-q": {
+    "text": "a6257470ddec9f04b4dd3a932776f0a8edc52b266f01c85d2fb215170d75e985",
+    "spoken": "a6257470ddec9f04b4dd3a932776f0a8edc52b266f01c85d2fb215170d75e985",
+    "mp3": "ba7aad6b00deec4c4c65b7f014962bc591c4c6bc0e8f3dbfdf7acf881f0a7040"
+  },
+  "ex-line-try": {
+    "text": "5ba1776a9e4ae0cfd780340c719107aaf95546b526a2bb0556c729c1e1508814",
+    "spoken": "5ba1776a9e4ae0cfd780340c719107aaf95546b526a2bb0556c729c1e1508814",
+    "mp3": "0c921b940f83fd6a1625a995cf92c20668525b51a84b917ccb2a00cbb05458ad"
+  },
+  "ex-line-why": {
+    "text": "625bad155b29fb837dbe0bc041c7421de2488a68307fb97ac80794e5586337ff",
+    "spoken": "8df94f36ce598257c0671cdec0361dd245375525a391a0a800b800bfab2c99ef",
+    "mp3": "e7ab79bc3f68bd49ffbabc7cb20cd40fb7acbf8bab49fffc37f0795955c9d435"
+  },
+  "ex-linia-negra-q": {
+    "text": "b8a36d1bac05816a12172cbb6963ce391ab616c5d24a4dc38261b91941725bea",
+    "spoken": "b35145370217ae8c8660fbdbff897798f5e6ea5281d62364b8140f9c25ff5fd7",
+    "mp3": "2b7ab2fa0f95effc735a385983e4d7f66d8b1af92c81a7e1cb7ace2862446aef"
+  },
+  "ex-linia-negra-try": {
+    "text": "3cde204aae5eb3584d4f225c81f2aad2cf55edaa672ab05c44353cdd2860c20c",
+    "spoken": "3cde204aae5eb3584d4f225c81f2aad2cf55edaa672ab05c44353cdd2860c20c",
+    "mp3": "9cd4bfa3a84e3fab047dc70e42c91983b50044b57a3b36031337a7107f57f951"
+  },
+  "ex-linia-negra-why": {
+    "text": "cdbaa41e9ecb3b33c1b0c6fd19c8460e14bb02a47686170a782976675f547c24",
+    "spoken": "cdbaa41e9ecb3b33c1b0c6fd19c8460e14bb02a47686170a782976675f547c24",
+    "mp3": "d7f6323fa3234567ddebbacf4e5233eb9d04e6d0b5d7e1e8bdeeb0fd078fc427"
+  },
+  "ex-linia-sonar-q": {
+    "text": "f636793303a2462f2ca886c9fb5b8cd18ad35d7d8ef503fd72119c34da6de2b9",
+    "spoken": "f636793303a2462f2ca886c9fb5b8cd18ad35d7d8ef503fd72119c34da6de2b9",
+    "mp3": "f23064f4dc8a533d9cf5e7b944b6971a01627635d4d919d0adba4dad4b490e9b"
+  },
+  "ex-linia-sonar-try": {
+    "text": "d20368d49093f9893747b0a8610fc094bd03af31d8ae6d82795308b68172b2e9",
+    "spoken": "d20368d49093f9893747b0a8610fc094bd03af31d8ae6d82795308b68172b2e9",
+    "mp3": "ade6641b55c4ef85cd1395ebc3bf0617de3ff5e1c6ab7aea1438b880ab134a72"
+  },
+  "ex-linia-sonar-why": {
+    "text": "0cdf5c713ca411f91faaab4c71ecdd0ad960d2f592712c33a39f4301f78de210",
+    "spoken": "390d3531c296e19aa1dd0b076f75bc331bd3e66359644523663e4aea74f321f6",
+    "mp3": "6a4b64d279da82e3549b1c5e816795754e85ee7f6710a5eea9b919156c4a47e5"
+  },
+  "ex-llarg-curt-q": {
+    "text": "cc32618edaf9893102c3d32fed750f847def46a5d29fa70400b7d97bf8452c28",
+    "spoken": "69983cba84a5e315753734fbfb6355ab5ef9cc2f29e15d8f5e18e2e7c78e7811",
+    "mp3": "485352eba38f2e2a4920d9187528088f82997de00423f13d7810dfbd406236ba"
+  },
+  "ex-llarg-curt-try": {
+    "text": "043e4b147c5ae5b0191af2e8166eaed38575329d98a629ed056e96a607129aeb",
+    "spoken": "a1af5d6ec108e7be808564e64ec6578697e70c52c9c7036d6bb67393a1ffc450",
+    "mp3": "83e713299d1d5970ccf83638dec2f04c6062da008fe712d6b72b7a93e2459125"
+  },
+  "ex-llarg-curt-why": {
+    "text": "da51229b060b6477e4c34ebfea520f99ad6753bcca07ac90da28eefc39035639",
+    "spoken": "da51229b060b6477e4c34ebfea520f99ad6753bcca07ac90da28eefc39035639",
+    "mp3": "04983dc1258975a04defaef61d9e0e89b7d6aa518a2fa6497ab3265dbb4b5d01"
+  },
+  "ex-lliurament-q": {
+    "text": "e8a93aa7fa9809c1586aacb4c483c7506ca3c323cc98084d39c7f66906fcdc53",
+    "spoken": "c3fb0a146332d970d7c3d4f4eb041fefc0bec9b8a6de68ddc58217b3290fbf35",
+    "mp3": "56c2418397889493350b8b2c3ff9af2ee8c3be3e36dc47617cf832afaca61e09"
+  },
+  "ex-lliurament-try": {
+    "text": "4228743b3de8e8ebfb29fb159106df095d8c112791f2491908d86c42877369f4",
+    "spoken": "4228743b3de8e8ebfb29fb159106df095d8c112791f2491908d86c42877369f4",
+    "mp3": "68c4eb740423b1cab62337bc1f664e7358f81c8627b8d39a5495ff3dc93dca49"
+  },
+  "ex-lliurament-why": {
+    "text": "648a66444a35103e9c4592dea5d88ec81ed8926cc991df4b8705a1e223667f02",
+    "spoken": "648a66444a35103e9c4592dea5d88ec81ed8926cc991df4b8705a1e223667f02",
+    "mp3": "06832f6a6aafd67ea77b2370736b3a60456b5aa042e420b46b5ada5e3a553b0f"
+  },
+  "ex-logo-q": {
+    "text": "8fd9a79e97b6ab28c7b23a3953a9b3a912609fc60a9937e7602e6f28cad3a59c",
+    "spoken": "8fd9a79e97b6ab28c7b23a3953a9b3a912609fc60a9937e7602e6f28cad3a59c",
+    "mp3": "20ee85bda88fc03ee3938bd043ec6e4c3249c77b06b5b9b3ce1cd012e96474a9"
+  },
+  "ex-logo-try": {
+    "text": "6ad4673b54d43a2adebbc26b00f1ec12e6bf3f7c65e032355945650701592038",
+    "spoken": "6ad4673b54d43a2adebbc26b00f1ec12e6bf3f7c65e032355945650701592038",
+    "mp3": "4226fd793c7b008cb8c049c344296634969cf7dcf7949e573eaffd7850b8673d"
+  },
+  "ex-logo-why": {
+    "text": "84c5468d4fd4f3f052ba182de2a772a71c37003357484ff0f5750172cdabeb03",
+    "spoken": "84c5468d4fd4f3f052ba182de2a772a71c37003357484ff0f5750172cdabeb03",
+    "mp3": "15daa111c881c7107a3e9183346ff0d235c0f379d647bf8bbb2477259f2751fd"
+  },
+  "ex-mapa-linia-q": {
+    "text": "ac243eb548813376999e15c137f989fcc1a058422b8a552d13da040f352fd2f6",
+    "spoken": "ac243eb548813376999e15c137f989fcc1a058422b8a552d13da040f352fd2f6",
+    "mp3": "bb1b393ac2212da7247ebadbdc6989eb5dd772b7316bad8e6dcaee816ac83ec6"
+  },
+  "ex-mapa-linia-try": {
+    "text": "3a88e66d41c887d4dbefc8d8f05d771e63b9ed85adf947733396462d326448b3",
+    "spoken": "3a88e66d41c887d4dbefc8d8f05d771e63b9ed85adf947733396462d326448b3",
+    "mp3": "4ab62ff0c590ce8a86a14eea1870394f50173869ca997916ee62945e17c9de5f"
+  },
+  "ex-mapa-linia-why": {
+    "text": "113eed1d8562b3014a2d60eb4188b9c2e53cc1e9e7a885c475b99f01b22dfc7d",
+    "spoken": "113eed1d8562b3014a2d60eb4188b9c2e53cc1e9e7a885c475b99f01b22dfc7d",
+    "mp3": "ebced9e5ca9494ba73507e36a6919eecbf37f1f24fe2fcd822597a528b760c9a"
+  },
+  "ex-marxa-enrere-q": {
+    "text": "3d934030e04eea189b2519176002c7fe9a03fd760ae864e226273077f0329422",
+    "spoken": "3d934030e04eea189b2519176002c7fe9a03fd760ae864e226273077f0329422",
+    "mp3": "3e9885c022a9108f07500a0d53a78201a873c67a38ac65cacf0c1a775b9fd51b"
+  },
+  "ex-marxa-enrere-try": {
+    "text": "e32f2d6127f4f3b1c398041395bb139956319b418bf2a0b1c2acec5dd81055d5",
+    "spoken": "2ec25bbf13c9ee2cf121f3d2042ee0f33982f3c6cd46e81df2dcad6838432544",
+    "mp3": "532d64988bf580aad526fa88d0431d2f637ec7db3e6aaf8a171f75f20e1ebbb4"
+  },
+  "ex-marxa-enrere-why": {
+    "text": "9bf085c5c1722320f241e4b7f896fd70821571edec300ad13f1aa76ac057cd51",
+    "spoken": "9bf085c5c1722320f241e4b7f896fd70821571edec300ad13f1aa76ac057cd51",
+    "mp3": "9752a9636c854375f2cd635691123ce6b4729f557f6cb4ceb5537b4a8f3ae250"
+  },
+  "ex-minute-q": {
+    "text": "6daa4ecd4775238ce70c1f679b934126626d907ce0f6ab77911a24d8372972c4",
+    "spoken": "dcac89e13ca730fa7b0b183cfd22f5ca5258efaf061dd46139a6385569df2b60",
+    "mp3": "17a32c9dee888ddb2ddbf0765caa8a4d62825ab85d8f40446b483849d4082724"
+  },
+  "ex-minute-try": {
+    "text": "da3fc639c749987fca9c2cb4e7b157a2e88d33ef8e1c69c84c274cfeb04aa681",
+    "spoken": "da3fc639c749987fca9c2cb4e7b157a2e88d33ef8e1c69c84c274cfeb04aa681",
+    "mp3": "671d377fe05e27e30c3177827bb5a4b5bc5bac69b3da3f4694dbcf244c0d85c4"
+  },
+  "ex-minute-why": {
+    "text": "ef74853bb395071dd2a0ad215ed5bd22aaff6729a177027517525ed1b2381b6f",
+    "spoken": "6248755ca5bc1e9ee78d7e9cefc8d30bc54cd92a76f8dbef12623975cec4031e",
+    "mp3": "04ebc9a149995cbd018bcd7a567ad695ffb6c352bba16d65b3bde8f7f4637d2a"
+  },
+  "ex-nit-q": {
+    "text": "338435092df719a0ff8ae489b75813afed3e836ef662cd416fd917238f4ce070",
+    "spoken": "59d43b4631e1dfd829c080623b4e6b1f3d1331af9e14cf1658b05dbda81f66ef",
+    "mp3": "701be48aa93a5c677e16f9babc10e7c489e1a350e1d429fe379ae9e96845119c"
+  },
+  "ex-nit-try": {
+    "text": "bce2a1b02e3981b48cb2cf558f2374d9bbf0e302918ced43d63ed165490c5a47",
+    "spoken": "bce2a1b02e3981b48cb2cf558f2374d9bbf0e302918ced43d63ed165490c5a47",
+    "mp3": "73e25194e3e15f158b0f1214c622bf662be1c3d1fbcd993a0f15a044daec863c"
+  },
+  "ex-nit-why": {
+    "text": "0c52f931ef57b33b496c33106f242257e441adad46f86e49a5cfdb56aa81848b",
+    "spoken": "c5375db27efe21d2f0ee404c226a30761cd66425910fd3221524ac6b6a9e8f36",
+    "mp3": "6ea00162299650d06bd49965d54914d8d683ea3ea14b384c609baba94853ab8c"
+  },
+  "ex-obstacle-q": {
+    "text": "306fd7532e1f42b70ffc871f12dd6d3c12e95836bd81442a6af7e284c09e12d5",
+    "spoken": "306fd7532e1f42b70ffc871f12dd6d3c12e95836bd81442a6af7e284c09e12d5",
+    "mp3": "69935155614963853e104b1aef161dc38b9b1ba35da8d541c7f1dcb2c5c09e93"
+  },
+  "ex-obstacle-try": {
+    "text": "9ab87385beb686a56761337ef3377cd0c07c6cb5d5a54bb5441d8e57e0a67b65",
+    "spoken": "9ab87385beb686a56761337ef3377cd0c07c6cb5d5a54bb5441d8e57e0a67b65",
+    "mp3": "6f47546f43ba2d9f43e23298145a70be03bfb97e00aeedfe2e6faaec119d7738"
+  },
+  "ex-obstacle-why": {
+    "text": "45ec3a97bb33e29450242159d7ad8dc654f0addadd1f119028a2a080e78fcdb7",
+    "spoken": "45ec3a97bb33e29450242159d7ad8dc654f0addadd1f119028a2a080e78fcdb7",
+    "mp3": "5b475b90cf4f96f8417f44f72245146aa7aea1ad06f9c8acce4a04945634bdfa"
+  },
+  "ex-palmada-avanca-q": {
+    "text": "c3ba9365149bef36ceb36b3f36d8c986da24b7ad86c95950fe6528fc2d143bfc",
+    "spoken": "069859e291b02410071c98dce09e8a0dbb71a9d084a4aeae99677151274f80ca",
+    "mp3": "da5847039ea5772efbe68f280dbde45b648330fc66903f34e504170ce24975bb"
+  },
+  "ex-palmada-avanca-try": {
+    "text": "d8e5d48e02c8ea45bacfeaa9109387617e48615a969a62b716561c40c1474a5e",
+    "spoken": "d8e5d48e02c8ea45bacfeaa9109387617e48615a969a62b716561c40c1474a5e",
+    "mp3": "afaa9452e745707ec65ae7edf5be153ae4459dc7bf3f3186f757be544deae970"
+  },
+  "ex-palmada-avanca-why": {
+    "text": "d24bbf019d8ea1e7ce3286c6e04d91aad6c85a31c65945dfdab1c4bb3a462058",
+    "spoken": "d24bbf019d8ea1e7ce3286c6e04d91aad6c85a31c65945dfdab1c4bb3a462058",
+    "mp3": "2adcb2017c40c8affa5ae056666d7187f00aa4e8e3bdd3dadd76668f0629f377"
+  },
+  "ex-palmades-q": {
+    "text": "f6def5e7baaceddafdb31e3bcd38bf7413c7345fee22b6bccc2ee5982cbb075a",
+    "spoken": "f6def5e7baaceddafdb31e3bcd38bf7413c7345fee22b6bccc2ee5982cbb075a",
+    "mp3": "3471d3225bf6339b34154172064d567ff8dd76d9227f53e1676e3d60d4bf8518"
+  },
+  "ex-palmades-try": {
+    "text": "20bdad9e60f9b1d8ec8aef851704dda9f32e0c706e76379747785c9449d6b922",
+    "spoken": "20bdad9e60f9b1d8ec8aef851704dda9f32e0c706e76379747785c9449d6b922",
+    "mp3": "3237494bc938dd10a4bf13d0b7fed0caa6bde27100b2b3057a298aebe2ba8bf1"
+  },
+  "ex-palmades-why": {
+    "text": "97c614fa3e9e9d4c7fee6426a204c919723b6fc634daaf5d5698a9b870174683",
+    "spoken": "97c614fa3e9e9d4c7fee6426a204c919723b6fc634daaf5d5698a9b870174683",
+    "mp3": "a9109886a82a48cfce0cab9328f8d5d73a150b4b0b671be67e15eaa4348ba854"
+  },
+  "ex-pas-zebra-q": {
+    "text": "dbd7952bb98d19e16a9c0a4e518c9b8ff46c7c5dd03da927964ea51db01d5630",
+    "spoken": "dbd7952bb98d19e16a9c0a4e518c9b8ff46c7c5dd03da927964ea51db01d5630",
+    "mp3": "09cc85d4723d63ea5c6f25f8a601c6b413cbec3ec1760ff5f74a4db1f722a801"
+  },
+  "ex-pas-zebra-try": {
+    "text": "b51f575c9013af0bc44eeac726e7ddb87828834f2a8f10a81f291644e8a95a6f",
+    "spoken": "b51f575c9013af0bc44eeac726e7ddb87828834f2a8f10a81f291644e8a95a6f",
+    "mp3": "fc0f38ae908c20ff1e5a709b8a83f1cf5158df5af3830baeaf12c0778e425adb"
+  },
+  "ex-pas-zebra-why": {
+    "text": "1f7f3f9f0030bd208f1b4a09433abe7bf1058f8e2836c97855a6e595a7a4bca3",
+    "spoken": "e185245a5141299b58deb8a631aef23d8a0b230715a18d15c6b4fdee18731368",
+    "mp3": "181c58b8ef42226a3d04ec5dcf0647ff8d5949dcff0fb84c8ea31079a1e04692"
+  },
+  "ex-quadrat-q": {
+    "text": "f245b3442759dc29b997a180733e5f84662649912b8f028c5af52e6f0c222700",
+    "spoken": "2388cb3212f6bf35ddd948b83b2e1aada20b376c45c965112ede0747409e31d5",
+    "mp3": "a7e62faf2ea27a67729d7feb85c8dc3901edf78f7171a2be20977655eae14096"
+  },
+  "ex-quadrat-try": {
+    "text": "ba7ea1b9ed960828ea87e0473860911fb30e4ad46b54f1c4e6c82275669a7279",
+    "spoken": "ba7ea1b9ed960828ea87e0473860911fb30e4ad46b54f1c4e6c82275669a7279",
+    "mp3": "d088a4376215373de057a2518a0f0d73a59aeaa1670b8b1ef82a6706bb59c895"
+  },
+  "ex-quadrat-why": {
+    "text": "860908ab44f05fa012952e6614c7ed7b7ce1e9fa2e66b1e25822d2070c7bf84e",
+    "spoken": "9719a132bedd59d039ec4e524175381005a8357e0de9eebc91b1209d7d52f753",
+    "mp3": "51c441e8717f52f95dccfb4965c5ae39969f5cb8c8af47fdb6b6f03d1eaa5b11"
+  },
+  "ex-radar-q": {
+    "text": "db54592185fd15ac04f19b51c1257f2f35290ca87d6c24756a390bcd1924906e",
+    "spoken": "db54592185fd15ac04f19b51c1257f2f35290ca87d6c24756a390bcd1924906e",
+    "mp3": "8f5f7ec73bd44f3f607b96fb4d86e8cdb67da7598bc0468e38d1cf2bbbbef857"
+  },
+  "ex-radar-try": {
+    "text": "d98cf7ed9ed80dcdda961ce5177371b3371238829724b117237e64efcac0ce76",
+    "spoken": "d98cf7ed9ed80dcdda961ce5177371b3371238829724b117237e64efcac0ce76",
+    "mp3": "e6aa7d79b6b14084550256e4a850e24a4d044e3e69cddab20f7def7bdf24fbab"
+  },
+  "ex-radar-why": {
+    "text": "d4490f7c51a17ae75ee12a6501de457c8d1d1a71405f7dbfecf73c41696c9f95",
+    "spoken": "d4490f7c51a17ae75ee12a6501de457c8d1d1a71405f7dbfecf73c41696c9f95",
+    "mp3": "8eb8e7141f1252fb4220b67d2f4a52d822a0fd8738c9bc644253bdc203e68b61"
+  },
+  "ex-rampa-q": {
+    "text": "c48cc10b394682014c97d8ac29cc81cee26888eafd0bb91aeebed92d1460a718",
+    "spoken": "c02dc3250d1511a2e1d98fd461aa82db8fbfc39b9c41fa366a9b4aa18286a20a",
+    "mp3": "94cc7413797038f34a22caee400767a7b641d844ade700cb33bebbf3a6cc5ac3"
+  },
+  "ex-rampa-try": {
+    "text": "e781035ff38e0881d1639da50ca2983c7b5e4a44bf83b2f3310b22d4f8c2dd16",
+    "spoken": "e781035ff38e0881d1639da50ca2983c7b5e4a44bf83b2f3310b22d4f8c2dd16",
+    "mp3": "2f2cbd12b142468eac7edb863ff6d1e6c8ef0d92502261f74ea44e028612bebd"
+  },
+  "ex-rampa-why": {
+    "text": "60664b82e7d456d7c163a5529f28f54e7bfe4c65588ebe6c4af46b2b4d79642e",
+    "spoken": "846279fe32a0b74f5fa79c3c271e4f0701b3fc1d2b0fa1e523d94365ca0c714c",
+    "mp3": "e95c34f2b97fe8220443fa32398a8b39d5dc7d0fa7e819d3ec5ae6245421a175"
+  },
+  "ex-ratlla-final-q": {
+    "text": "e76426e49b86f7199dcb0c763b94a625039aa02cd287ff1b7cc283b04d07ed0f",
+    "spoken": "1c8299d2105504c8e7ff76af69c74f77017665e969562db9f094c0dd9e0b9b29",
+    "mp3": "a73b2210fd77a3452be4270950bcfac928e16b87a3424b7a2f41b2c1f96da737"
+  },
+  "ex-ratlla-final-try": {
+    "text": "2da1accb283a05f5574259680369bcf61088c69fb035ed2c3461d652f8bdfe32",
+    "spoken": "2da1accb283a05f5574259680369bcf61088c69fb035ed2c3461d652f8bdfe32",
+    "mp3": "58a87cc9464736410d334e8e0cc5658962c096c879389eb8b2e5dd5f1ae2b0a6"
+  },
+  "ex-ratlla-final-why": {
+    "text": "e83f0589396d59d1c80edda6aa446641ff42176ce1a9dfaac7523b95f4578fb3",
+    "spoken": "bae65d45c7dc90c2bd2cdc3b15497b01e33d90185971b5722e1a283ea8da2000",
+    "mp3": "84932b186e8894cf882712628000eaf30a1185ce6a96b36272c742f10dd807e8"
+  },
+  "ex-repartidor-q": {
+    "text": "60d21e41faa5693be3d03c92cdc06b3515fa8b9ecfbab041c6f9013bed766356",
+    "spoken": "60d21e41faa5693be3d03c92cdc06b3515fa8b9ecfbab041c6f9013bed766356",
+    "mp3": "7318b79204212bb3a8db10baa929311d5bbd8173a0e03f416315a84358ccdcb0"
+  },
+  "ex-repartidor-try": {
+    "text": "158e214146addcb3583b3bca0e179f62995f9377e3493d10a492cf8cbf6a8f28",
+    "spoken": "158e214146addcb3583b3bca0e179f62995f9377e3493d10a492cf8cbf6a8f28",
+    "mp3": "c82705fa9ddfa3f71fc71e64b9cb1d98c486457de1fc2bdebf2c993bd326c549"
+  },
+  "ex-repartidor-why": {
+    "text": "8a7caaac10c4043a302439fe1848deed506dee7fadd02e02ac39d9ee9d61d529",
+    "spoken": "8a7caaac10c4043a302439fe1848deed506dee7fadd02e02ac39d9ee9d61d529",
+    "mp3": "94acc6d5bd0db9e174b0b3e50fb2bfd946e1000a9b017757b42a18b69a419485"
+  },
+  "ex-roda-aturada-q": {
+    "text": "1a13887cfa912321c90b26cf7451147d4def3630bbad469016fceb2e0686238e",
+    "spoken": "9474ebfb6e1f40776c6eccf9530361565544de3803a90ec129ee4f8cf817e850",
+    "mp3": "c4e80c119d39e399fa17939bf4714697eba63a3d0b7ec059886c528542019ea1"
+  },
+  "ex-roda-aturada-try": {
+    "text": "9ae92e7ff9f588d582fc9f5520fef1abed122a862d613891e0c4359a0daa9084",
+    "spoken": "9ae92e7ff9f588d582fc9f5520fef1abed122a862d613891e0c4359a0daa9084",
+    "mp3": "689f694a23c367e3c50233ed703f1543e32454a4d15679ecebf5959d3988fd02"
+  },
+  "ex-roda-aturada-why": {
+    "text": "b76d01785505541079e5203f4f98e5f8a2e0d64fe72f50c753dcf1b0a360c982",
+    "spoken": "b76d01785505541079e5203f4f98e5f8a2e0d64fe72f50c753dcf1b0a360c982",
+    "mp3": "a4903edb4725699946fc95b75e9a3fe7998818be1f3741acd17422e41e9e8e04"
+  },
+  "ex-sacsejada-q": {
+    "text": "afdd04a49181c666bb1d7fc3625d4985da747049564aec9ebb5247847a3865ce",
+    "spoken": "5f53109a85ded5740a79e254229893acfc359328d2c22cccd103845492e8226a",
+    "mp3": "121a77981d4fc03e87ce6ba6b23e9c88e597d09f7fda8dda72877b914c4a3aa9"
+  },
+  "ex-sacsejada-try": {
+    "text": "adca40b53ef780727ba537e83b0371a6df88a2380dedba31f91f59bb178991c9",
+    "spoken": "adca40b53ef780727ba537e83b0371a6df88a2380dedba31f91f59bb178991c9",
+    "mp3": "1c8bf08e16807d970ee2abed9ae49a070300f2cad3a6bf95694ff25ac50f9743"
+  },
+  "ex-sacsejada-why": {
+    "text": "4b8dfece0f8d545b8d5efff3dcea775b329695bdbca655336f9b35b607a9502b",
+    "spoken": "4b8dfece0f8d545b8d5efff3dcea775b329695bdbca655336f9b35b607a9502b",
+    "mp3": "e0783522a8b9cd9f8494d6e895eab320199f9178dc1a99eb70da3a4b833c8286"
+  },
+  "ex-semafor-q": {
+    "text": "33beab2b42bb78b23f4d8ba45eed10b5aa581d86664f3bff0070310f2f2f301c",
+    "spoken": "33beab2b42bb78b23f4d8ba45eed10b5aa581d86664f3bff0070310f2f2f301c",
+    "mp3": "87d7f3edc33cc4da75eb7cc310e4296b96617fe474961a0f4bb5efcd24934e70"
+  },
+  "ex-semafor-try": {
+    "text": "6b1595121bf59d01f44a2a3e18401eda04b8ede3509e9634bfd9cf047072a6e4",
+    "spoken": "9a90b47c0c4d93e8046d77391dd7f365e18d0fe38c2316fe32b431b85e31ef2d",
+    "mp3": "7093de079d04a0aebce4be93586baabad661d6647414304fc812178ada91dd76"
+  },
+  "ex-semafor-why": {
+    "text": "a7b6dd56dd448e61b774b879ef558269e551c85697e6e57270d60737260c7878",
+    "spoken": "f17a1ad10f229fbc006529a74c4c2d549f3546d52ea8f2eba536ad3682438938",
+    "mp3": "1df7b6d47813e2927292ad73ffb9049f8109958996ada37c77dba1bcb169ea43"
+  },
+  "ex-sortida-q": {
+    "text": "1f571c7f5de4afc13a47dddc8d5d3c329c4a8a663a5aa2d6e71cba86c346141f",
+    "spoken": "1f571c7f5de4afc13a47dddc8d5d3c329c4a8a663a5aa2d6e71cba86c346141f",
+    "mp3": "51db15f906f807c264698f72382b53bc2af7479ea1d44aab5c2c30ad9b80cfc0"
+  },
+  "ex-sortida-try": {
+    "text": "c498032a33ae5998ec5a1297b184e1451542974e882a372958f31e93f4730379",
+    "spoken": "c498032a33ae5998ec5a1297b184e1451542974e882a372958f31e93f4730379",
+    "mp3": "df16cb9c13fd4eb16b19930ab2be7d59d8164744c15e649f53e10436cc834596"
+  },
+  "ex-sortida-why": {
+    "text": "78079c796c503bd9afd808d7080a305531821ceb283d56f1562ae45492287a8c",
+    "spoken": "d33354ce383dd8cea9b3ec5ff69e9bbd11d1bd185903a0d6e072d103d162992b",
+    "mp3": "fb485c336b231535f491457f9cfa820660a9bf58495d7eb53de7020f66a09eac"
+  },
+  "ex-sota-q": {
+    "text": "ffebcb15eb52b4817146e87e083053db744bc811f7212e81cd5c2ad885909770",
+    "spoken": "512a87960bc3388e701f55c77e5812f904e4a6dfb12108600145227f6f92a4f3",
+    "mp3": "91c18fbb93fae93041193508bd4fc9f28cd44ad3e35201040af83026c7f58e47"
+  },
+  "ex-sota-try": {
+    "text": "bff32deeb4b827dae8bd09cf515acf2c3a1194978d8e431feaf668f264484c91",
+    "spoken": "bff32deeb4b827dae8bd09cf515acf2c3a1194978d8e431feaf668f264484c91",
+    "mp3": "986eaf10b3e13df6b7d1f9af8eb9ea6d7c677c1d18813448121da4a73252d11c"
+  },
+  "ex-sota-why": {
+    "text": "19339b45eb8a573c31beb70c7136771685c3e1321eed889b42b7a597d66f84d0",
+    "spoken": "1010fac4ef06291f8711c60ae723f5d8091e366ecbaf3d0623e78c1a02a53e38",
+    "mp3": "6322b69542d490a2795d1bb731fcdc966f31d9566a1698dd6495a7be86bf7976"
+  },
+  "ex-sotracs-q": {
+    "text": "c58be682b2e5c5b456b11a374c8dc12cf34300adc5c66785acb17df3a64aa3b5",
+    "spoken": "593750608d2fd0bf5b910f48c92d88bd15c7e5db924f4c64f41a497ab1dc3702",
+    "mp3": "6c2bfbe467efb1e897fc4a8a1e573137906e428515714628f80d2d9a1966f83b"
+  },
+  "ex-sotracs-try": {
+    "text": "b45f0c62e8092a52a7b89cac7db36dfe97ab04237a78a1efb3e479d1e1a206df",
+    "spoken": "b45f0c62e8092a52a7b89cac7db36dfe97ab04237a78a1efb3e479d1e1a206df",
+    "mp3": "32f83d71b991ac5e8a641caaf714b3f80068e14a6b16ded5664094c4646a9716"
+  },
+  "ex-sotracs-why": {
+    "text": "ae1a4fc47936eff7acec95a8ab6f15da558cee25ae4224d82f309f0084061ea7",
+    "spoken": "f7cf998b7d68fd627c04c65e430b6470ae42a388f0aa2b9a9c642d92b5ecabc1",
+    "mp3": "c4ef9f6256281ec5cf2ddbbeacc501e7df59d5c64dfe8101c09d8a2d118631f5"
+  },
+  "ex-termometre-q": {
+    "text": "d7c3dd65af881f64a2f5d7ece3d81a821203176d6c7d138cf192c8298ece9386",
+    "spoken": "d7c3dd65af881f64a2f5d7ece3d81a821203176d6c7d138cf192c8298ece9386",
+    "mp3": "0d92ccd2cf63d38484f0c8687d0ed9e9ee6ff25295951253007cab5ea6d5f29f"
+  },
+  "ex-termometre-try": {
+    "text": "4b04708baa6d760a32b6886665bebe714f6c212f77643ee46f0aba2071e3e111",
+    "spoken": "4b04708baa6d760a32b6886665bebe714f6c212f77643ee46f0aba2071e3e111",
+    "mp3": "090e97b28a5f8f8bbbde5f7cf930abb40a0a197ec4f45043740e5385d71b8b4b"
+  },
+  "ex-termometre-why": {
+    "text": "963b248eb838866a2a331ebc10c23581e9138b0f00ab78322daf94ab4dac6936",
+    "spoken": "af285310b139998f2c8926db77b6d8d97f39867d043c5d7f2d51ef81ad434df3",
+    "mp3": "ffddfdb96b02fadbb429b2ff0433599d9c5dac0540f5a6991a1f33907e5ef781"
+  },
+  "ex-tunel-q": {
+    "text": "7fc32377f35fd4eb43a826899c13727918555d47145e1bf760666a815f22bb6d",
+    "spoken": "7fc32377f35fd4eb43a826899c13727918555d47145e1bf760666a815f22bb6d",
+    "mp3": "2044491c37ebf019a8e037a8747629a361acd1f6fdaa1240ae7ce6c77b950960"
+  },
+  "ex-tunel-try": {
+    "text": "23597bae84fdc3ff9fa64f40fc33f4bfe5978581a04dcb9640093e5ce4fde8b8",
+    "spoken": "23597bae84fdc3ff9fa64f40fc33f4bfe5978581a04dcb9640093e5ce4fde8b8",
+    "mp3": "9fca92828bcd9c9cef81015c26b18f8d5fb745b0b60f850d5b6a547e3819c46e"
+  },
+  "ex-tunel-why": {
+    "text": "ecc95f4f6ac90e1eb2a3a70751c31a70e38bed4feb0fa85864b1959d0a11632f",
+    "spoken": "e9dafbf97bad81282ce169232a626c3e8a63e99c8b5d78cdb817a1564bc018b6",
+    "mp3": "6d94789b88192bb8fe0a7f81253803cf5f28f6f84b25afcb257fcd62b8c66cbb"
+  },
+  "ex-ulls-q": {
+    "text": "c5fa2e1c9aac267e55134980f4c3eec8ec66b2bf56b3305afe498699ca5984f8",
+    "spoken": "be4f3323ddb4a822029ac25ae77f2849e60d09d758a4d71e481bd5ab5926a38a",
+    "mp3": "a420276d4498c5095b26a60d2b86d9cc7f5dc814cdfecf189cd61c22db32ee93"
+  },
+  "ex-ulls-try": {
+    "text": "9415bce8380f8995de862935c5830530b29c5eb330a67738c58db75246d7a62a",
+    "spoken": "9415bce8380f8995de862935c5830530b29c5eb330a67738c58db75246d7a62a",
+    "mp3": "80feb647aa5fbf0eddbc522d5f7d846173b348c7522322915af3102962251876"
+  },
+  "ex-ulls-why": {
+    "text": "1af75da758383d96bcbe89e51aba9c091aa4ab144758346ce92fc8442d971ea1",
+    "spoken": "1ad17320dae702fcda8c9a351cc7e09b89f43c74fd7aa6431957f12704feea74",
+    "mp3": "92dc4d6d814138919e15caf7e238850d08d7afbb76ca7246f4cae489a7aaab51"
+  },
+  "ex-velocimetre-q": {
+    "text": "e3ee862e56bc255efa6999f9a735ca8376be46c9755683e5c54bfd240a417304",
+    "spoken": "e3ee862e56bc255efa6999f9a735ca8376be46c9755683e5c54bfd240a417304",
+    "mp3": "254146e1e320672ba38223732dd89b59a7ffc1c44bd71c1ba1ddd1d5929e27d3"
+  },
+  "ex-velocimetre-try": {
+    "text": "831a5d18b8c3e9d8d86609bc2a395fb822f611b54a540052878e843772a47892",
+    "spoken": "831a5d18b8c3e9d8d86609bc2a395fb822f611b54a540052878e843772a47892",
+    "mp3": "1cd3b678bddeaa6c72dbc20f1190bec14a10181e5c1235f69b9090f83ae22751"
+  },
+  "ex-velocimetre-why": {
+    "text": "f4254d0c60d371d62c924dd9687cf95ac5bed805ba670f05b33a5aa4f7d57c71",
+    "spoken": "e7184b75ee96712fead75109a62a69040b14042d2f510905faf4b24ba1c70852",
+    "mp3": "5dcabf0598858722bd85c259c50ae12fea7b9befba491034479ce0fef5fdda5e"
+  },
+  "ex-walk-q": {
+    "text": "e969bb0b89bf342ff56bafbb62739f078addc2e6c34a5fe1818920e493fe2e2f",
+    "spoken": "8691f78b1085c3d86fecf54e9217cf57a471cf0128d0474e23d42ab739b5727a",
+    "mp3": "b64dbcdd710230932a06ed1fdf569d875c129620269e57ae77ffb12ba0d19e6b"
+  },
+  "ex-walk-try": {
+    "text": "6a019d32bc9e59660e755f1abcc4a231ed7a0ea1fa6064ecc80ab22b7c5e5fcc",
+    "spoken": "6a019d32bc9e59660e755f1abcc4a231ed7a0ea1fa6064ecc80ab22b7c5e5fcc",
+    "mp3": "89ca47ced62beb525d70f52bd7129e2105d70a7625d290a06083f22e11a415a8"
+  },
+  "ex-walk-why": {
+    "text": "023f565fb471d9be973da77a5235a78053128f16cf4852e3f9252f83e2d78126",
+    "spoken": "d4e76ca485cfc86529f93afd7862fd5a4195c61bedfa0ff3bcae0813bb5cc8d9",
+    "mp3": "d860fdfdb80b5538151a6302a8626a3dbf53557e6cff297bcc45a1036ff07bb7"
+  },
+  "ex-wheel-q": {
+    "text": "022e10398f5b0863325ac580cecfb6af7824f84dcb3126873292f432381a2072",
+    "spoken": "022e10398f5b0863325ac580cecfb6af7824f84dcb3126873292f432381a2072",
+    "mp3": "32d2ce79d1586ba324364ffaf560e1196e335f5d0c26445ff87b60478b30aa06"
+  },
+  "ex-wheel-try": {
+    "text": "670e3d0d5f4420d964fe32fe61ac098d741ff1ca621ca11eea6589f5446ce0b4",
+    "spoken": "670e3d0d5f4420d964fe32fe61ac098d741ff1ca621ca11eea6589f5446ce0b4",
+    "mp3": "3636ebeb0d84a6b6e9141127a30a44a52e15a3b6317a872998e2bf0c4743f6e2"
+  },
+  "ex-wheel-why": {
+    "text": "52dd28df238387c2f5a0fd1e1606ba354db4dc0658a20f8228ade0be8adae8dc",
+    "spoken": "52dd28df238387c2f5a0fd1e1606ba354db4dc0658a20f8228ade0be8adae8dc",
+    "mp3": "4742ef831bf604eabff1b0deb612a66cb46f617f78921ee9e6a635908013940d"
+  },
+  "ex-ziga-zaga-q": {
+    "text": "10879efe34c1d47976b4fda7cfccafce9d896fdea969d4c9d7427b6d52696ebe",
+    "spoken": "10879efe34c1d47976b4fda7cfccafce9d896fdea969d4c9d7427b6d52696ebe",
+    "mp3": "40b0730a0f8eb8381ce8565fd0930b08ff544fdc6fd98e4245fb368e4f5f4172"
+  },
+  "ex-ziga-zaga-try": {
+    "text": "32896dbfda6aeaaa78d6759fac2aa6dfd38466d86c60d6a352229ffdd04d4db8",
+    "spoken": "32896dbfda6aeaaa78d6759fac2aa6dfd38466d86c60d6a352229ffdd04d4db8",
+    "mp3": "9463e5e3b13fd6d5b63b2a0993b92ef7f89002d1698b955b15e3f5242411480e"
+  },
+  "ex-ziga-zaga-why": {
+    "text": "8b28d681a7ffd371ea50a4da0a907e94f08d2bac3e0e2c096c59ba649f2b18da",
+    "spoken": "9ee5f70babd7eb071be1a6a7852fcd6a8ab6b64f5c2a883de61462d737bd169a",
+    "mp3": "24e3cbb3d3ae7f2d7a61b5432a7068cde17d48e767282ff961eba50be1b284dc"
+  },
+  "exemples": {
+    "text": "f4e0c666a9fd400fd0651e310a9c2f4047abaa3bde87eda8be1aa60c2c0f50cc",
+    "spoken": "db3b622bae2426bb801a66e1d8ff9cd7583754d5846f21c2612cba46b61a8d2b",
+    "mp3": "286fa959f663575e6bf5ec7b61c5a0f751352a289ce4f5ad98aae7ca52d49f20"
   },
   "family0": {
     "text": "307f229b3a25e0d40e78da0e898ff00863f5ac5a4126be6b0068f055631a5bd6",
@@ -799,6 +1799,21 @@
     "spoken": "68e822488fd298a048c94b491e27f97e3f0fc69eb5961b920a7a218e0965b689",
     "mp3": "c14d62faaf39a19751947ced4a234a29ee7fe8bf2827f76f8d9dd82f5faa6490"
   },
+  "practica-sonar": {
+    "text": "e667aaa6c5c5018aec69e5abcb5ae5aa9426febb7b81df7b42fee861ec16a9ed",
+    "spoken": "e667aaa6c5c5018aec69e5abcb5ae5aa9426febb7b81df7b42fee861ec16a9ed",
+    "mp3": "c0a0ed4f9ec25bede9f6ec0338c10e90a7fe67263874fcdd90083df9281ce7e1"
+  },
+  "practica-sound": {
+    "text": "461795ebe01be6f84be3ded7ab8824b9d3b8eade0a377137079be56dc5efaaf9",
+    "spoken": "1e9655839d8ebf7803c4c82fff8de55fca155354ad3b74d184a13c7a1fb5e6d8",
+    "mp3": "2bfa6b07af3f40465e0269d6c90658d77534002438fb31f608496f1c5fb5c34c"
+  },
+  "practica-track": {
+    "text": "42e3793b85ac6948722d77375ad11ea38b847e19c8b1200d8fc98e73e4a4746c",
+    "spoken": "42e3793b85ac6948722d77375ad11ea38b847e19c8b1200d8fc98e73e4a4746c",
+    "mp3": "bcb306053208f175e18e7ad6cf5b569910e5851d2956c0f1ed06e94053d64cdc"
+  },
   "programes": {
     "text": "e41e70faf42ede5a0917f9f50e00825e51218dc8268ae0c7b780beec119822d0",
     "spoken": "e9fbe224dceb1fb3aa74727fdb51a560465a322a9638c3629394adc28c50b2f7",
@@ -1410,9 +2425,9 @@
     "mp3": "8e53e9eac2ae9a9e01e98dbf1caef3a008654359640810e6ad3d24fcef901bd5"
   },
   "tour0": {
-    "text": "a5ca57b721aecb69328e63e4731181959d855953a74985a9a1a78257a2c81aa9",
-    "spoken": "d8db7e77521e4ad1a773a9fa254edf2f392327a4685059cc208a9d8a984b6f64",
-    "mp3": "9c50c138f0d22ccab72c0971b2d80bd95686c801a87f4601c0d53574456593fc"
+    "text": "af28ca558784a174a6db816adce192dafa27806fbbe7110ed305757fe04a4958",
+    "spoken": "1c898a1768d8f281f6ba6c66aac01fd91c7ae5d474f6bfb509749745b0dee35c",
+    "mp3": "d511a529337740112289d125a0f72daffcf494d08b1f96cfa3d938eb4953b1d5"
   },
   "tour1": {
     "text": "ce087eb7ef4d6acadb5a26136b276b6f8c2fe08ef5ea517f77d8a13a5435e015",

@@ -1,6 +1,6 @@
 # Un bloc per a cada intermitent
 
-[Obre l’exemple](https://borborborja.github.io/blaibot/?v=4.8.0#intermitents) · [Taller lliure](https://borborborja.github.io/blaibot/?v=4.8.0#taller) · [Guia del cable USB](usb.md)
+[Obre l’exemple](https://borborborja.github.io/blaibot/?v=4.9.0#intermitents) · [Taller lliure](https://borborborja.github.io/blaibot/?v=4.9.0#taller) · [Guia del cable USB](usb.md)
 
 **Quin far s’encendrà primer?** Mira els dos blocs roses i el nombre del bloc taronja. Abans de prémer **Prova**, intenta endevinar quants flaixos veuràs en total. Pots escoltar l’explicació amb **Escolta**. Només cal el simulador.
 

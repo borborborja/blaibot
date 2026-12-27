@@ -1,4 +1,5 @@
 // Spoken material is generated at authoring time. No speech or microphone API is needed.
+import {examples,practice} from './examples.mjs'
 import {projects} from './lessons.mjs'
 import {tutorials,outcomes} from './tutorials.mjs'
 
@@ -16,7 +17,7 @@ export const modes=[
   ['Envia al robot','Tria USB si fas servir el cable o Bluetooth si vols enviar sense fils. Pots canviar de connexió amb la fletxa del botó «Envia». Quan vegis «Enviat», prem A a la placa per començar. El botó B atura els motors.']
 ]
 export const tour=[
-  ['freeTools','Per on començo?','Tria el nivell Principiant per veure pocs blocs. Vols una idea? A «Exemples» trobaràs programes per provar. Abans de substituir el teu, et demanarem permís.'],
+  ['freeTools','Per on començo?','Tria el nivell Principiant per veure pocs blocs. Obre «Exemples» per provar una idea en una còpia. Toca «Com funciona?» per veure com pren decisions el robot.'],
   ['paletteToggle','On són els blocs?','Prem «Blocs» per obrir o amagar la paleta. A «Motor» trobaràs les ordres per moure el robot. A partir del nivell mitjà, a «Control» pots repetir un grup de blocs tantes vegades com vulguis.'],
   ['board','Com els enganxo?','Arrossega un bloc fins que encaixi sota l’inici groc. El robot els llegeix de dalt a baix. Per fer-lo avançar, posa una espera sota el bloc de moviment.'],
   ['board','Puc canviar una ordre?','Toca un nombre del bloc, escriu el valor nou i prem «Fet». Prova de canviar el temps abans de tocar la velocitat. Què creus que passarà?'],
@@ -32,6 +33,26 @@ export const tour=[
 const options=answers=>answers.map(s=>s.replace(/[.?!]$/,'')+'.').join(' ')
 export const blocks={
   go:['Quan premi A','Aquest és l’inici. A la pista prem «Prova» per començar aquí. Quan el programa ja és a la placa, el botó A el posa en marxa.'],
+  B:['Enrere','Les dues rodes giren al revés. El sonar mira endavant. Comprova que tinguis espai darrere abans de fer recular el cotxe.'],
+  control_forever:['Per sempre','Posa aquest bloc al final del programa. Quan arriba a baix, el robot torna al primer bloc de dins. Per acabar, prem Atura a la pantalla, o el botó B de la placa.'],
+  control_if:['Si','Si la resposta és sí, fa el que hi ha a dins. Si és no, passa directament al primer bloc de fora.'],
+  routine:['Bloc propi','Aquest bloc rosa reuneix diverses peces amb un nom. Al taller, toca’l per veure-les, provar-les i canviar-les.'],
+  lights:['Far','Tria un sol far o tots dos. Si canvies el de la dreta, el de l’esquerra encara conserva el color anterior.'],
+  under:['Llum de sota','Aquestes llums il·luminen el terra. Van per separat dels fars del davant.'],
+  touch:['Toc o gest','La placa comprova un botó, el logo o un gest. Fixa’t en la pregunta. Una sacsejada és diferent de mantenir la placa inclinada.'],
+  heat:['Temperatura','Compara la temperatura de la placa amb els graus indicats. La placa es pot escalfar quan funciona.'],
+  pitch:['Capcineig','Mesura si s’aixeca el davant o el darrere. La pregunta dona sí quan la inclinació arriba al límit en qualsevol dels dos sentits.'],
+  roll:['Inclinació lateral','Pensa en una roda més amunt que l’altra. La peça mira quant s’inclina la placa cap a qualsevol costat.'],
+  strength:['Acceleració','Un sotrac pot fer pujar la lectura un instant. Amb la placa quieta també hi ha la força de la gravetat.'],
+  pattern:['Patró de línia','Llegeix els punts d’esquerra a dreta. Un punt ple vol dir sensor actiu. Han de coincidir tots quatre, també els buits.'],
+  offset:['Desviació','Com més gran sigui el valor, més lluny del centre es troba la línia. Per saber a quin costat és, consulta també els sensors de línia.'],
+  zero:['Girs a zero','Pren la posició actual de les rodes com a punt de partida. Les rodes es queden on són i els comptadors tornen a zero.'],
+  angle0:['Gir de la roda esquerra','Cada unitat són deu graus. Trenta-sis unitats fan una volta completa de la roda, que és diferent d’una volta del cotxe.'],
+  angle1:['Gir de la roda dreta','Mesura el gir de la roda dreta des de l’última posada a zero. Divuit unitats fan mitja volta.'],
+  speed0:['Velocitat esquerra','Comprova la velocitat que mesura la roda esquerra en centímetres per segon. Pot variar encara que la potència del motor sigui la mateixa.'],
+  speed1:['Velocitat dreta','Comprova la velocitat que mesura la roda dreta en centímetres per segon. Compara-la amb l’esquerra.'],
+  gray1:['Gris del sensor dos','Mira la lectura de la superfície sota el segon sensor. Prova la cinta i el fons abans de decidir el llindar.'],
+  gray2:['Gris del sensor tres','Mira la lectura de la superfície sota el tercer sensor. Prova el mateix límit que al segon i compara les dues respostes.'],
   F:['Avança','Les dues rodes giren cap endavant. El nombre diu amb quina força. Afegeix una espera per donar-li temps de moure’s.'],
   S:['Atura els motors','Les dues rodes es paren. Els blocs que venen després encara es faran. Per exemple, podries dibuixar un cor amb el robot quiet.'],
   L:['Gir a l’esquerra','Les rodes giren en sentits oposats i el robot gira sobre si mateix cap a l’esquerra. Com més llarga és l’espera, més gira.'],
@@ -59,7 +80,14 @@ export const indicatorHelp='Prem Prova. Quin far s’encén primer? Toca un bloc
 export const padHelp='Mantén premuda una fletxa per conduir. Quan la deixes anar, el robot s’atura. Amb la corba, una roda va més de pressa que l’altra. Prova de girar i de fer una corba. Quina diferència hi veus?'
 export const logoHelp='Què passarà si toques el logo daurat? Prem «Prova» i fes servir «Simula el toc». Cada segon, durant sis voltes, la placa tria entre un cor i un somriure. A la micro:bit, envia els blocs, prem A i toca el logo. També pots seguir les decisions bloc a bloc amb «En directe».'
 export const scripts={welcome,workshop,connexio:connectionHelp,cor:heartHelp,placa:logoHelp,batec:pulseHelp,intermitents:indicatorHelp,comandament:padHelp}
-scripts['bloc-control-forever']='Per sempre. Posa aquest bloc al final del programa. Quan arriba a baix, el robot torna al primer bloc de dins. Què passarà si canvies el temps que es veu el cor? Per acabar, prem Atura a la pantalla, o el botó B de la placa.'
+scripts.exemples='Tria un exemple. Pots buscar per tema o per nivell. Amb l’estrella el guardes als preferits. Prova el programa al taller o descobreix com funciona, bloc a bloc.'
+for(const [key,guide] of Object.entries(practice))scripts['practica-'+key]=guide.title+'. '+guide.text
+for(const item of examples){
+  const key='ex-'+item.id+'-'
+  scripts[key+'q']=item.goal+' '+item.question+' '+options(item.answers)
+  scripts[key+'why']=item.steps.join(' ')
+  scripts[key+'try']=item.challenge
+}
 scripts['tria-connexio']='Si tens el cable, tria USB. Si vols enviar el programa sense cable, tria Bluetooth. Marca «Recorda la tria» per repetir la mateixa connexió la propera vegada. Per canviar-la, toca la fletxa del botó «Envia».'
 scripts.programes='Cada programa té un nom. Toca’l per tornar-lo a obrir al taller. Pots desar una còpia i provar una idea nova sense canviar l’original. Si canvies d’aparell, descarrega el fitxer i obre’l al nou taller.'
 scripts['els-meus-blocs']='Toca Intermitent dret per obrir-lo al taller. Quines peces encenen i apaguen el far? Canvia una espera i prem Prova. Si ja tens un grup de peces al teu programa, pots convertir-les en un sol bloc amb Agrupa peces.'

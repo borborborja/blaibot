@@ -26,6 +26,7 @@ try{
   await import('./ipad.check.mjs')
   await import('./tablet.check.mjs')
   await import('./studio.check.mjs')
+  await import('./examples.check.mjs')
   await import('./remote.check.mjs')
   await import('./live.check.mjs')
   await import('./learning.check.mjs')

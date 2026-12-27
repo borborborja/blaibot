@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fcfbf6">
   <title>BlaiBot · Projectes de robòtica</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=4.8.0">
+  <link rel="stylesheet" href="style.css?v=4.9.0">
 </head>
 <body>
 <header id="siteHeader">
@@ -40,6 +40,11 @@
   <footer>BlaiBot · Pots fer tots els projectes sense tenir robot. <button class="link" id="openHelp">Guia per a famílies</button></footer>
 </main>
 <main id="library" hidden aria-labelledby="libraryTitle">
+  <nav id="tutorialKinds" aria-label="Tipus de tutorial">
+    <a href="#tutorials"><i data-icon="step"></i>Pas a pas</a>
+    <a href="#tutorials/exemples"><i data-icon="book"></i>Exemples explicats</a>
+  </nav>
+  <section id="explainedLessons" hidden></section>
   <section id="welcome"></section>
   <div class="shelf">
     <h2 id="libraryTitle">Tutorials pas a pas</h2>
@@ -48,6 +53,28 @@
   <section id="lessons" aria-label="Tria un tutorial"></section>
   <footer>Tots els tutorials funcionen al simulador. <button class="link" id="openFamily">Guia per a famílies</button></footer>
 </main>
+<dialog id="exampleShelf" aria-labelledby="exampleHeading">
+  <div id="exampleBrowser">
+    <div class="catalogHead">
+      <div>
+        <p class="kicker">Cutebot Pro · micro:bit V2</p>
+        <h2 id="exampleHeading">Exemples del taller</h2>
+      </div>
+      <div id="catalogVoice"></div>
+      <button class="quiet square" id="closeExamples" data-close aria-label="Tanca els exemples" autofocus><i data-icon="close"></i></button>
+    </div>
+    <div class="catalogTools">
+      <label class="catalogSearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" id="searchExamples" aria-label="Cerca exemples" placeholder="Línia, palmades, fars…" autocomplete="off"></label>
+      <select id="exampleTopic" aria-label="Tema dels exemples"><option value="">Tots els temes</option></select>
+      <button class="outline" id="showFavourites" aria-pressed="false" aria-label="Només els preferits"><i data-icon="star"></i><span>Preferits</span></button>
+      <div id="exampleLevels" role="group" aria-label="Nivell dels exemples"></div>
+    </div>
+    <div class="catalogCount"><span id="exampleCount" role="status"></span><button class="link" id="clearExamples" hidden>Treu els filtres</button></div>
+    <div id="exampleGrid" aria-label="Programes d’exemple"></div>
+    <p id="noExamples" hidden></p>
+  </div>
+</dialog>
 <main id="lab" hidden>
   <div class="lab-title" id="workTitle">
     <a id="backHome" href="#projectes" aria-label="Torna als projectes" class="outline square"><i data-icon="back"></i></a>
@@ -73,7 +100,12 @@
     <button id="capacity" class="quiet" aria-haspopup="dialog"><i data-icon="meter"></i><span></span></button>
     <div id="freeTools">
       <select id="level" aria-label="Nivell"><option value="0">Principiant</option><option value="1">Mitjà</option><option value="2">Avançat</option></select>
-      <select id="examples" aria-label="Exemples"><option value="">Exemples</option><option value="walk">Primer viatge</option><option value="forever">Cor sense fi</option><option value="indicators">Intermitents</option><option value="minute">Un minut</option><option value="lights">Llums i so</option><option value="clap">Palmada</option><option value="line">Pista de línia</option><option value="obstacle">Obstacle</option><option value="wheel">Una volta</option></select>
+      <div id="examplePicker">
+        <button id="browseExamples" aria-haspopup="dialog"><i data-icon="grid"></i>Exemples</button>
+        <label id="quickExample" title="Tria ràpida d’un exemple"><i data-icon="down"></i>
+          <select id="examples" aria-label="Tria ràpida d’un exemple"><option value="">Exemples</option></select>
+        </label>
+      </div>
     </div>
     <button id="restart" class="quiet" title="Reinicia el projecte" aria-label="Reinicia el projecte"><i data-icon="reset"></i><span>Reinicia</span></button>
     <button id="toggleGuide" class="outline" aria-controls="guide" aria-expanded="true" hidden></button>
@@ -82,6 +114,7 @@
   <div id="routineProblem" role="alert" hidden></div>
   <div id="copyNotice" hidden>
     <span id="copyMessage"></span>
+    <a id="studyExample" class="outline" hidden><i data-icon="book"></i>Com funciona?</a>
     <div id="heartVoice" hidden></div>
     <button id="keepCopy" class="outline"><i data-icon="save"></i>Desa al taller</button>
   </div>
@@ -127,13 +160,18 @@
     </section>
     <section class="panel" id="stage" aria-label="Simulador">
       <div class="bar">
+        <label id="exampleTrials" hidden>Simula
+          <select id="trialSelect" aria-label="Situació simulada"></select>
+        </label>
         <h2 id="stageTitle">Pista de proves</h2>
         <span id="sensorLabel" hidden></span>
-        <button id="simulate" class="quiet"><i data-icon="sliders"></i>Sensors</button>
+        <button id="simulate" class="quiet" title="Sensors" aria-label="Sensors"><i data-icon="sliders"></i><span>Sensors</span></button>
         <button id="touchLogo" class="outline" aria-pressed="false" hidden>Simula el toc</button>
       </div>
       <div class="track" id="track">
         <svg id="route" width="100%" height="100%" aria-hidden="true"><path id="trail" fill="none" stroke="#719da5" stroke-dasharray="3 5" stroke-width="3" stroke-linecap="round"/></svg>
+        <span id="trialReading" hidden></span>
+        <span id="trialResult" hidden></span>
         <div id="finish" aria-hidden="true"></div>
         <div id="car" aria-label="Robot del simulador">
           <span class="tyre"></span><span class="tyre bottom"></span><b id="under1"></b><b id="under2"></b>
@@ -211,6 +249,7 @@
         <p id="definitionTip"></p>
         <p>Amb «Prova» veus només el que fa aquest bloc. Per repetir-lo, posa’l dins de «repeteix» o «per sempre» al programa.</p>
       </div>
+      <div id="exampleTips" hidden></div>
       <div id="workshopIntro"></div>
       <button id="modeHelp" class="link">Com puc executar els blocs?</button>
       <button class="outline" id="fromFree"><i data-icon="bluetooth"></i><span>Envia al robot</span></button>
@@ -307,7 +346,7 @@
 </dialog>
 <dialog id="pairGuide" aria-labelledby="pairTitle">
   <button class="close" aria-label="Tanca l’ajuda de connexió" data-close><i data-icon="close"></i></button>
-  <p class="kicker">Bluetooth · BlaiBot 4.8.0</p>
+  <p class="kicker">Bluetooth · BlaiBot 4.9.0</p>
   <h2 id="pairTitle">Connecta la micro:bit</h2>
   <div id="pairTabs" role="group" aria-label="Pas de connexió">
     <button id="goPair">1 · Vincula</button>
@@ -561,7 +600,7 @@
 </dialog>
 <dialog id="cable" aria-labelledby="cableTitle">
   <button class="close" aria-label="Tanca la connexió per cable" data-close><i data-icon="close"></i></button>
-  <p class="kicker">USB · micro:bit V2 · BlaiBot 4.8.0</p>
+  <p class="kicker">USB · micro:bit V2 · BlaiBot 4.9.0</p>
   <h2 id="cableTitle">Programa per USB</h2>
   <div id="cableSource"><i data-icon="blocks"></i><b id="cableName"></b><div id="cableVoice"></div></div>
   <p id="cableStatus" role="status" aria-live="polite"></p>
@@ -691,5 +730,5 @@
   <input id="slider" type="range" aria-label="Tria el valor"><span id="help" role="status"></span>
   <div><button type="button" class="outline" id="cancel">Cancel·la</button><button class="primary" id="accept">Fet</button></div>
 </form></dialog>
-<script src="app.js?v=4.8.0"></script>
+<script src="app.js?v=4.9.0"></script>
 </body></html>

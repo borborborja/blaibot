@@ -6,6 +6,10 @@ A **Taller lliure**, prem **Guia** per fer un recorregut de dotze passos. Cada t
 
 **Desa** conserva una versió amb nom. Obre-la des de **Programes**. Amb **Blocs → Meus** pots crear un bloc o agrupar peces que ja tens al programa. Toca qualsevol bloc rosa per editar-lo amb la mateixa paleta i provar-lo tot sol al simulador. **Aplica** et torna al programa. **Desa a Meus** també el deixa a la paleta. [Aprèn a crear i reutilitzar els dos intermitents](programes.md).
 
+## Exemples del Cutebot Pro
+
+A **Exemples**, busca per paraula, nivell o tema i marca els preferits. **Obre al taller** conserva la feina anterior. La fletxa del costat permet una substitució ràpida amb confirmació. Cada exemple té un enllaç **Com funciona?** amb una explicació parlada, una prova bloc a bloc i un repte. Consulta la [llista completa i la guia de les palmades i la línia negra](exemples.md). Les situacions de **Simula** només s’utilitzen al navegador.
+
 ## Fes lloc per als blocs
 
 Al [taller lliure](https://borborborja.github.io/blaibot/#taller) pots combinar tres controls.

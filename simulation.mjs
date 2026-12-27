@@ -3,6 +3,7 @@ import {measure,operand} from './program.mjs'
 const $=id=>document.getElementById(id)
 const say=s=>$('status').textContent=s
 const colours=['#26334e','#ff3434','#31e372','#ffed48','#348aff','#cd55ff','#32eeff','#ffffff']
+export const directions={F:'Endavant',B:'Enrere',L:'Gira esq.',R:'Gira dreta',G:'Corba esq.',H:'Corba dreta'}
 const lamps=[$('left'),$('right')]
 function lights(n){
  const side=Math.floor(n/10)
@@ -29,10 +30,12 @@ for(const [i,name] of specs.touch[3].entries()){
 }
 $('simulate').onclick=()=>$('sensors').showModal()
 $('closeSim').onclick=()=>$('sensors').close()
-function sense(op,n){
- if(op==='q')return $('simq'+n).checked
- if(op==='h')return [1,2,3,4].reduce((v,i)=>v+($('ch'+i).checked?1<<(i-1):0),0)===n
- const reading=Number($('sim'+op).value)
+function sense(op,n,sample){
+ if(op==='C')return sample===undefined?$('ch'+n).checked:!!(sample&(1<<(n-1)))
+ if(op==='D'||op==='I')return (sample??Number($('distance').value))<(op==='I'?20:n)
+ if(op==='q')return sample===undefined?$('simq'+n).checked:sample===n
+ if(op==='h')return (sample??[1,2,3,4].reduce((v,i)=>v+($('ch'+i).checked?1<<(i-1):0),0))===n
+ const reading=sample??Number($('sim'+op).value)
  if(op==='g')return Math.floor(((reading+45)%360)/90)===n
  return reading>=('kl'.includes(op)?10*n:n)
 }
@@ -77,6 +80,7 @@ export function stop(){
 }
 export function resetStage(){
  stop()
+ $('trialResult').hidden=true
  lights(0)
  for(const i of [1,2])$('under'+i).style.backgroundColor=colours[0]
  showIcon(0)
@@ -128,7 +132,7 @@ export function boardDisplay(screenOnly){
  $('stage').classList.toggle('boardDemo',board)
  $('stageTitle').textContent=board?'Simulador':'Pista de proves'
 }
-export async function simulate(ws,completed,failed,coach){
+export async function simulate(ws,completed,failed,coach,trial){
  resetStage()
  const token=run
  running=true
@@ -147,7 +151,9 @@ export async function simulate(ws,completed,failed,coach){
    const code=compile(ws,source,parts)
    const {extended,loop}=measure(code)
    const limit=extended?150000:30000
-   let round=0
+   let round=0,ticks=0
+   const maxLaps=coach?.maxLaps??trial?.laps
+   const actions=[]
    let test=false,x=0,y=0,a=0,op='S',p=0
    let previous,lastAction=''
 
@@ -161,7 +167,9 @@ export async function simulate(ws,completed,failed,coach){
    paint()
    for(let i=0;i<code.length||loop>=0;i+=3){
      if(run!==token||performance.now()-start>=limit)break
+     if(coach?.previewTicks&&ticks>=coach.previewTicks)break
      if(i===code.length){
+       if(maxLaps&&round>=maxLaps)break
        // Give the browser time for Stop, even if the body has no wait.
        await new Promise(resolve=>setTimeout(resolve,30))
        if(run!==token)return
@@ -172,7 +180,7 @@ export async function simulate(ws,completed,failed,coach){
      let n=operand(code,i)
      if(cmd==='Z'){
        round++
-       say('Per sempre · Volta '+round+' · Prem Atura per acabar.')
+       say(maxLaps?'Mostra · Volta '+round+' de '+maxLaps:'Per sempre · Volta '+round+' · Prem Atura per acabar.')
        continue
      }
      const visible=!'JTU'.includes(cmd)
@@ -184,13 +192,14 @@ export async function simulate(ws,completed,failed,coach){
        start+=performance.now()-reading
      }
      if(visible)highlightNext(source[i/3])
-     const sensor=isSensor(cmd)||cmd==='C'||cmd==='D'
-     if(sensor)test=cmd==='C'?$('ch'+n).checked:cmd==='D'?Number($('distance').value)<n:sense(cmd,n)
+     const sensor=isSensor(cmd)||cmd==='C'||cmd==='D'||cmd==='I'
+     if(sensor)test=sense(cmd,n,trial?.read(cmd,n,ticks,round,parts[i/3]))
+     if(trial&&visible)trial.observe?.(cmd,n)
      if(visible&&coach){
-       previous={cmd,n,drive:op,part:parts[i/3],result:sensor?test:undefined}
+       previous={cmd,n,drive:op,round,part:parts[i/3],result:sensor?test:undefined}
        coach.mark(previous,source[i/3])
      }
-     if(sensor)continue
+     if(sensor&&cmd!=='I')continue
      if(ws.isDefinition&&visible&&cmd!=='W'){
        lastAction=source[i/3]?.toString(42).replaceAll('\u00a0',' ')||''
      }
@@ -202,18 +211,22 @@ export async function simulate(ws,completed,failed,coach){
      if(cmd==='E'){showIcon(n);continue}
      if(cmd==='P'){dots[Math.floor(n/10)+5*(n%10)].classList.add('on');$('matrix').setAttribute('aria-label','Punts encesos · '+dots.filter(d=>d.classList.contains('on')).length);continue}
      if(cmd==='V'){volume=n/100;continue}
-     if(cmd==='X'){
+     if(cmd==='X'&&!trial){
        for(const key of ['k','l']){const el=$('sim'+key);el.value=0;el.oninput()}
-       continue
      }
+     if(cmd==='X')continue
      if('uvwx'.includes(cmd)){$('effect').textContent='S'+('uvwx'.indexOf(cmd)+1)+' · '+(2*n)+'°';continue}
      if(cmd==='N'){playNote(n);n=2}
      if(cmd==='M'){lights(n);continue}
      if(cmd==='I'||cmd==='J'||cmd==='T'||cmd==='U'){
-       if(cmd==='J'||(cmd==='U'&&test)||(cmd==='T'&&!test)||(cmd==='I'&&Number($('distance').value)>=20))i+=3*n
+       if(cmd==='J'||(cmd==='U'&&test)||('TI'.includes(cmd)&&!test))i+=3*n
        continue
      }
-     if(cmd!=='W'&&cmd!=='N'){op=cmd;p=n;continue}
+     if(cmd!=='W'&&cmd!=='N'){
+       op=cmd;p=n
+       if(trial&&op!=='S'&&actions.length<12)actions.push(op)
+       continue
+     }
      if(!$('touchLogo').hidden){
        const loop=parts[i/3].loops[0]
        say('Volta '+loop.cycle+'/'+loop.total+(test?' · Toc → cor':' · Sense toc → somriure'))
@@ -229,6 +242,7 @@ export async function simulate(ws,completed,failed,coach){
        const action=({F:'Endavant',B:'Enrere',L:'Esquerra',R:'Dreta',S:'Aturat',G:'Corba esquerra',H:'Corba dreta'})[op]
        say(round?'Per sempre · Volta '+round+(op==='S'?'':' · '+action):'Simulació · '+action)
      }
+     ticks+=n
      for(let j=0;j<n*2;j++){
        await new Promise(r=>setTimeout(r,50))
        if(run!==token)return
@@ -251,6 +265,11 @@ export async function simulate(ws,completed,failed,coach){
      if(run!==token)return
    }
    say(ws.isDefinition?'Prova del bloc acabada.':!$('touchLogo').hidden?'Sis voltes fetes. Què passa si mantens el toc?':$('demoPad').hidden?'Prova acabada · motors aturats.':'Prova acabada. Prem A per repetir.')
+   if(trial){
+     trial.finish?.()
+     const motion=actions.length&&actions.length<4?actions.map(op=>directions[op]).join(' → '):''
+     say((motion||'Mostra acabada')+' · Motors aturats.')
+   }
    completed?.({code,inputs:initial})
  }catch(e){say(e.message);failed?.(e.message)}
  finally{if(token===run)stop()}

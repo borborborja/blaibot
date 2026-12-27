@@ -17,6 +17,8 @@ import {tutorials} from './tutorials.mjs'
 import {workshopView,updateCapacity} from './workshop.mjs'
 import {setupPrograms} from './programs.mjs'
 import {setupRoutines} from './routines.mjs'
+import {examples,exampleLink,lessonLink,exampleXML} from './examples.mjs'
+import {setupExampleShelf} from './exampleShelf.mjs'
 import './tour.mjs'
 
 const $=id=>document.getElementById(id)
@@ -64,9 +66,12 @@ setupPairing()
 const openRobot=setupRobot({updateUsb,level:()=>$('lab').hidden||lesson||editor.inDefinition?null:project?.tier??Number($('level').value)})
 const remote=setupRemote(openRobot)
 setupMonitor(openRobot)
-const coach=setupTutorials({read,save,copyToWorkshop})
 const files=setupPrograms({read,save,openWorkshop})
 const routines=setupRoutines()
+let previewDraft
+const shelf=setupExampleShelf({read,save,reset:()=>route(),
+  canDiscard:()=>!received?.changed||confirm('Vols deixar els canvis de la còpia temporal i obrir un altre exemple?')})
+const coach=setupTutorials({read,save,copyToWorkshop,shelf})
 const defaultSensors=inputs()
 function openWorkshop(item){
   const previous=editor.snapshot()
@@ -80,6 +85,7 @@ function openWorkshop(item){
     throw error
   }
   resetStage()
+  shelf.leave()
   clearDelivery()
   freeSensors={...defaultSensors,...item.values}
   setInputs(freeSensors)
@@ -165,11 +171,20 @@ function home(){
 }
 function route(event){
   if(event&&routines.leaveForRoute(event))return
+  const example=examples.find(item=>exampleLink(item)===location.hash)
+  const study=examples.find(item=>lessonLink(item)===location.hash)
+  // Reading the explanation must not discard edits to the temporary copy.
+  // The lesson itself always runs the original, even for an unfinished draft.
+  if(study&&received?.example===study){
+    previewDraft={example:study,xml:editor.snapshot(),level:Number($('level').value),
+      values:inputs(),changed:received.changed}
+  }else if(!study&&(!example||previewDraft?.example!==example))previewDraft=null
   silence()
   remote.leave()
   clearDelivery()
   pointToAction(false)
   coach.leave()
+  shelf.leave()
   $('quick')?.remove()
   stop()
   // Preview imported blocks on a separate route. Neither the saved workshop
@@ -179,15 +194,19 @@ function route(event){
     received=null
   }
   $('badCopy').hidden=true
-  if(location.hash.startsWith(routePrefix)||['#cor','#placa','#batec','#intermitents'].includes(location.hash)){
+  if(example){
+    received={example,xml:exampleXML(example),level:example.tier,...previewDraft,fromLesson:!!previewDraft,previous:Number($('level').value)}
+    previewDraft=null
+  }else if(location.hash.startsWith(routePrefix)||['#cor','#placa','#batec','#intermitents'].includes(location.hash)){
     try{received={...decodeBlocks(location.hash),previous:Number($('level').value)}}
     catch(e){$('badCopy').textContent=e.message;$('badCopy').hidden=false}
   }
   $('copyNotice').hidden=!received
   showCopy(received?.token)
   const next=projects.find(p=>link(p)===location.hash)
-  lesson=tutorials.find(t=>'#tutorial/'+t.id===location.hash)
-  const library=location.hash==='#tutorials'
+  lesson=study||tutorials.find(t=>'#tutorial/'+t.id===location.hash)
+  const explained=location.hash==='#tutorials/exemples'
+  const library=location.hash==='#tutorials'||explained
   const driving=location.hash==='#comandament'
   const free=location.hash==='#taller'||!!received
   const inLab=!!next||free||!!lesson
@@ -196,11 +215,11 @@ function route(event){
   $('home').hidden=inLab||library||driving
   $('remote').hidden=!driving
   $('library').hidden=!library
-  $('lab').className=free?'free':lesson?'tutorial':'guided'
+  $('lab').className=free?'free':study?'tutorial studying':lesson?'tutorial':'guided'
   workshopView(free,received)
   $('robotTools').hidden=!!lesson&&$('stopCable').hidden
-  $('backHome').href=lesson?'#tutorials':'#projectes'
-  $('backHome').setAttribute('aria-label',lesson?'Torna als tutorials':'Torna als projectes')
+  $('backHome').href=study?'#tutorials/exemples':lesson?'#tutorials':example?'#taller':'#projectes'
+  $('backHome').setAttribute('aria-label',lesson?'Torna als tutorials':example?'Torna al teu taller':'Torna als projectes')
   document.body.classList.toggle('working',inLab)
   for(const [id,active] of [['toProjects',!free&&!library&&!lesson&&!driving],['toTutorials',library||lesson],['toFree',free],['toRemote',driving]]){
     if(active)$(id).setAttribute('aria-current','page')
@@ -209,9 +228,9 @@ function route(event){
   window.scrollTo(0,0)
   stars()
   if(driving){document.title='Comandament · BlaiBot';remote.enter();return}
-  const name=project?.title||lesson?.title||demos.get(received?.token)?.name||(library?'Tutorials':received?'Blocs rebuts':free?'Taller lliure':'Projectes de robòtica')
+  const name=project?.title||lesson?.title||example?.title||demos.get(received?.token)?.name||(explained?'Exemples explicats':library?'Tutorials':received?'Blocs rebuts':free?'Taller lliure':'Projectes de robòtica')
   document.title=name+' · BlaiBot'
-  if(library){coach.library();return}
+  if(library){shelf.showLibrary(explained);if(!explained)coach.library();return}
   if(!inLab){
     home()
     if(location.hash==='#usb'){
@@ -237,13 +256,14 @@ function route(event){
     const restored=files.enter()
     if(restored)freeSensors={...defaultSensors,...restored}
     updateCapacity()
-    setInputs(freeSensors)
+    setInputs(received?.values||freeSensors)
     logoState()
     if(received){
       try{
         openEditor(false,received.xml,edited)
-        compile(editor.workspace)
+        if(!received.fromLesson)compile(editor.workspace)
         editor.setLevel(received.level,false)
+        if(example)shelf.activate(example)
         editor.fit()
       }catch(e){
         $('lab').hidden=true
@@ -273,7 +293,8 @@ function edited(){
   if(editor.inDefinition){routines.changed();cancelOnEdit();updateCapacity();return}
   if(!project){updateCapacity();files.edit()}
   clearDelivery()
-  if(received&&!$('heartVoice').hidden){
+  if(received?.example)received.changed=true
+  else if(received&&!$('heartVoice').hidden){
     silence()
     showCopy(false)
     $('labTitle').textContent='Blocs rebuts'
@@ -452,7 +473,7 @@ function completed(result){
 }
 $('test').onclick=()=>lesson?coach.play():simulate(editor.workspace,completed,message=>{
   if(step()&&!state.solved)showClue(true,message+' '+step().hint)
-})
+},undefined,shelf.simulation())
 $('keepCopy').onclick=()=>{if(received)copyToWorkshop(Number($('level').value))}
 window.addEventListener('hashchange',route)
 route()

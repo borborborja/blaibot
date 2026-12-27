@@ -7,6 +7,7 @@ import {speaker,readStep,silence} from './voice.mjs'
 import {configure,resetStage,setInputs,simulate,stop} from './simulation.mjs'
 import {editor,openEditor} from './editor.mjs'
 import {specs} from './core.mjs'
+import {setupExampleGuide,followBlock} from './exampleGuide.mjs'
 
 const $=id=>document.getElementById(id)
 const say=message=>$('status').textContent=message
@@ -43,23 +44,30 @@ function caption({cmd,n,drive,part,result}){
   if(result!==undefined){
     const yes=part.invert?!result:result
     const flip=part.invert?'El «no» gira la resposta. ':''
-    return flip+(yes?'Sí. Seguim el primer camí.':'No. Seguim el «si no».')
+    return flip+(yes?'Sí. Seguim el primer camí.':part.hasElse?'No. Seguim el «si no».':'No. Saltem el contingut.')
   }
   if(cmd==='W'){
     const time=(n/10).toLocaleString('ca')+' s'
-    return (drive==='S'?'Esperem sense moure’ns':drive==='F'?'Continuem avançant':'Continuem girant')+' · '+time
+    return (drive==='S'?'Esperem sense moure’ns':drive==='F'?'Continuem avançant':drive==='B'?'Continuem reculant':'Continuem girant')+' · '+time
   }
   if(cmd==='Q')return 'Fars '+['apagats','vermells','verds','grocs','blaus','liles','cian','blancs'][n]
   if(cmd==='E')return 'Pantalla · '+specs.face[3][n]
   if(cmd==='N')return 'Sona la nota '+specs.note[3][n]
   if(cmd==='P')return 'Punt · columna '+Math.floor(n/10)+' · fila '+n%10
+  if(cmd==='B')return 'Fem marxa enrere.'
+  if(cmd==='X')return 'Comptadors de les rodes a zero.'
+  if(cmd==='M'||cmd==='Y'){
+    const side=cmd==='M'?['Fars','Far esq.','Far dret']:['Sota','Sota 1','Sota 2']
+    return side[Math.floor(n/10)]+' · '+['apagat','vermell','verd','groc','blau','lila','cian','blanc'][n%10]
+  }
   return {F:'Engeguem les rodes per avançar.',S:'Aturem els motors.',L:'Preparem el gir a l’esquerra.',R:'Preparem el gir a la dreta.',G:'Corba a l’esquerra.',H:'Corba a la dreta.'}[cmd]
 }
 
-export function setupTutorials({read,save,copyToWorkshop}){
+export function setupTutorials({read,save,copyToWorkshop,shelf}){
   setupHelp()
   const guide=$('guide')
   let filter=-1,t,p,s,sensors,running=false,manual=false,release,pass=0
+  const study=setupExampleGuide({shelf,save,abort,play,toggle,updateButtons})
   function readProgress(item){
     try{
       const data=JSON.parse(read(key(item)))
@@ -228,6 +236,7 @@ export function setupTutorials({read,save,copyToWorkshop}){
   }
 
   function canPlay(){
+    if(study.active)return true
     return s.phase>0&&(s.phase!==3||s.change>=0)&&(s.phase!==4||s.make>=0)
   }
   function updateButtons(){
@@ -290,7 +299,7 @@ export function setupTutorials({read,save,copyToWorkshop}){
   }
 
   function play(byHand=false){
-    if(!t||!canPlay())return
+    if(!(t||study.active)||!canPlay())return
     silence()
     if(running){
       if(manual&&release){manual=byHand;release();updateButtons()}
@@ -307,9 +316,16 @@ export function setupTutorials({read,save,copyToWorkshop}){
     function mark(event,block){
       observed[event.cmd]=event.n
       const loop=event.part.loops[0]
-      blockHelp.mark(block,(loop?'Volta '+loop.cycle+' de '+loop.total+' · ':'')+caption(event))
-      $('trace').textContent=(loop?'Volta '+loop.cycle+'/'+loop.total+' · ':'')+'Bloc '+(++count)
-      say(caption(event))
+      const lap=loop?loop.cycle+'/'+loop.total:event.round
+      const prefix=lap?'Volta '+lap+' · ':''
+      const inner=event.part.inside
+      const step=inner?inner.replaceAll('\u00a0',' ').replace(/(\d)\.(\d)/g,'$1,$2'):''
+      const detail=step||(study.active&&event.result!==undefined?block.toString(38):'')
+      const action=detail?detail+(event.result!==undefined?' · '+caption(event):''):caption(event)
+      blockHelp.mark(block,(loop?'Volta '+loop.cycle+' de '+loop.total+' · ':prefix)+action)
+      $('trace').textContent=prefix+'Bloc '+(++count)
+      if(study.active)followBlock(block)
+      say(action)
       updateButtons()
     }
     function between(previous,last=false){
@@ -317,13 +333,14 @@ export function setupTutorials({read,save,copyToWorkshop}){
       return new Promise(resolve=>{
         let timer
         release=()=>{clearTimeout(timer);release=null;resolve()}
-        if(!manual)timer=setTimeout(release,previous.cmd==='W'?140:730)
+        if(!manual)timer=setTimeout(release,previous.cmd==='W'?140:study.active?previous.result!==undefined?420:240:730)
         updateButtons()
       })
     }
     simulate(editor.workspace,()=>{
       if(token!==pass)return
       running=false
+      if(study.active){study.complete();return}
       if(s.phase===1)s.seen=true
       if(s.phase===3)s.tried=true
       if(s.phase===4&&!s.created){
@@ -346,7 +363,7 @@ export function setupTutorials({read,save,copyToWorkshop}){
       if(token!==pass)return
       running=false
       updateButtons()
-    },{mark,between})
+    },{mark,between,...(study.active?study.settings():{})},study.active?shelf.simulation():undefined)
   }
   $('status').addEventListener('click',e=>{
     if(!t||!e.target.closest('[data-action="result"]'))return
@@ -356,7 +373,7 @@ export function setupTutorials({read,save,copyToWorkshop}){
   })
   $('tutorialStep').onclick=()=>play(true)
   $('halt').addEventListener('click',()=>{
-    if(!t)return
+    if(!t&&!study.active)return
     abort()
     $('trace').textContent='Aturat'
     updateButtons()
@@ -387,19 +404,21 @@ export function setupTutorials({read,save,copyToWorkshop}){
     }
   })
   function open(item){
-    t=item
-    p=project(item)
-    s=readProgress(item)||initial()
-    configure({id:p.id})
     $('restart').hidden=true
     guide.setAttribute('aria-label','Guia del tutorial')
     for(const id of ['toggleGuide','tutorialStep','trace'])$(id).hidden=false
     toggle(true)
+    if(item.rows){study.open(item);return}
+    t=item
+    p=project(item)
+    s=readProgress(item)||initial()
+    configure({id:p.id})
     go(s.phase)
   }
   function leave(){
-    if(!t)return
+    if(!t&&!study.active)return
     abort()
+    if(study.active)study.leave()
     t=null
     blockHelp.load(null)
     $('guidedEditor').inert=false

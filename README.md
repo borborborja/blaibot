@@ -1,12 +1,26 @@
 # BlaiBot
 
-Aprèn a programar en català amb un robot de blocs. **Pots fer deu tutorials amb veu i deu projectes al simulador sense tenir cap placa.** Si tens una micro:bit V2 i un Cutebot Pro, pots executar els blocs al robot i veure les respostes dels sensors.
+Aprèn a programar en català amb un robot de blocs. **Pots provar 60 exemples explicats, 10 tutorials pas a pas i 10 projectes sense tenir cap placa.** Si tens una micro:bit V2 i un Cutebot Pro, pots executar els blocs al robot i veure les respostes dels sensors.
 
 **[Obre BlaiBot](https://borborborja.github.io/blaibot/)** · **[Obre el comandament](https://borborborja.github.io/blaibot/#comandament)** · [Descarrega BlaiBot.html](https://github.com/borborborja/blaibot/releases/latest/download/BlaiBot.html) · [iPad i Bluetooth](docs/ipad.md) · [Aprendre en família](docs/aprendre.md) · [Guia del robot](docs/taller.md) · [Mode en directe](docs/directe.md) · [Docker](#docker)
 
+## 60 exemples del Cutebot Pro
+
+Obre **[Taller lliure](https://borborborja.github.io/blaibot/?v=4.9.0#taller) → Exemples**. Filtra per tema i nivell o toca l’estrella per guardar els preferits. **Obre al taller** et dona una còpia i conserva el teu programa. **Com funciona?** obre una guia amb veu, una predicció, una explicació en tres passos i un repte per modificar el programa.
+
+| Què vols descobrir? | Primera prova amb les rodes quietes | Repte |
+| --- | --- | --- |
+| Què passa si pico dos cops? | [Quants cops has fet?](https://borborborja.github.io/blaibot/?v=4.9.0#tutorial/exemple/compta-palmades) | [Una palmada per avançar, dues per recular](https://borborborja.github.io/blaibot/?v=4.9.0#tutorial/exemple/palmades) |
+| Com sap cap on girar? | [Quatre ulls, quatre punts](https://borborborja.github.io/blaibot/?v=4.9.0#tutorial/exemple/ulls) | [Segueix la línia negra](https://borborborja.github.io/blaibot/?v=4.9.0#tutorial/exemple/linia-negra) |
+| Quina ordre va primer? | [Radar de tres colors](https://borborborja.github.io/blaibot/?v=4.9.0#tutorial/exemple/radar) | [L’exprés del Blai](https://borborborja.github.io/blaibot/?v=4.9.0#tutorial/exemple/expres) |
+
+![Galeria del taller amb les palmades, la línia negra i els primers exemples](docs/exemples.png)
+
+[Exemples explicats](https://borborborja.github.io/blaibot/?v=4.9.0#tutorials/exemples) · [Guia de les proves i índex dels 60 programes](docs/exemples.md) · [Descarrega els 60 fitxers editables](https://github.com/borborborja/blaibot/releases/latest/download/Exemples-Cutebot-Pro.zip)
+
 ## Desa programes i inventa blocs
 
-**[Prova els dos intermitents](https://borborborja.github.io/blaibot/?v=4.8.0#intermitents)**. Quin far s’encén primer? Toca **Intermitent dret** i canvia la primera espera de 0,3 a 0,8 segons. Prem **Prova** per veure un sol flaix. Prem **Aplica** i prova tot el programa. Què ha canviat? L’exemple s’obre en una còpia temporal.
+**[Prova els dos intermitents](https://borborborja.github.io/blaibot/?v=4.9.0#intermitents)**. Quin far s’encén primer? Toca **Intermitent dret** i canvia la primera espera de 0,3 a 0,8 segons. Prem **Prova** per veure un sol flaix. Prem **Aplica** i prova tot el programa. Què ha canviat? L’exemple s’obre en una còpia temporal.
 
 ![Edició del bloc Intermitent dret al taller, amb la paleta i el simulador](docs/crea-bloc.png)
 
@@ -186,6 +200,8 @@ També pots indicar un executable Chromium local amb la variable `CHROME`. Les p
 
 Per recompilar el receptor, executa `sh firmware/build.sh`. El procés comprova les sumes de cada registre Intel HEX. Si canvies el firmware, revisa el binari, actualitza la mida i el SHA-256 de [receiver.mjs](receiver.mjs) i torna a executar les proves. La web rebutja una imatge que no coincideixi amb aquests valors.
 
-**Estat de la v4.8.0.** Les proves del [taller](studio.check.mjs) cobreixen la creació tàctil amb la paleta, l’edició i la simulació de blocs propis, la conservació del zoom, la navegació entre blocs imbricats, la recuperació de programes i esborranys, les còpies entre navegadors, els blocs propis amb repeticions i sensors i la falta d’espai. Les [proves de connexió](cable.check.mjs) comproven la tria de cable o Bluetooth i els intermitents en directe i en HEX. El receptor v4.4 incorpora els programes llargs i el bloc «per sempre». Les proves cobreixen el gir i la vista del taller en 17 mides de pantalla, l’edició tàctil, les 500 ordres, l’aturada i el pas entre voltes. El receptor admet programes amb els sensors, els LED i el so de la micro:bit sense el Cutebot. La prova «Toca el logo» compara el fitxer descarregable amb els blocs compilats al taller. Les proves de l’USB comproven la imatge Intel HEX, la gravació amb confirmació, la transferència i l’aturada amb ports simulats. Les proves inclouen el comandament tàctil i amb teclat, les còpies entre navegadors, l’enviament directe, la pausa, les aturades i les dues famílies de protocol I²C amb dispositius simulats. També cobreixen els deu tutorials, els deu projectes i la veu amb i sense connexió. GitHub Actions prova l’arrencada de la imatge en AMD64 i verifica el manifest ARM64. [La prova de vinculació](pairing.check.mjs) fa servir Web Bluetooth amb un adaptador emulat a Chromium. Les proves físiques amb el Chromebook, l’iPad, Bluefy i el robot queden pendents. Vegeu la [llista de comprovació](docs/directe.md#primera-prova-física).
+**Estat de la v4.9.0.** Les [proves dels exemples](examples.check.mjs) obren els 60 programes al taller, comproven els fitxers editables i les imatges HEX, simulen 150 situacions amb sensors i executen les branques de línia i palmades al receptor simulat. Amb `EXAMPLES_DIR` definit, la prova conserva les descàrregues editables en tres carpetes per nivell. Utilitza una carpeta buida.
+
+Les proves del [taller](studio.check.mjs) cobreixen la creació tàctil amb la paleta, l’edició i la simulació de blocs propis, la conservació del zoom, la navegació entre blocs imbricats, la recuperació de programes i esborranys, les còpies entre navegadors, els blocs propis amb repeticions i sensors i la falta d’espai. Les [proves de connexió](cable.check.mjs) comproven la tria de cable o Bluetooth i els intermitents en directe i en HEX. El receptor v4.4 incorpora els programes llargs i el bloc «per sempre». Les proves cobreixen el gir i la vista del taller en 17 mides de pantalla, l’edició tàctil, les 500 ordres, l’aturada i el pas entre voltes. El receptor admet programes amb els sensors, els LED i el so de la micro:bit sense el Cutebot. La prova «Toca el logo» compara el fitxer descarregable amb els blocs compilats al taller. Les proves de l’USB comproven la imatge Intel HEX, la gravació amb confirmació, la transferència i l’aturada amb ports simulats. Les proves inclouen el comandament tàctil i amb teclat, les còpies entre navegadors, l’enviament directe, la pausa, les aturades i les dues famílies de protocol I²C amb dispositius simulats. També cobreixen els deu tutorials, els deu projectes i la veu amb i sense connexió. GitHub Actions prova l’arrencada de la imatge en AMD64 i verifica el manifest ARM64. [La prova de vinculació](pairing.check.mjs) fa servir Web Bluetooth amb un adaptador emulat a Chromium. Les proves físiques amb el Chromebook, l’iPad, Bluefy i el robot queden pendents. Vegeu la [llista de comprovació](docs/directe.md#primera-prova-física).
 
 Projecte independent. [Fonts i atribucions](docs/taller.md#fonts-i-atribució) · [Llicències de tercers](web/NOTICE.txt).
